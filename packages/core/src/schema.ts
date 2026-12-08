@@ -55,8 +55,34 @@ export const TemplateFileSchema = z
   .strict();
 export type TemplateFile = z.infer<typeof TemplateFileSchema>;
 
+const UUID_V7_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+/** Redaction categories of the v0.1 detector suite (AGENTS.md invariant 2). Counts only. */
+export const REDACTION_CATEGORIES = [
+  'secretsRedacted',
+  'credentialAssignmentsRedacted',
+  'highEntropyRedacted',
+  'emailsRedacted',
+  'ipAddressesRedacted',
+  'credentialedUrlsRedacted',
+  'internalHostsRedacted',
+  'gitRemotesRedacted',
+  'orgScopesRedacted',
+  'copyrightHeadersRedacted',
+  'pathsRedacted'
+] as const;
+export type RedactionCategory = (typeof REDACTION_CATEGORIES)[number];
+
+const RedactionCountSchema = z.number().int().min(0).max(1_000_000).optional();
+
 export const AnonymizationReportSchema = z
-  .record(z.string().regex(/^[a-zA-Z0-9_]{1,64}$/), z.number().int().min(0))
+  .object(
+    Object.fromEntries(REDACTION_CATEGORIES.map((c) => [c, RedactionCountSchema])) as Record<
+      RedactionCategory,
+      typeof RedactionCountSchema
+    >
+  )
+  .strict()
   .default({});
 export type AnonymizationReport = z.infer<typeof AnonymizationReportSchema>;
 
@@ -91,7 +117,7 @@ export const CreateRecipeInputSchema = z
 export type CreateRecipeInput = z.infer<typeof CreateRecipeInputSchema>;
 
 export const RecipeSchema = CreateRecipeInputSchema.extend({
-  id: z.string().uuid(),
+  id: z.string().regex(UUID_V7_RE, 'id must be a UUIDv7'),
   status: RecipeStatusSchema,
   createdAt: z.string().datetime(),
   updatedAt: z.string().datetime()

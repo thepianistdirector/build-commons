@@ -32,7 +32,13 @@ const BASE_RECIPE = {
   updatedAt: '2026-12-08T12:00:00.000Z'
 };
 
+const { id: _id, status: _status, createdAt: _c, updatedAt: _u, ...VALID_CREATE } = BASE_RECIPE;
+
 describe('RecipeSchema & SearchQuerySchema', () => {
+  it('accepts a minimal valid create input (baseline for negative cases)', () => {
+    expect(CreateRecipeInputSchema.safeParse(VALID_CREATE).success).toBe(true);
+  });
+
   it('parses a valid recipe and normalizes stack/constraint tags to lowercase', () => {
     const parsed = RecipeSchema.parse(BASE_RECIPE);
     expect(parsed.stack).toEqual(['typescript', 'node22', 'postgres']);
@@ -48,13 +54,13 @@ describe('RecipeSchema & SearchQuerySchema', () => {
   it('rejects invalid deletionTokenHash and unsupported schemaVersion', () => {
     expect(
       CreateRecipeInputSchema.safeParse({
-        ...BASE_RECIPE,
+        ...VALID_CREATE,
         deletionTokenHash: 'not-a-sha256-hex'
       }).success
     ).toBe(false);
     expect(
       CreateRecipeInputSchema.safeParse({
-        ...BASE_RECIPE,
+        ...VALID_CREATE,
         schemaVersion: 999
       }).success
     ).toBe(false);
@@ -72,6 +78,25 @@ describe('RecipeSchema & SearchQuerySchema', () => {
     const { deletionTokenHash: _, ...publicInput } = BASE_RECIPE;
     expect(PublicRecipeSchema.safeParse(publicInput).success).toBe(true);
     expect(PublicRecipeSchema.safeParse(BASE_RECIPE).success).toBe(false);
+  });
+
+  it('accepts only known counts-only redaction categories in anonymizationReport', () => {
+    for (const badReport of [
+      { acmeCorpInternalRepo: 1 },
+      { UNTRUSTED_RECIPE_DATA: 1 },
+      { secretsRedacted: -1 },
+      { secretsRedacted: 'many' }
+    ]) {
+      expect(
+        CreateRecipeInputSchema.safeParse({ ...VALID_CREATE, anonymizationReport: badReport }).success
+      ).toBe(false);
+    }
+  });
+
+  it('requires UUIDv7 recipe ids', () => {
+    expect(
+      RecipeSchema.safeParse({ ...BASE_RECIPE, id: '3f2504e0-4f89-41d3-9a0c-0305e82c3301' }).success
+    ).toBe(false);
   });
 
   it('rejects recipes containing untrusted boundary markers in any text field', () => {
