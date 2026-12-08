@@ -6,7 +6,7 @@
 
 Every day, developers ask AI coding agents to solve problems that thousands of others already solved: webhooks that must not run twice, paging through a database, a sign-in flow, a CI cache, a safe database migration. Each time the agent starts from a blank page, spends minutes and tokens, and often repeats the same subtle bugs.
 
-build-commons is a shared, open library of solved coding problems ("recipes") that coding agents can search. When a developer solves something and chooses to share it, build-commons removes secrets, personal details and company names **on their own machine**, shows them exactly what will be shared, and only then adds it to the library. The next person who asks their agent for something similar starts from that proven solution and only adapts the small part that is unique to them.
+build-commons is building a shared, open library of solved coding problems ("recipes") that coding agents will search. When a developer solves something and chooses to share it, build-commons will remove secrets, personal details and their project's names **on their own machine**, show them exactly what will be shared, and only then add it to the library. The next person who asks their agent for something similar starts from that proven solution and only adapts the small part that is unique to them.
 
 The outcome we chase: **routine coding work that costs half as much time and tokens or less, without anyone giving up their privacy.**
 
@@ -18,12 +18,12 @@ The outcome we chase: **routine coding work that costs half as much time and tok
 
 ## Where we are today (2026-12-08)
 
-- **Works today:** the foundations. The recipe format with strict checks, protection against recipes that try to take over an agent (every recipe is fenced as untrusted data), private deletion tokens, the first database schema, automated tests on every change, and the full plan below.
-- **Does not exist yet:** the privacy scanners themselves, the shared library server, search, the command-line tool and the agent integration. Nothing is published anywhere yet. Building these is the work of the next three months, as open quests.
+- **Works today:** the foundations. The recipe format with strict checks, a helper that wraps each recipe in a random per-response fence labelled as untrusted data (it guarantees the boundary of a recipe, not that an agent ignores its contents), private deletion tokens, the first database schema, automated tests on every change, and the full plan below.
+- **Does not exist yet:** the privacy scanners and cleaning, the shared library server, sharing, search, the command-line tool and the agent integration. Nothing is published anywhere yet. Building these is the work of the next three months, as open quests.
 
 ## The next 3 months, planned week by week (2026-12-08 to 2027-03-07)
 
-Every quest below is small enough for one person or one agent run to finish, has its own test, and is published on [Tanduna](https://tanduna.com) and in [`tanduna/quests.json`](tanduna/quests.json).
+Every quest below is small enough for one person or one agent run to finish and has its own test. All quests live in [`tanduna/quests.json`](tanduna/quests.json); wave 1 is published on [Tanduna](https://tanduna.com), and waves 2 to 7 are published there once this plan is merged.
 
 **Month 1 (December): privacy first.** Before anything can be shared, we must be able to prove it is clean. The first wave builds one scanner per kind of sensitive detail; the second joins them into a single scan that cleans a recipe, shows the author every change, and refuses it on their machine if anything is left.
 
@@ -39,7 +39,7 @@ Every quest below is small enough for one person or one agent run to finish, has
 
 - *Wave 5, Share and search from the terminal (Feb 1 to Feb 14, 10 quests):* a developer can preview, publish, search and delete recipes from the command line against a local registry, and nothing is sent before they confirm.
 - *Wave 6, Your coding agent asks the commons (Feb 15 to Feb 28, 8 quests):* Claude Code, Codex and Cursor can search, read, preview and (after confirmation) submit recipes through the MCP server, set up with one command.
-- *Wave 7, Proof: faster and leak-free (Mar 1 to Mar 7, 5 quests):* over 100 leak and injection canaries pass end to end, project names can be rewritten before sharing, and the benchmark plan and report are ready to measure the speed-up.
+- *Wave 7, Proof: faster and leak-free (Mar 1 to Mar 7, 6 quests):* over 100 leak and injection canaries pass end to end, project names can be rewritten before sharing, and the benchmark plan and report are ready to measure the speed-up.
 
 ## The next 12 months
 

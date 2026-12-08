@@ -72,6 +72,15 @@ const ALLOWED_SCOPE_PREFIXES = [
   'bench/'
 ];
 
+// Privacy canary suites are protected once added: only the quest that creates each file
+// may list it, and no other quest may claim anything under the canary directory.
+const CANARY_DIR = 'packages/core/test/canaries/';
+const CANARY_CREATORS: Record<string, string> = {
+  'packages/core/test/canaries/corpus.ts': 'BC-Q17',
+  'packages/core/test/canaries/leak-canaries.test.ts': 'BC-Q17',
+  'packages/core/test/canaries/injection-canaries.test.ts': 'BC-Q56'
+};
+
 /** Every quest that must be merged before `id`, directly or transitively. */
 function ancestors(id: string, seen = new Set<string>()): Set<string> {
   for (const dep of byId.get(id)?.dependsOn ?? []) {
@@ -135,6 +144,16 @@ describe('tanduna/quests.json', () => {
           ALLOWED_SCOPE_PREFIXES.some((prefix) => p.startsWith(prefix)),
           `${q.id}: ${p} is outside allowed quest scope`
         ).toBe(true);
+      }
+    }
+  });
+
+  it('lets only the creating quest touch each protected privacy canary suite', () => {
+    for (const q of file.quests) {
+      for (const p of q.scopePaths) {
+        if (p.startsWith(CANARY_DIR)) {
+          expect(CANARY_CREATORS[p], `${q.id}: ${p} is a reserved canary path`).toBe(q.id);
+        }
       }
     }
   });

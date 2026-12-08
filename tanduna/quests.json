@@ -554,14 +554,14 @@
       "instructions": [
         "Create packages/core/src/anonymize/query.ts with `prepareOutboundQuery(input: unknown)`.",
         "Parse with SearchQuerySchema, redact intentQuery with `runDetectors` and `redactText`, drop flagged tags, then re-verify the result with `verifyCleanText`.",
-        "Return `{ ok: true, query, report }` or `{ ok: false, categories }`; fail closed if parsing fails or the cleaned intentQuery is shorter than 2 characters.",
+        "Return `{ ok: true, query, report }` or `{ ok: false, categories }`. Fail closed when parsing fails, or when the cleaned intentQuery has fewer than 3 letters or digits outside `[REDACTED:...]` placeholders (a placeholder alone is not a meaningful question).",
         "Write packages/core/test/anonymize/query.test.ts first."
       ],
       "roadmapMilestone": "M1",
       "laddersUpTo": "AGENTS.md invariant 1: outbound search payloads pass the same fail-closed suite before leaving the machine.",
       "acceptanceCriteria": [
-        "A query containing a synthetic email, internal hostname and token comes back with none of them and a matching report.",
-        "A query whose text is only a secret is refused (`ok: false`).",
+        "Mixed case: a query with real words plus a synthetic email, internal hostname and token returns ok with all three removed and a matching report.",
+        "Secret-only case: a query that is only a secret (or only placeholders after cleaning) returns `ok: false` with its categories.",
         "Flagged stack or constraint tags are dropped.",
         "Invalid input (missing intentQuery, limit 0) returns `ok: false` without throwing."
       ],
@@ -1109,7 +1109,8 @@
       "title": "Fuzzy text similarity that matches what Postgres computes",
       "objective": "Typos and word order should not hide a good recipe. This quest reproduces Postgres's trigram similarity in TypeScript so local search and the server agree on fuzzy matches.",
       "instructions": [
-        "Create packages/core/src/matching/trigram.ts exporting `trigrams(text): Set<string>` and `trigramSimilarity(a, b): number` following pg_trgm: lowercase, split into words on non-alphanumerics, pad each word with two spaces before and one after, similarity = shared / union.",
+        "Create packages/core/src/matching/trigram.ts exporting `trigrams(text): Set<string>` following pg_trgm: lowercase, split into words on non-alphanumeric characters, pad each word with two spaces before and one space after, and collect every 3-character window.",
+        "Export `trigramSimilarity(a, b): number` as the number of shared trigrams divided by the number of distinct trigrams in either string (0 when both sets are empty).",
         "Write packages/core/test/matching/trigram.test.ts first using examples from the PostgreSQL pg_trgm documentation."
       ],
       "roadmapMilestone": "M1",
@@ -1338,7 +1339,7 @@
       "objective": "The CLI and agents need one small, strict API to talk to. This quest exposes the registry over HTTP with body limits, rate limiting, privacy-safe logs and errors that never echo input, so a local or public registry can serve the commons.",
       "instructions": [
         "Create packages/registry/src/http.ts exporting `createRegistryHandler({ store, rateLimiter, log })` returning a node:http request listener.",
-        "Routes: POST /v1/recipes (ingestRecipe; 201 { id }), GET /v1/recipes/:id (active only; 404 otherwise), POST /v1/search (body is a SearchQuery; re-check with prepareOutboundQuery and refuse with 422 if not clean), DELETE /v1/recipes/:id with `Authorization: Bearer <token>` (204 or 404).",
+        "Routes: POST /v1/recipes (ingestRecipe; 201 { id }), GET /v1/recipes/:id (active only; 404 otherwise), POST /v1/search (body is a SearchQuery; run `runDetectors` on the original intentQuery and on every original stackTags and constraints entry, and reply 422 with no store call if anything is found; the server never cleans and accepts), DELETE /v1/recipes/:id with `Authorization: Bearer <token>` (204 or 404).",
         "JSON only, 256 KB body limit (413), 429 from the rate limiter, one formatRequestLog line per request; error bodies are `{ error: <code> }` only.",
         "Write packages/registry/test/http.test.ts first, using a real server on port 0 with the memory store."
       ],
@@ -1346,7 +1347,7 @@
       "laddersUpTo": "M1 registry API behind the CLI and MCP server; later the self-hostable public registry.",
       "acceptanceCriteria": [
         "Publish, get, search and delete work end to end against the memory store.",
-        "A canary recipe gets 422 with no canary text in the response or in captured log lines.",
+        "A canary recipe, and a mixed search request with real words plus one canary, each get 422; the store receives no call; no canary text appears in the response or in captured log lines.",
         "Bodies over 256 KB get 413; non-JSON gets 415; exceeding the limiter gets 429.",
         "No response or log line contains a deletion token, recipe id next to a client address, or search text."
       ],
@@ -1413,16 +1414,16 @@
       "objective": "The CLI and the MCP server both talk to the registry, so the privacy check belongs in the one client they share. This quest builds that client: it re-checks every recipe and scrubs every search before calling the network, and simply does not send when a check fails.",
       "instructions": [
         "Create packages/registry/src/client.ts exporting `createRegistryClient({ baseUrl, fetch })` with publish(recipe), get(id), search(input) and delete(id, token).",
-        "publish runs verifyCleanRecipe and refuses without calling fetch on failure; search runs prepareOutboundQuery and sends only the cleaned query; delete sends the token only in the Authorization header.",
+        "publish runs verifyCleanRecipe and refuses without calling fetch on failure; search runs prepareOutboundQuery and, when it returns ok, sends only the cleaned query; when it refuses, search returns `{ ok: false, categories }` without calling fetch; delete sends the token only in the Authorization header.",
         "Export the client from packages/registry/src/index.ts.",
         "Write packages/registry/test/client.test.ts first with a fake fetch that records every request."
       ],
       "roadmapMilestone": "M1",
       "laddersUpTo": "AGENTS.md invariant 1, enforced in the single client used by CLI and MCP.",
       "acceptanceCriteria": [
-        "A canary recipe or canary query results in zero fetch calls.",
-        "No recorded request body, URL or header contains canary text.",
-        "The deletion token appears only in the Authorization header of DELETE requests.",
+        "Mixed query (real words plus a canary): exactly one fetch, and its body contains the cleaned text and no canary.",
+        "Secret-only query and canary recipe: zero fetch calls, and a refusal with categories is returned.",
+        "No recorded request body, URL or header contains canary text; the deletion token appears only in the Authorization header of DELETE requests.",
         "createRegistryClient is importable from '@build-commons/registry'."
       ],
       "scopePaths": [
@@ -1451,7 +1452,7 @@
       "title": "Load a recipe draft from a folder, safely",
       "objective": "Sharing should start from files a developer can see and edit. This quest reads a draft from a simple folder layout and refuses risky files (symlinks, .env files, binaries, huge files), so nothing unexpected is swept into a recipe.",
       "instructions": [
-        "Create packages/cli/src/draft-folder.ts exporting `loadDraftFolder(dir)`: read recipe.json (intent, stack, constraints, adaptationNotes, verificationCommand) and every file under files/ as templateFiles with relative paths.",
+        "Create packages/cli/src/draft-folder.ts exporting `loadDraftMetadata(dir)` (reads recipe.json: intent, stack, constraints, adaptationNotes, verificationCommand, and an optional local-only `privateNames` string array that is never sent) and `loadDraftFolder(dir)` (metadata plus every file under files/ as templateFiles with relative paths).",
         "Refuse symlinks, dotfiles such as .env and .npmrc, files over 64 KB, binary files (NUL byte), and more than 20 files, each with a clear error naming the file and rule.",
         "Write packages/cli/test/draft-folder.test.ts first using a temporary directory."
       ],
@@ -1518,15 +1519,15 @@
       "title": "`build-commons preview`: see the cleaned recipe before deciding",
       "objective": "Preview is the step that makes sharing safe and honest. This command loads a draft, cleans it, runs the final check and shows exactly what would be shared, all on the developer's machine, and saves the cleaned draft for publishing.",
       "instructions": [
-        "Create packages/cli/src/commands/preview.ts exporting `runPreview(args, io)` for `preview <folder>` and `preview --from-diff <file>`.",
-        "Load with loadDraftFolder or draftFilesFromDiff, run anonymizeRecipe, verifyCleanRecipe and renderPreview, print the preview, and write the cleaned draft plus a SHA-256 of it to `<folder>/.build-commons/preview.json`.",
-        "Exit 0 when clean, 3 when the final check fails (print categories and fields only), 1 on input errors; never use the network.",
-        "Write packages/cli/test/preview.test.ts first with injected io."
+        "Create packages/cli/src/commands/preview.ts exporting `runPreview(args, io)` for `preview <folder>` and `preview <folder> --from-diff <file>`.",
+        "The folder always supplies recipe.json metadata (loadDraftMetadata) and receives the output. Without --from-diff, template files come from loadDraftFolder; with --from-diff, they come from draftFilesFromDiff applied to the diff file.",
+        "Run anonymizeRecipe, verifyCleanRecipe and renderPreview, print the preview, and write the cleaned draft plus a SHA-256 of it to `<folder>/.build-commons/preview.json` in both modes.",
+        "Exit 0 when clean, 3 when the final check fails (print categories and fields only), 1 on input errors; never use the network. Write packages/cli/test/preview.test.ts first with injected io."
       ],
       "roadmapMilestone": "M1",
       "laddersUpTo": "v0.1 bar: mandatory local preview before publish.",
       "acceptanceCriteria": [
-        "A draft with a synthetic secret prints a preview without the secret in the cleaned side and writes preview.json.",
+        "In folder mode and in diff mode, a draft with a synthetic secret prints a preview without the secret on the cleaned side and writes preview.json into the given folder.",
         "A draft that stays unclean exits 3 and writes no preview.json.",
         "The command makes no network calls (fetch is not provided in io and the test asserts it was never needed).",
         "Output ends with the 'Nothing has been sent' notice."
@@ -1555,18 +1556,18 @@
       "size": "M",
       "difficulty": "medium",
       "title": "`build-commons publish`: share only after an explicit yes",
-      "objective": "Publishing must be a clear, deliberate act. This command publishes only a fresh, unchanged preview after the author types yes, sends only the hash of a new deletion token, and keeps the token privately on the author's machine so they can delete the recipe later.",
+      "objective": "Publishing must be a clear, deliberate act by a person. This command publishes only a fresh, unchanged preview after the author types a short code shown with that preview in an interactive terminal, sends only the hash of a new deletion token, and keeps the token privately on the author's machine.",
       "instructions": [
         "Create packages/cli/src/token-store.ts (save, read and remove tokens in `~/.config/build-commons/tokens.json` with file mode 0600; path injectable) and packages/cli/src/commands/publish.ts exporting `runPublish(args, io)`.",
         "Require preview.json whose stored hash matches the current cleaned draft; otherwise ask the user to run preview again.",
-        "Ask for confirmation (type 'yes') unless `--yes`; generate a token with generateDeletionToken, send only hashDeletionToken(token) with the recipe via the registry client, save the token, print the id and where the token is stored.",
+        "Show the preview summary and a short confirmation code (the first 8 hex characters of the preview hash) and require the person to type it in an interactive terminal (stdin is a TTY); refuse when stdin is not a TTY. There is no --yes flag. Then generate a token with generateDeletionToken, send only hashDeletionToken(token) with the recipe via the registry client, save the token, and print the id and where the token is stored.",
         "Write packages/cli/test/publish.test.ts first with injected io, fake client and temp token path."
       ],
       "roadmapMilestone": "M1",
       "laddersUpTo": "v0.1 bar: explicit opt-in publish with a local deletion capability token.",
       "acceptanceCriteria": [
-        "Without confirmation no client call is made.",
-        "A stale or edited preview is refused.",
+        "Without the correct typed code, or when stdin is not a TTY, no client call is made.",
+        "A stale or edited preview is refused; a preview written by `preview <folder> --from-diff <file>` publishes correctly.",
         "The request carries only the token hash; the raw token is saved locally with mode 0600 and never printed in full.",
         "A refused publish (privacy) prints categories only and saves no token."
       ],
@@ -1597,14 +1598,15 @@
       "objective": "Developers should be able to check the commons before asking an agent to start from scratch. This command scrubs the question locally, searches, and prints results marked as untrusted reference data, refusing to send a question that still holds sensitive details.",
       "instructions": [
         "Create packages/cli/src/commands/search.ts exporting `runSearch(args, io)` for `search \"<request>\" [--stack ts,pg] [--limit 5] [--json]`.",
-        "Use the registry client's search; on refusal exit 3 and print the categories found; print each result framed with wrapUntrustedRecipe, or raw JSON with --json.",
-        "Write packages/cli/test/search.test.ts first with a fake client."
+        "Use the registry client's search. If it refuses, exit 3 and print only the categories found. Otherwise print each result framed with wrapUntrustedRecipe, preceded by its notice line.",
+        "With --json, print a JSON array of `{ id, score, notice, framedText }` objects where framedText is the nonce-framed recipe; never print raw recipe fields outside a frame.",
+        "Write packages/cli/test/search.test.ts first using createRegistryClient with a fake fetch (not a fake client), so the cleaning path is exercised."
       ],
       "roadmapMilestone": "M1",
       "laddersUpTo": "M1 CLI search with local query scrubbing.",
       "acceptanceCriteria": [
-        "Results print inside UNTRUSTED_RECIPE_DATA boundaries with the notice line.",
-        "A question containing a canary exits 3 and the fake client receives nothing.",
+        "In both output modes, every piece of recipe content appears only inside an UNTRUSTED_RECIPE_DATA frame (checked by stripping frames and asserting no recipe text remains).",
+        "Mixed query: one fetch with the cleaned text only. Secret-only query: zero fetches, exit 3, categories printed.",
         "--stack is split on commas and --limit is passed through (1..25).",
         "--json prints valid JSON only."
       ],
@@ -1615,6 +1617,7 @@
       "testCommand": "npx vitest run packages/cli/test/search.test.ts",
       "expectedDeliverable": "One PR adding the search command and its test.",
       "dependsOn": [
+        "BC-Q16",
         "BC-Q39"
       ],
       "labels": [
@@ -1707,10 +1710,11 @@
       "size": "M",
       "difficulty": "medium",
       "title": "MCP tools that let a coding agent search and share recipes safely",
-      "objective": "Agents are the main users of the commons. This quest implements the four MCP tools (search, get, preview, submit) on top of the shared client, with every result marked as untrusted data and submission possible only after the person confirmed a preview.",
+      "objective": "Agents are the main users of the commons. This quest implements the four MCP tools (search, get, preview, submit) on top of the shared client, with every result marked as untrusted data, and makes sure an agent can never publish by itself: submitting only stages a cleaned draft that the person must review and publish in their own terminal.",
       "instructions": [
         "Create packages/mcp-server/src/handlers.ts exporting `createToolHandlers({ client })` with one handler per entry of MCP_TOOLS.",
-        "search_recipes and get_recipe return framed text from wrapUntrustedRecipe; preview_anonymize runs locally only and returns the cleaned draft and counts; submit_recipe requires confirmedPreview === true, re-checks with verifyCleanRecipe, publishes with a token hash and returns the id and token with an instruction to store it.",
+        "search_recipes and get_recipe return framed text from wrapUntrustedRecipe; preview_anonymize runs locally only and returns the cleaned draft and counts; submit_recipe never calls the registry: it cleans and verifies the draft, writes it in the preview folder format under `.build-commons/staged/<hash>/`, and returns that path with the exact `build-commons publish <folder>` command the person must run (publishing requires their typed confirmation).",
+        "Update the submit_recipe description and input schema in packages/mcp-server/src/index.ts to say it stages a draft for human review and never publishes; drop the confirmedPreview flag.",
         "Validate inputs against each tool's inputSchema and return MCP-style error results for bad input.",
         "Write packages/mcp-server/test/handlers.test.ts first with a fake client."
       ],
@@ -1718,19 +1722,22 @@
       "laddersUpTo": "M1 MCP server for Claude Code, Codex and Cursor with nonce-framed untrusted output.",
       "acceptanceCriteria": [
         "Every search and get result contains a fresh nonce boundary and the notice line.",
-        "preview_anonymize never calls the client.",
-        "submit_recipe without confirmedPreview: true, or with an unclean recipe, makes no client call.",
+        "preview_anonymize and submit_recipe never call the registry client, including when called directly without a prior preview and when the draft differs from an earlier preview.",
+        "submit_recipe writes a staged folder whose preview.json is accepted by the publish command's freshness check, and refuses an unclean draft without writing anything.",
         "Invalid inputs return errors that do not echo the input."
       ],
       "scopePaths": [
         "packages/mcp-server/src/handlers.ts",
+        "packages/mcp-server/src/index.ts",
         "packages/mcp-server/test/handlers.test.ts"
       ],
       "testCommand": "npx vitest run packages/mcp-server/test/handlers.test.ts",
       "expectedDeliverable": "One PR adding the MCP tool handlers and their test.",
       "dependsOn": [
         "BC-Q19",
-        "BC-Q39"
+        "BC-Q39",
+        "BC-Q42",
+        "BC-Q43"
       ],
       "labels": [
         "quest",
@@ -1970,14 +1977,14 @@
       "objective": "Sharing should be one sentence away, and never automatic. This quest adds a Claude Code hook that does nothing unless the developer types /share-recipe; then it prepares a local preview from the current changes and never publishes by itself.",
       "instructions": [
         "Create packages/cli/src/hooks/share-hook.ts exporting `handleUserPromptSubmit(event, deps)` for Claude Code's UserPromptSubmit hook input (JSON on stdin).",
-        "If the prompt does not start with /share-recipe, return no output and exit code 0; otherwise build a draft from `git diff` output supplied by deps, run the preview pipeline and return the preview text as additional context telling the agent to ask the user before running publish.",
+        "If the prompt does not start with /share-recipe, return no output and exit code 0. Otherwise build a draft from `git diff` output supplied by deps, run anonymizeRecipe and verifyCleanRecipe, stage it with the preview command's folder format, and return to the agent only the cleaned draft's file list, the per-category counts and the instruction that the person must review it with `build-commons preview <folder>` and publish it themselves. Never return the original text or the line-by-line diff.",
         "Never call the registry. Write packages/cli/test/share-hook.test.ts first."
       ],
       "roadmapMilestone": "M1",
       "laddersUpTo": "M1 explicit opt-in capture by command or hook; no passive capture.",
       "acceptanceCriteria": [
         "Any prompt not starting with /share-recipe produces no output and no git call.",
-        "/share-recipe produces a preview without the synthetic secret present in the test diff.",
+        "/share-recipe on a diff containing a synthetic secret returns a hook response whose entire serialized text contains neither the secret nor any removed line.",
         "The hook never calls the registry client (none is injected; the test asserts it).",
         "Malformed hook input exits 0 with a short stderr note, never blocking the user."
       ],
@@ -2007,7 +2014,8 @@
       "instructions": [
         "Create packages/core/src/anonymize/identifiers.ts exporting `rewriteIdentifiers(text, terms)` and `rewriteRecipeIdentifiers(draft, terms)`.",
         "For each term generate camelCase, PascalCase, snake_case, SCREAMING_SNAKE, kebab-case, dotted and spaced variants, and replace whole-identifier occurrences (including as a prefix or suffix part of a longer identifier) with matching variants of `project`, `project2`, and so on.",
-        "Return the rewritten text or draft and a count; replacements are consistent across all fields. Write packages/core/test/anonymize/identifiers.test.ts first."
+        "Return the rewritten text or draft and a count; replacements are consistent across all fields. Write packages/core/test/anonymize/identifiers.test.ts first.",
+        "Export both functions from packages/core/src/anonymize/index.ts so the CLI can use them."
       ],
       "roadmapMilestone": "M1",
       "laddersUpTo": "Q1 roadmap: AST-aware proprietary identifier rewriting (identifier-level first version).",
@@ -2015,10 +2023,12 @@
         "With term 'acme billing', acmeBilling, AcmeBilling, acme_billing, ACME_BILLING, acme-billing and acme.billing are all rewritten.",
         "acmeBillingClient becomes projectClient (part of a longer identifier).",
         "Words that merely contain the letters (for example 'acmeister') are not changed.",
-        "The same term maps to the same placeholder across all recipe fields."
+        "The same term maps to the same placeholder across all recipe fields.",
+        "rewriteIdentifiers and rewriteRecipeIdentifiers are importable from '@build-commons/core'."
       ],
       "scopePaths": [
         "packages/core/src/anonymize/identifiers.ts",
+        "packages/core/src/anonymize/index.ts",
         "packages/core/test/anonymize/identifiers.test.ts"
       ],
       "testCommand": "npx vitest run packages/core/test/anonymize/identifiers.test.ts",
@@ -2173,6 +2183,45 @@
       "labels": [
         "quest",
         "benchmark"
+      ],
+      "githubIssue": null
+    },
+    {
+      "id": "BC-Q60",
+      "wave": "W7",
+      "size": "S",
+      "difficulty": "easy",
+      "title": "Replace your project's names in the preview before sharing",
+      "objective": "Name rewriting only protects people if it runs on every share. This quest applies it inside `build-commons preview`, using the names the author lists in their draft folder or on the command line, so the preview, the staged draft and anything published never contain them.",
+      "instructions": [
+        "In packages/cli/src/commands/preview.ts, collect private names from recipe.json `privateNames` (loadDraftMetadata) and from repeatable `--private-name <name>` flags.",
+        "Run rewriteRecipeIdentifiers on the draft before anonymizeRecipe, add the rewrite count to the printed summary, and never write the private names into preview.json.",
+        "Write packages/cli/test/preview-private-names.test.ts first; keep packages/cli/test/preview.test.ts green."
+      ],
+      "roadmapMilestone": "M1",
+      "laddersUpTo": "Q1 roadmap: proprietary identifier rewriting applied before preview and confirmation.",
+      "acceptanceCriteria": [
+        "With privateNames ['acme billing'] in recipe.json, no spelling of the name appears in the printed preview's cleaned side or in preview.json.",
+        "--private-name works the same and can be repeated.",
+        "preview.json never contains the list of private names.",
+        "The existing preview tests still pass."
+      ],
+      "scopePaths": [
+        "packages/cli/src/commands/preview.ts",
+        "packages/cli/test/preview-private-names.test.ts"
+      ],
+      "testCommand": "npx vitest run packages/cli/test/preview-private-names.test.ts",
+      "expectedDeliverable": "One PR wiring name rewriting into the preview command, with its test.",
+      "dependsOn": [
+        "BC-Q40",
+        "BC-Q42",
+        "BC-Q55"
+      ],
+      "labels": [
+        "quest",
+        "good first issue",
+        "privacy",
+        "cli"
       ],
       "githubIssue": null
     }

@@ -2,7 +2,7 @@
 
 ![Developers' solutions pass through a privacy filter into a shared library of recipes](docs/assets/cover.png)
 
-**Coding agents should not start from a blank page.** build-commons is an open library of solved coding problems ("recipes") that AI coding agents such as Claude Code, Codex and Cursor can search. When you solve something and choose to share it, build-commons removes secrets, personal details and company names on your own machine, shows you exactly what will be shared, and only then adds it to the library. The next person who asks their agent for something similar starts from that proven solution and adapts only what is unique to them, saving time and tokens without anyone giving up their privacy.
+**Coding agents should not start from a blank page.** build-commons is building an open library of solved coding problems ("recipes") that AI coding agents such as Claude Code, Codex and Cursor will be able to search. When you solve something and choose to share it, build-commons will remove secrets, personal details and your project's names on your own machine, show you exactly what will be shared, and only then add it to the library. The next person who asks their agent for something similar starts from that proven solution and adapts only what is unique to them, saving time and tokens without anyone giving up their privacy.
 
 ## Who it is for
 
@@ -12,28 +12,28 @@
 
 ## What works today, and what does not yet
 
-**Works today:** the foundations. A strict recipe format, a fence that marks every recipe as untrusted data so it cannot instruct an agent, private deletion tokens, the first database schema, automated tests on every change, and a three-month plan of open quests.
+**Works today:** the foundations. A strict recipe format, a helper that wraps each recipe in a random per-response fence labelled as untrusted data (it guarantees where a recipe starts and ends; it does not by itself make an agent ignore what is inside), private deletion tokens, the first database schema, automated tests on every change, and a three-month plan of open quests.
 
-**Not yet:** the privacy scanners, the library server, search, the command-line tool and the agent connection. Nothing is published to a public library yet. These are being built now, in the open, as small quests.
+**Not yet:** the privacy scanners and cleaning, the library server, sharing, search, the command-line tool and the agent connection. Nothing is published to a public library yet. These are being built now, in the open, as small quests.
 
 ## Roadmap at a glance
 
-- **Next 3 months (to 2027-03-07):** December, privacy first (one scanner per kind of sensitive detail, then one scan that refuses any leak); January, a store for recipes and a search that finds the right one; February, the command-line tool and one-command setup for Claude Code, Codex and Cursor, ending with end-to-end leak tests and the benchmark. Seven waves, 59 quests.
+- **Next 3 months (to 2027-03-07):** December, privacy first (one scanner per kind of sensitive detail, then one scan that refuses any leak); January, a store for recipes and a search that finds the right one; February, the command-line tool and one-command setup for Claude Code, Codex and Cursor, ending with end-to-end leak tests and the benchmark. Seven waves, 60 quests.
 - **12 months:** a public library of 100,000 checked recipes across the top 25 stacks, cutting time and tokens on repeatable work by 60%, with zero leaks under continuous automated attack.
 - **3 and 5 years:** the shared memory of software engineering, where rebuilding a solved problem becomes rare.
 
 The full plan, month by month and quarter by quarter, is in [ROADMAP.md](ROADMAP.md).
 
-## Privacy and security promises
+## Privacy and security promises (the design being built)
 
-- **Cleaned on your machine, before anything leaves it.** Secrets and tokens, password and database settings, random-looking keys, emails, IP addresses, internal hostnames, git remotes, private package scopes, copyright and author lines, and local file paths are removed locally before you publish and before any search is sent. You see a preview of every change, and the server checks again and refuses anything left over. This enforces the documented list of scanners plus your own review; it is not a magic guarantee over any possible text.
+- **Cleaned on your machine, before anything leaves it.** Once the scanners land, secrets and tokens, password and database settings, random-looking keys, emails, IP addresses, internal hostnames, git remotes, private package scopes, copyright and author lines, and local file paths are removed locally before you publish and before any search is sent. You see a preview of every change, and the server checks again and refuses anything left over. This enforces the documented list of scanners plus your own review; it is not a magic guarantee over any possible text.
 - **Nothing is captured unless you ask.** You share only with an explicit command or an opt-in hook.
 - **You can take it back.** Publishing gives you a private deletion token (the server stores only its fingerprint and no identity). Deleting removes the live copy at once; database backups expire within their retention window; copies already downloaded cannot be recalled.
-- **Recipes cannot command your agent.** Every recipe is delivered inside a random, per-response fence marked as untrusted data, and the server never runs submitted code.
+- **Recipes are untrusted data, never commands.** Every recipe is delivered inside a random, per-response fence labelled as untrusted reference data. The fence guarantees where a recipe starts and ends; retrieving a recipe gives it no authority to run commands or tools, and the server never runs submitted code.
 
 ## How to contribute
 
-Every quest is one or two files with its own test, sized for one person or one agent run, and ladders up to the roadmap.
+Every quest lists its exact files (`scopePaths`), its own test command and its size (S: up to 300 changed lines, M: up to 600), is sized for one person or one agent run, and ladders up to the roadmap.
 
 - **Via Tanduna:** pick a quest on [tanduna.com](https://tanduna.com). The same quests, waves and dependencies live in [`tanduna/quests.json`](tanduna/quests.json).
 - **Via GitHub:** read [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md), branch from `main`, write a failing test first, and open a pull request.
