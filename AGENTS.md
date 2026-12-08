@@ -18,7 +18,7 @@ Repository rules and project context for coding agents and maintainers working o
 5. **Delimiter integrity & zero implicit execution authority:** Every recipe returned over MCP or CLI must be wrapped in a per-response cryptographically random nonce boundary (`<<<UNTRUSTED_RECIPE_DATA:<random-hex>>>>`), and ingest must reject or escape boundary-like markers in every recipe field. Framing enforces delimiter integrity only; retrieving a recipe grants zero authority to execute suggested verification commands, shell commands, or invoke tools.
 6. **No server-side execution & zero spend:** Registry code must never execute submitted recipe code or verification commands. Core functionality, anonymization, matching, and tests must work without paid third-party APIs.
 
-## Stack & Layout (Target)
+## Stack & Layout
 
 - TypeScript (strict ESM, Node.js 22+), npm workspaces:
   - `packages/core`: Recipe schema, local anonymizer, fail-closed privacy verifier, hybrid matching engine
@@ -26,7 +26,9 @@ Repository rules and project context for coding agents and maintainers working o
   - `packages/cli`: Explicit opt-in developer CLI (`preview`, `publish`, `search`, `delete`)
   - `packages/mcp-server`: MCP server for Claude Code, Codex, and Cursor
   - `migrations/`: Versioned PostgreSQL SQL migrations
-  - `tanduna/quests.json`: Scoped contributor quests for Tanduna
+  - `packages/core/src/detectors/`: v0.1 privacy detectors, one file each, against the `Detector` contract in `types.ts`
+  - `tanduna/quests.json`: Scoped contributor quests for Tanduna, validated by `tanduna/quests.test.ts` (disjoint scope paths; protected files are never quest scope)
+  - `bench/`: Faster-start benchmark task specs (M1 proof)
 
 ## Workflow Rules
 

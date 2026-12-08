@@ -1,0 +1,251 @@
+{
+  "project": "build-commons",
+  "repository": "https://github.com/thepianistdirector/build-commons",
+  "quests": [
+    {
+      "id": "BC-Q01",
+      "title": "Email address detector for the local privacy scan",
+      "objective": "Add a pure detector that finds email addresses in recipe text so they are redacted on the contributor's machine before anything is published or searched.",
+      "roadmapMilestone": "M1",
+      "laddersUpTo": "M1 local anonymizer v1 and the 0-leak canary bar: every published recipe is scanned for emails locally and again at ingest.",
+      "acceptanceCriteria": [
+        "packages/core/src/detectors/email.ts exports `emailDetector: Detector` with id \"email\" and category \"emailsRedacted\" (contract in packages/core/src/detectors/types.ts).",
+        "Finds plain, plus-addressed, subdomain and quoted-in-code emails (e.g. inside a JS string or a YAML value).",
+        "Does not flag npm scopes such as `@types/node`, decorators such as `@Injectable()`, or `user@host` git SSH remotes (those belong to the git-remote detector).",
+        "The test calls `expectDetectorContract` from packages/core/test/detectors/helpers.ts with at least 6 positive and 6 negative samples, all synthetic (use example.com / example.org only)."
+      ],
+      "scopePaths": [
+        "packages/core/src/detectors/email.ts",
+        "packages/core/test/detectors/email.test.ts"
+      ],
+      "testCommand": "npx vitest run packages/core/test/detectors/email.test.ts",
+      "expectedDeliverable": "One PR adding the detector and its test; no other files changed (maintainers wire detectors into the suite).",
+      "difficulty": "easy",
+      "labels": ["quest", "good first issue", "privacy", "detector"],
+      "githubIssue": 4
+    },
+    {
+      "id": "BC-Q02",
+      "title": "IPv4 and IPv6 address detector",
+      "objective": "Add a pure detector that finds IPv4 and IPv6 addresses so internal network layout never leaves the contributor's machine inside a recipe or a search query.",
+      "roadmapMilestone": "M1",
+      "laddersUpTo": "M1 local anonymizer v1: IP addresses are one of the documented v0.1 detector categories enforced on publish and search.",
+      "acceptanceCriteria": [
+        "packages/core/src/detectors/ip-address.ts exports `ipAddressDetector: Detector` with id \"ip-address\" and category \"ipAddressesRedacted\".",
+        "Finds dotted IPv4 (with or without :port and /cidr) and full, compressed (`::`) and IPv4-mapped IPv6 addresses.",
+        "Does not flag semantic versions (`1.2.3`, `10.0.0-beta`), dates, or octets above 255 such as `999.1.1.1`.",
+        "Loopback (`127.0.0.1`, `::1`) and unspecified (`0.0.0.0`) addresses are not flagged; document that choice in a one-line comment.",
+        "The test uses `expectDetectorContract` with at least 8 positive and 8 negative samples, using documentation ranges only (192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24, 2001:db8::/32)."
+      ],
+      "scopePaths": [
+        "packages/core/src/detectors/ip-address.ts",
+        "packages/core/test/detectors/ip-address.test.ts"
+      ],
+      "testCommand": "npx vitest run packages/core/test/detectors/ip-address.test.ts",
+      "expectedDeliverable": "One PR adding the detector and its test; no other files changed.",
+      "difficulty": "easy",
+      "labels": ["quest", "good first issue", "privacy", "detector"],
+      "githubIssue": 5
+    },
+    {
+      "id": "BC-Q03",
+      "title": "Local and home filesystem path detector",
+      "objective": "Add a pure detector that finds absolute local paths that reveal a username, machine layout or employer (home directories, user profile folders, mounted volumes).",
+      "roadmapMilestone": "M1",
+      "laddersUpTo": "M1 local anonymizer v1: local/home filesystem paths are a v0.1 detector category; stack traces and config snippets leak them constantly.",
+      "acceptanceCriteria": [
+        "packages/core/src/detectors/local-path.ts exports `localPathDetector: Detector` with id \"local-path\" and category \"pathsRedacted\".",
+        "Finds `/Users/<name>/...`, `/home/<name>/...`, `~/...`, `C:\\Users\\<name>\\...` (both slash styles), `/Volumes/<name>/...` and `file:///` URLs pointing at those.",
+        "Does not flag repo-relative paths (`src/index.ts`, `./lib/a.ts`), URL paths (`https://example.com/home/docs`) or `/usr/bin/env` style system paths.",
+        "The test uses `expectDetectorContract` with at least 8 positive and 8 negative samples using a synthetic username such as `jdoe-canary`."
+      ],
+      "scopePaths": [
+        "packages/core/src/detectors/local-path.ts",
+        "packages/core/test/detectors/local-path.test.ts"
+      ],
+      "testCommand": "npx vitest run packages/core/test/detectors/local-path.test.ts",
+      "expectedDeliverable": "One PR adding the detector and its test; no other files changed.",
+      "difficulty": "easy",
+      "labels": ["quest", "good first issue", "privacy", "detector"],
+      "githubIssue": 6
+    },
+    {
+      "id": "BC-Q04",
+      "title": "Copyright and author header detector",
+      "objective": "Add a pure detector that finds copyright notices, @author tags and similar ownership headers so a shared recipe never names the company or person it came from.",
+      "roadmapMilestone": "M1",
+      "laddersUpTo": "M1 local anonymizer v1: copyright/author headers are a v0.1 detector category and the most common way a snippet identifies its origin.",
+      "acceptanceCriteria": [
+        "packages/core/src/detectors/copyright-header.ts exports `copyrightHeaderDetector: Detector` with id \"copyright-header\" and category \"copyrightHeadersRedacted\".",
+        "Finds `Copyright (c) 2024 Acme Corp`, `© 2023 ...`, `@author ...`, `Author: ...`, `Maintainer: ...` and `SPDX-FileCopyrightText: ...` in line, block and hash comments; the finding spans the line.",
+        "Does not flag the word `copyright` in ordinary prose or identifiers (`copyrightYear`), or bare `SPDX-License-Identifier: MIT` lines (licenses are not identity).",
+        "The test uses `expectDetectorContract` with at least 6 positive and 6 negative samples using synthetic names such as `Example Canary Corp`."
+      ],
+      "scopePaths": [
+        "packages/core/src/detectors/copyright-header.ts",
+        "packages/core/test/detectors/copyright-header.test.ts"
+      ],
+      "testCommand": "npx vitest run packages/core/test/detectors/copyright-header.test.ts",
+      "expectedDeliverable": "One PR adding the detector and its test; no other files changed.",
+      "difficulty": "easy",
+      "labels": ["quest", "good first issue", "privacy", "detector"],
+      "githubIssue": 7
+    },
+    {
+      "id": "BC-Q05",
+      "title": "Org package scope detector (@org/... imports)",
+      "objective": "Add a pure detector that finds private organisation package scopes in imports and manifests, so `@acme-internal/billing` never reveals who wrote a recipe, while public scopes stay readable.",
+      "roadmapMilestone": "M1",
+      "laddersUpTo": "M1 local anonymizer v1: org package scopes are a v0.1 detector category; recipes stay useful because well-known public scopes are allowed.",
+      "acceptanceCriteria": [
+        "packages/core/src/detectors/org-scope.ts exports `orgScopeDetector: Detector` with id \"org-scope\" and category \"orgScopesRedacted\", plus an exported readonly allowlist of public scopes (at least `@types`, `@babel`, `@angular`, `@aws-sdk`, `@google-cloud`, `@azure`, `@vitejs`, `@nestjs`, `@prisma`, `@tanstack`, `@modelcontextprotocol`, `@build-commons`).",
+        "Finds non-allowlisted scopes in `import`/`require`/`from` specifiers, package.json dependency keys and `npm install` lines.",
+        "Does not flag allowlisted scopes, email addresses, decorators or CSS at-rules (`@media`).",
+        "The test uses `expectDetectorContract` with at least 6 positive and 6 negative samples."
+      ],
+      "scopePaths": [
+        "packages/core/src/detectors/org-scope.ts",
+        "packages/core/test/detectors/org-scope.test.ts"
+      ],
+      "testCommand": "npx vitest run packages/core/test/detectors/org-scope.test.ts",
+      "expectedDeliverable": "One PR adding the detector, its allowlist and its test; no other files changed.",
+      "difficulty": "medium",
+      "labels": ["quest", "privacy", "detector"],
+      "githubIssue": 8
+    },
+    {
+      "id": "BC-Q06",
+      "title": "Known secret and token prefix detector",
+      "objective": "Add a pure detector for credentials with well-known shapes (cloud keys, VCS tokens, chat tokens, private key blocks) so the most damaging leaks are caught with near-zero false positives.",
+      "roadmapMilestone": "M1",
+      "laddersUpTo": "M1 local anonymizer v1 and the 0% secret-leak target: known-prefix secrets are the first line of the fail-closed suite.",
+      "acceptanceCriteria": [
+        "packages/core/src/detectors/secret-prefix.ts exports `secretPrefixDetector: Detector` with id \"secret-prefix\" and category \"secretsRedacted\".",
+        "Covers at least: AWS access key ids, GitHub classic and fine-grained tokens, GitLab PATs, Slack bot/user tokens, Stripe live/test secret keys, Google API keys, OpenAI/Anthropic-style `sk-` keys, npm tokens, and PEM `-----BEGIN ... PRIVATE KEY-----` blocks (whole block is one finding).",
+        "Canary tokens in the test are assembled at runtime from fragments (e.g. `'gh' + 'p_' + 'X'.repeat(36)`) so this repository never contains a string that real secret scanners or GitHub push protection would flag.",
+        "Does not flag the bare prefixes in prose or docs (`set your ghp_ token`), UUIDs, or git SHAs.",
+        "The test uses `expectDetectorContract` with at least one positive sample per covered provider and 8 negatives."
+      ],
+      "scopePaths": [
+        "packages/core/src/detectors/secret-prefix.ts",
+        "packages/core/test/detectors/secret-prefix.test.ts"
+      ],
+      "testCommand": "npx vitest run packages/core/test/detectors/secret-prefix.test.ts",
+      "expectedDeliverable": "One PR adding the detector and its test; no other files changed.",
+      "difficulty": "medium",
+      "labels": ["quest", "privacy", "detector", "security"],
+      "githubIssue": 9
+    },
+    {
+      "id": "BC-Q07",
+      "title": "Credential assignment and DSN detector",
+      "objective": "Add a pure detector for secrets assigned by name (password=, secret:, DB_PASS, API_KEY in env files and code) and database connection strings, whatever the value looks like.",
+      "roadmapMilestone": "M1",
+      "laddersUpTo": "M1 local anonymizer v1: `password=`/`secret=`/`DB_PASS`/DSN assignments are a named v0.1 detector category.",
+      "acceptanceCriteria": [
+        "packages/core/src/detectors/credential-assignment.ts exports `credentialAssignmentDetector: Detector` with id \"credential-assignment\" and category \"credentialAssignmentsRedacted\".",
+        "Finds assignments in .env, shell export, YAML, JSON, TOML, JS/TS and Python forms where the key contains password, passwd, pwd, secret, token, api_key, apikey, private_key, client_secret, db_pass or auth; the finding covers the value only, not the key.",
+        "Finds DSNs such as `postgres://`, `mysql://`, `mongodb+srv://`, `redis://` and `amqp://` that carry a password, and JDBC/ADO.NET strings with `Password=`.",
+        "Does not flag placeholder values (`\"\"`, `changeme`, `<your-password>`, `${DB_PASSWORD}`, `process.env.DB_PASS`, `os.environ[\"X\"]`), or type annotations like `password: string`.",
+        "The test uses `expectDetectorContract` with at least 10 positive and 10 negative samples."
+      ],
+      "scopePaths": [
+        "packages/core/src/detectors/credential-assignment.ts",
+        "packages/core/test/detectors/credential-assignment.test.ts"
+      ],
+      "testCommand": "npx vitest run packages/core/test/detectors/credential-assignment.test.ts",
+      "expectedDeliverable": "One PR adding the detector and its test; no other files changed.",
+      "difficulty": "medium",
+      "labels": ["quest", "privacy", "detector", "security"],
+      "githubIssue": 10
+    },
+    {
+      "id": "BC-Q08",
+      "title": "High-entropy secret string detector",
+      "objective": "Add a pure detector that catches unknown-format secrets by measuring the Shannon entropy of long tokens, tuned so ordinary code, hashes in lockfiles and UUIDs stay readable.",
+      "roadmapMilestone": "M1",
+      "laddersUpTo": "M1 local anonymizer v1: high-entropy strings are the catch-all v0.1 category behind the 0% secret-leak target.",
+      "acceptanceCriteria": [
+        "packages/core/src/detectors/high-entropy.ts exports `highEntropyDetector: Detector` with id \"high-entropy\" and category \"highEntropyRedacted\", plus an exported pure `shannonEntropy(s: string): number`.",
+        "Flags base64/base64url tokens of length >= 24 with entropy >= 4.0 bits/char and hex tokens of length >= 32 with entropy >= 3.0 bits/char (thresholds as exported constants, with a comment explaining them).",
+        "Does not flag UUIDs, 40-char git SHAs next to the words commit/sha/rev, `integrity: sha512-...` lockfile hashes, long camelCase identifiers, or repeated-character strings.",
+        "Has unit tests for `shannonEntropy` on known values (\"\" -> 0, \"aaaa\" -> 0, \"ab\" -> 1) and uses `expectDetectorContract` with at least 8 positive and 10 negative samples generated deterministically (no Math.random)."
+      ],
+      "scopePaths": [
+        "packages/core/src/detectors/high-entropy.ts",
+        "packages/core/test/detectors/high-entropy.test.ts"
+      ],
+      "testCommand": "npx vitest run packages/core/test/detectors/high-entropy.test.ts",
+      "expectedDeliverable": "One PR adding the detector, the entropy helper and their tests; no other files changed.",
+      "difficulty": "medium",
+      "labels": ["quest", "privacy", "detector", "security"],
+      "githubIssue": 11
+    },
+    {
+      "id": "BC-Q09",
+      "title": "Credentialed URL, git remote and internal hostname detector",
+      "objective": "Add pure detectors for URLs that carry credentials, git remotes that name an organisation's repositories, and internal hostnames, the three ways a snippet most often points back at private infrastructure.",
+      "roadmapMilestone": "M1",
+      "laddersUpTo": "M1 local anonymizer v1: credentialed URLs, git remote URLs and internal hostnames/domains are three v0.1 detector categories.",
+      "acceptanceCriteria": [
+        "packages/core/src/detectors/network-identity.ts exports three detectors: `credentialedUrlDetector` (id \"credentialed-url\", category \"credentialedUrlsRedacted\"), `gitRemoteDetector` (id \"git-remote\", category \"gitRemotesRedacted\") and `internalHostDetector` (id \"internal-host\", category \"internalHostsRedacted\").",
+        "credentialed-url finds `scheme://user:pass@host` and `?token=`/`?access_token=`/`?sig=` query secrets; git-remote finds `git@host:org/repo.git`, `ssh://git@...` and `https://<host>/<org>/<repo>.git`; internal-host finds hosts ending in .internal, .corp, .local, .lan, .intranet, .home.arpa and single-label hosts in URLs (`http://jenkins:8080`).",
+        "Does not flag `https://github.com/<public-docs-path>` without `.git`, `localhost`, `example.com`/`example.org`/`.test`/`.invalid` hosts, or package registry URLs.",
+        "The test uses `expectDetectorContract` once per detector with at least 5 positive and 5 negative samples each."
+      ],
+      "scopePaths": [
+        "packages/core/src/detectors/network-identity.ts",
+        "packages/core/test/detectors/network-identity.test.ts"
+      ],
+      "testCommand": "npx vitest run packages/core/test/detectors/network-identity.test.ts",
+      "expectedDeliverable": "One PR adding the three detectors and their test; no other files changed.",
+      "difficulty": "medium",
+      "labels": ["quest", "privacy", "detector"],
+      "githubIssue": 12
+    },
+    {
+      "id": "BC-Q10",
+      "title": "Stack tag alias map for recipe matching",
+      "objective": "Add a canonical alias map so `ts`, `TypeScript` and `typescript5` all match the same recipes, and `pg`, `postgresql` and `postgres` do too; matching quality is what turns a stored recipe into a faster start.",
+      "roadmapMilestone": "M1",
+      "laddersUpTo": "M1 hybrid matching engine and the >=40% faster-start benchmark: structured stack filtering only works if tags are canonical.",
+      "acceptanceCriteria": [
+        "packages/core/src/matching/stack-aliases.ts exports a frozen `STACK_ALIASES` record (alias -> canonical tag) and a pure `canonicalStackTag(tag: string): string` that lowercases, trims and maps aliases, returning the input normalised when unknown.",
+        "Covers at least 40 aliases across languages, runtimes, databases, frameworks and clouds (e.g. ts, js, py, golang, rs, node, nodejs, pg, postgresql, mongo, k8s, gcp, aws, nextjs, react.js).",
+        "Every canonical value matches the existing tag regex `^[a-z0-9][a-z0-9._+-]{0,63}$` and is itself a fixed point (`canonicalStackTag(c) === c`); the test checks both over the whole map.",
+        "No alias maps to two different canonical tags and no canonical tag is also used as an alias for another."
+      ],
+      "scopePaths": [
+        "packages/core/src/matching/stack-aliases.ts",
+        "packages/core/test/matching/stack-aliases.test.ts"
+      ],
+      "testCommand": "npx vitest run packages/core/test/matching/stack-aliases.test.ts",
+      "expectedDeliverable": "One PR adding the alias map, the helper and its test; no other files changed.",
+      "difficulty": "easy",
+      "labels": ["quest", "good first issue", "matching"],
+      "githubIssue": 13
+    },
+    {
+      "id": "BC-Q11",
+      "title": "First 20 benchmark task specs for the faster-start proof",
+      "objective": "Write the task set that will prove (or disprove) the project's core claim: starting from a matched recipe is measurably faster and cheaper than starting from scratch. Each task is a real, repeatable engineering job with a machine-checkable done condition.",
+      "roadmapMilestone": "M1",
+      "laddersUpTo": "M1 observable outcome: a reproducible benchmark across 20 real coding tasks showing >=40% fewer tokens and steps with a matched recipe; later the 60% v1.0 target.",
+      "acceptanceCriteria": [
+        "bench/tasks.json holds exactly 20 tasks, each with id, title, prompt (what a developer would ask an agent), stack tags, doneCondition (a command or check an evaluator can run in a fresh repo), and category; at least 5 categories (e.g. API, data, auth, CI/infra, testing) and at least 4 stacks.",
+        "Prompts are generic and contain no company, product or person names, URLs other than example.com, or secrets.",
+        "bench/tasks.test.ts validates the file with zod: 20 unique ids, all required fields, stack tags matching `^[a-z0-9][a-z0-9._+-]{0,63}$`, and no prompt containing `@`, `http://` or `https://` except `https://example.com`.",
+        "A short header comment in the test explains how the tasks will be used (agent runs with and without a matched recipe, tokens and steps recorded); no runner is required in this quest."
+      ],
+      "scopePaths": [
+        "bench/tasks.json",
+        "bench/tasks.test.ts"
+      ],
+      "testCommand": "npx vitest run bench/tasks.test.ts",
+      "expectedDeliverable": "One PR adding the 20 task specs and their validation test; no other files changed.",
+      "difficulty": "medium",
+      "labels": ["quest", "benchmark"],
+      "githubIssue": 14
+    }
+  ]
+}

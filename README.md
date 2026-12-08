@@ -8,7 +8,7 @@ Within 12 months, **build-commons** aims to become default open infrastructure f
 
 ## Status
 
-**Active foundation (M0 -> Q1 v0.1).** The product charter, hardened privacy architecture, and 12-month roadmap are in place; the TypeScript + PostgreSQL monorepo scaffold, local anonymizer, registry storage, hybrid matcher, CLI, and MCP server are actively shipping in tracked pull requests (see [PROGRESS.md](PROGRESS.md)).
+**M0 done, M1 (v0.1) in progress.** The charter, the cross-family-reviewed privacy design, the TypeScript + PostgreSQL monorepo scaffold (strict recipe schemas, nonce-framed untrusted output, SHA-256 deletion tokens, first migration) and CI are merged. Next: the v0.1 detector suite (open as contributor quests), the fail-closed anonymizer pipeline, the registry store, hybrid matching, and live CLI/MCP transports. Nothing is published to a public registry yet. Details in [PROGRESS.md](PROGRESS.md).
 
 ## Core Privacy & Security Guarantees
 
@@ -17,12 +17,12 @@ Within 12 months, **build-commons** aims to become default open infrastructure f
 - **Cryptographic deletion with honest bounds:** Publishing generates a local deletion capability token (the server stores only its SHA-256 hash and zero user identity). Deleting removes live rows and indexes immediately; full erasure completes within the database backup/PITR retention window (copies already served to clients or mirrors cannot be recalled). Quarantined recipes are hidden from *all* public read paths, including direct ID lookup.
 - **Delimiter integrity & zero untrusted execution:** Recipes are wrapped in per-response random-nonce untrusted-data boundaries (`<<<UNTRUSTED_RECIPE_DATA:<nonce>>>>`) with boundary markers rejected/escaped at ingest. Framing enforces delimiter integrity only; retrieving a recipe grants zero authority to run commands or invoke tools, and registry infrastructure never executes submitted code.
 
-## Architecture (Planned Stack)
+## Architecture
 
 - **Language & Runtime:** TypeScript (strict ESM, Node.js 22+, npm workspaces)
 - **Packages:** `@build-commons/core` (schema, anonymizer, privacy verifier, hybrid matcher), `@build-commons/registry` (Postgres + in-memory store, deletion tokens, fail-closed ingest gate), `@build-commons/cli`, `@build-commons/mcp-server`
 - **Database:** PostgreSQL (versioned SQL migrations, structured + trigram/BM25 lexical + future local-embedding `pgvector` retrieval; zero paid APIs)
-- **CI:** GitHub Actions
+- **CI:** GitHub Actions on GitHub's free `ubuntu-latest` runners (typecheck, build, tests, PostgreSQL migration smoke test)
 
 ## How to Run
 
@@ -35,14 +35,16 @@ npm run build
 npm test
 ```
 
-Run an individual workspace test suite with `npm run test:core`, `npm run test:registry`, `npm run test:cli`, or `npm run test:mcp`.
+Run an individual workspace test suite with `npm run test:core`, `npm run test:registry`, `npm run test:cli`, or `npm run test:mcp`, or one file with `npx vitest run <path>`. No API keys, accounts or paid services are needed. CI runs the same steps plus a PostgreSQL migration smoke test on GitHub's free `ubuntu-latest` runners.
 
 ## How to Contribute
 
 Every small PR compounds into the open hive mind for coding agents:
 
-- **Via Tanduna:** Pick up a scoped quest on [tanduna.com](https://tanduna.com) (mirrored in `tanduna/quests.json` once `T3` merges and GitHub issues labeled `quest` / `good first issue`).
-- **Via GitHub PR:** Read [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md), branch from `main`, write a failing test first, and open a pull request.
+- **Via Tanduna:** pick a quest on [tanduna.com](https://tanduna.com). The same quests live in [`tanduna/quests.json`](tanduna/quests.json) and as GitHub issues labeled `quest` (easy ones also `good first issue`).
+- **Via GitHub PR:** read [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md), branch from `main`, write a failing test first, and open a pull request.
+
+Each quest is one or two files with its own test command, so quests never collide, and each ladders up to a roadmap milestone. The first wave builds the v0.1 privacy detector suite (emails, IPs, local paths, author headers, org scopes, secret prefixes, credential assignments, high-entropy strings, credentialed URLs, git remotes, internal hosts) against the contract in [`packages/core/src/detectors/types.ts`](packages/core/src/detectors/types.ts), plus the stack-alias map for matching and the 20-task benchmark that will measure the faster-start claim.
 
 ## License
 

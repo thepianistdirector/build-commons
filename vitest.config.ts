@@ -14,7 +14,7 @@ export default defineConfig({
     }
   },
   test: {
-    include: ['packages/*/test/**/*.test.ts'],
+    include: ['packages/*/test/**/*.test.ts', 'tanduna/**/*.test.ts', 'bench/**/*.test.ts'],
     environment: 'node'
   }
 });

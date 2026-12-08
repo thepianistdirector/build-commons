@@ -2,6 +2,7 @@ export {
   AnonymizationReportSchema,
   CreateRecipeInputSchema,
   PublicRecipeSchema,
+  REDACTION_CATEGORIES,
   RecipeSchema,
   RecipeStatusSchema,
   SearchQuerySchema,
@@ -16,6 +17,8 @@ export type {
   PublicRecipe,
   Recipe,
   RecipeStatus,
+  RedactionCategory,
   SearchQuery,
   TemplateFile
 } from './schema.js';
+export type { Detector, DetectorFinding } from './detectors/types.js';

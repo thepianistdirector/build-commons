@@ -30,9 +30,9 @@ Recorded from owner alignment (`2026-12-08`):
 ## 12-Month Arc: Four Quarters of Observable Outcomes
 
 ### M0: Launch Foundation & Approved Privacy Architecture (2026-12-08)
-- **What ships:** Charter, hardened privacy/architecture design note reviewed by two independent model families, TypeScript + PostgreSQL monorepo scaffold, GitHub Actions CI, and 10 scoped contributor quests in `tanduna/quests.json` + GitHub issues.
+- **What ships:** Charter, hardened privacy/architecture design note reviewed by two independent model families, TypeScript + PostgreSQL monorepo scaffold, GitHub Actions CI, and 11 scoped contributor quests in `tanduna/quests.json` + GitHub issues.
 - **What a contributor can do:** Clone, run `npm run typecheck && npm test`, pick any quest from Tanduna or GitHub, and land a verified PR with zero paid API keys.
-- **Observable outcomes:** Design note approved cross-family; CI green on `main`; 10 quests validated against real repo paths and runnable test commands.
+- **Observable outcomes:** Design note approved cross-family; CI green on `main`; 11 quests validated by `tanduna/quests.test.ts` (disjoint scope paths, runnable test commands, contract files present).
 
 ### Q1 (Months 1–3) — M1 (v0.1 -> v0.2): The Verifiable Privacy Loop & First Living Hive Mind
 - **What ships:**
