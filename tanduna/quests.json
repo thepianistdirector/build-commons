@@ -1,6 +1,61 @@
 {
   "project": "build-commons",
   "repository": "https://github.com/thepianistdirector/build-commons",
+  "quarter": {
+    "start": "2026-12-08",
+    "end": "2027-03-07"
+  },
+  "waves": [
+    {
+      "id": "W1",
+      "name": "Privacy scanners",
+      "outcome": "Every kind of sensitive detail the project promises to remove (secrets, emails, addresses, paths, company names and more) has its own tested scanner.",
+      "start": "2026-12-08",
+      "end": "2026-12-20"
+    },
+    {
+      "id": "W2",
+      "name": "One scan that stops every leak",
+      "outcome": "A recipe draft is scanned by every scanner at once, cleaned, shown to its author, and refused on their own machine if anything sensitive is left.",
+      "start": "2026-12-21",
+      "end": "2027-01-03"
+    },
+    {
+      "id": "W3",
+      "name": "A home for shared recipes",
+      "outcome": "Recipes can be stored, fetched, hidden and deleted with a private token, in memory or in Postgres, and the registry refuses unsafe input without keeping any of it.",
+      "start": "2027-01-04",
+      "end": "2027-01-17"
+    },
+    {
+      "id": "W4",
+      "name": "Finding the right recipe",
+      "outcome": "A plain-language request plus a tech stack returns the most relevant recipes with reasons, and a test set measures how often the right one is in the top three.",
+      "start": "2027-01-18",
+      "end": "2027-01-31"
+    },
+    {
+      "id": "W5",
+      "name": "Share and search from the terminal",
+      "outcome": "A developer can preview, publish, search and delete recipes from the command line against a local registry, and nothing is sent before they confirm.",
+      "start": "2027-02-01",
+      "end": "2027-02-14"
+    },
+    {
+      "id": "W6",
+      "name": "Your coding agent asks the commons",
+      "outcome": "Claude Code, Codex and Cursor can search, read, preview and (after confirmation) submit recipes through the MCP server, set up with one command.",
+      "start": "2027-02-15",
+      "end": "2027-02-28"
+    },
+    {
+      "id": "W7",
+      "name": "Proof: faster and leak-free",
+      "outcome": "Over 100 leak and injection canaries pass end to end, project names can be rewritten before sharing, and the benchmark plan and report are ready to measure the speed-up.",
+      "start": "2027-03-01",
+      "end": "2027-03-07"
+    }
+  ],
   "quests": [
     {
       "id": "BC-Q01",
@@ -21,8 +76,16 @@
       "testCommand": "npx vitest run packages/core/test/detectors/email.test.ts",
       "expectedDeliverable": "One PR adding the detector and its test; no other files changed (maintainers wire detectors into the suite).",
       "difficulty": "easy",
-      "labels": ["quest", "good first issue", "privacy", "detector"],
-      "githubIssue": 4
+      "labels": [
+        "quest",
+        "good first issue",
+        "privacy",
+        "detector"
+      ],
+      "githubIssue": 4,
+      "wave": "W1",
+      "size": "S",
+      "dependsOn": []
     },
     {
       "id": "BC-Q02",
@@ -44,8 +107,16 @@
       "testCommand": "npx vitest run packages/core/test/detectors/ip-address.test.ts",
       "expectedDeliverable": "One PR adding the detector and its test; no other files changed.",
       "difficulty": "easy",
-      "labels": ["quest", "good first issue", "privacy", "detector"],
-      "githubIssue": 5
+      "labels": [
+        "quest",
+        "good first issue",
+        "privacy",
+        "detector"
+      ],
+      "githubIssue": 5,
+      "wave": "W1",
+      "size": "S",
+      "dependsOn": []
     },
     {
       "id": "BC-Q03",
@@ -66,8 +137,16 @@
       "testCommand": "npx vitest run packages/core/test/detectors/local-path.test.ts",
       "expectedDeliverable": "One PR adding the detector and its test; no other files changed.",
       "difficulty": "easy",
-      "labels": ["quest", "good first issue", "privacy", "detector"],
-      "githubIssue": 6
+      "labels": [
+        "quest",
+        "good first issue",
+        "privacy",
+        "detector"
+      ],
+      "githubIssue": 6,
+      "wave": "W1",
+      "size": "S",
+      "dependsOn": []
     },
     {
       "id": "BC-Q04",
@@ -88,8 +167,16 @@
       "testCommand": "npx vitest run packages/core/test/detectors/copyright-header.test.ts",
       "expectedDeliverable": "One PR adding the detector and its test; no other files changed.",
       "difficulty": "easy",
-      "labels": ["quest", "good first issue", "privacy", "detector"],
-      "githubIssue": 7
+      "labels": [
+        "quest",
+        "good first issue",
+        "privacy",
+        "detector"
+      ],
+      "githubIssue": 7,
+      "wave": "W1",
+      "size": "S",
+      "dependsOn": []
     },
     {
       "id": "BC-Q05",
@@ -110,8 +197,15 @@
       "testCommand": "npx vitest run packages/core/test/detectors/org-scope.test.ts",
       "expectedDeliverable": "One PR adding the detector, its allowlist and its test; no other files changed.",
       "difficulty": "medium",
-      "labels": ["quest", "privacy", "detector"],
-      "githubIssue": 8
+      "labels": [
+        "quest",
+        "privacy",
+        "detector"
+      ],
+      "githubIssue": 8,
+      "wave": "W1",
+      "size": "M",
+      "dependsOn": []
     },
     {
       "id": "BC-Q06",
@@ -133,8 +227,16 @@
       "testCommand": "npx vitest run packages/core/test/detectors/secret-prefix.test.ts",
       "expectedDeliverable": "One PR adding the detector and its test; no other files changed.",
       "difficulty": "medium",
-      "labels": ["quest", "privacy", "detector", "security"],
-      "githubIssue": 9
+      "labels": [
+        "quest",
+        "privacy",
+        "detector",
+        "security"
+      ],
+      "githubIssue": 9,
+      "wave": "W1",
+      "size": "M",
+      "dependsOn": []
     },
     {
       "id": "BC-Q07",
@@ -157,8 +259,16 @@
       "testCommand": "npx vitest run packages/core/test/detectors/credential-assignment.test.ts",
       "expectedDeliverable": "One PR adding the detector and its test; no other files changed.",
       "difficulty": "medium",
-      "labels": ["quest", "privacy", "detector", "security"],
-      "githubIssue": 10
+      "labels": [
+        "quest",
+        "privacy",
+        "detector",
+        "security"
+      ],
+      "githubIssue": 10,
+      "wave": "W1",
+      "size": "M",
+      "dependsOn": []
     },
     {
       "id": "BC-Q08",
@@ -179,8 +289,16 @@
       "testCommand": "npx vitest run packages/core/test/detectors/high-entropy.test.ts",
       "expectedDeliverable": "One PR adding the detector, the entropy helper and their tests; no other files changed.",
       "difficulty": "medium",
-      "labels": ["quest", "privacy", "detector", "security"],
-      "githubIssue": 11
+      "labels": [
+        "quest",
+        "privacy",
+        "detector",
+        "security"
+      ],
+      "githubIssue": 11,
+      "wave": "W1",
+      "size": "M",
+      "dependsOn": []
     },
     {
       "id": "BC-Q09",
@@ -202,8 +320,15 @@
       "testCommand": "npx vitest run packages/core/test/detectors/network-identity.test.ts",
       "expectedDeliverable": "One PR adding the three detectors and their test; no other files changed.",
       "difficulty": "medium",
-      "labels": ["quest", "privacy", "detector"],
-      "githubIssue": 12
+      "labels": [
+        "quest",
+        "privacy",
+        "detector"
+      ],
+      "githubIssue": 12,
+      "wave": "W1",
+      "size": "M",
+      "dependsOn": []
     },
     {
       "id": "BC-Q10",
@@ -224,8 +349,15 @@
       "testCommand": "npx vitest run packages/core/test/matching/stack-aliases.test.ts",
       "expectedDeliverable": "One PR adding the alias map, the helper and its test; no other files changed.",
       "difficulty": "easy",
-      "labels": ["quest", "good first issue", "matching"],
-      "githubIssue": 13
+      "labels": [
+        "quest",
+        "good first issue",
+        "matching"
+      ],
+      "githubIssue": 13,
+      "wave": "W1",
+      "size": "S",
+      "dependsOn": []
     },
     {
       "id": "BC-Q11",
@@ -246,8 +378,1853 @@
       "testCommand": "npx vitest run bench/tasks.test.ts",
       "expectedDeliverable": "One PR adding the 20 task specs and their validation test; no other files changed.",
       "difficulty": "medium",
-      "labels": ["quest", "benchmark"],
-      "githubIssue": 14
+      "labels": [
+        "quest",
+        "benchmark"
+      ],
+      "githubIssue": 14,
+      "wave": "W1",
+      "size": "M",
+      "dependsOn": []
+    },
+    {
+      "id": "BC-Q12",
+      "wave": "W2",
+      "size": "M",
+      "difficulty": "medium",
+      "title": "Run every privacy scanner together as one suite",
+      "objective": "Today each scanner works alone, so nothing guarantees a draft was checked for every kind of sensitive detail. This quest gathers all v0.1 scanners into one suite and one function, so every later step (cleaning, final check, search scrubbing) runs the full set and no category can be forgotten.",
+      "instructions": [
+        "Create packages/core/src/detectors/index.ts that imports the detectors added in wave 1 (email, ip-address, local-path, copyright-header, org-scope, secret-prefix, credential-assignment, high-entropy, and the three in network-identity).",
+        "Export `V01_DETECTORS: readonly Detector[]` (frozen) and `runDetectors(text: string, detectors = V01_DETECTORS): DetectorFinding[]`, which returns every finding from every detector sorted by start, then end, then category. Findings from different detectors may overlap; do not merge them here.",
+        "Write packages/core/test/detectors/suite.test.ts first: it must fail until the suite exists.",
+        "Run the test command and the full `npm test` before opening the PR."
+      ],
+      "roadmapMilestone": "M1",
+      "laddersUpTo": "M1 local anonymizer v1: one fail-closed suite enforcing all eleven v0.1 redaction categories on publish and search.",
+      "acceptanceCriteria": [
+        "packages/core/src/detectors/index.ts exports a frozen `V01_DETECTORS` array and `runDetectors(text, detectors?)`.",
+        "The test checks that every entry of REDACTION_CATEGORIES is covered by at least one detector in V01_DETECTORS and that detector ids are unique.",
+        "The test feeds one synthetic sample per category through `runDetectors` and asserts a finding of that category; output is sorted by start, then end, then category, and identical across two calls.",
+        "No other file changes; all fixtures are synthetic (example.com, documentation IP ranges, runtime-assembled tokens)."
+      ],
+      "scopePaths": [
+        "packages/core/src/detectors/index.ts",
+        "packages/core/test/detectors/suite.test.ts"
+      ],
+      "testCommand": "npx vitest run packages/core/test/detectors/suite.test.ts",
+      "expectedDeliverable": "One PR adding the detector suite and its test.",
+      "dependsOn": [
+        "BC-Q01",
+        "BC-Q02",
+        "BC-Q03",
+        "BC-Q04",
+        "BC-Q05",
+        "BC-Q06",
+        "BC-Q07",
+        "BC-Q08",
+        "BC-Q09"
+      ],
+      "labels": [
+        "quest",
+        "privacy",
+        "anonymizer"
+      ],
+      "githubIssue": null
+    },
+    {
+      "id": "BC-Q13",
+      "wave": "W2",
+      "size": "S",
+      "difficulty": "easy",
+      "title": "Merge overlapping findings and replace them with placeholders",
+      "objective": "Scanners often flag the same text twice (a database URL is both a credential and an address). This quest turns raw findings into clean, non-overlapping redactions with readable placeholders and a count per category, so the author sees exactly what was removed and nothing sensitive survives between two overlapping spans.",
+      "instructions": [
+        "Create packages/core/src/anonymize/redact.ts with `mergeFindings(findings)` and `redactText(text, findings)`.",
+        "`mergeFindings` joins overlapping or touching spans into one; when categories differ, keep the one that comes first in an exported `CATEGORY_PRIORITY` list (secrets and credentials first, paths last).",
+        "`redactText` replaces each merged span with `[REDACTED:<category>]` and returns `{ text, report }`, where report counts redactions per category (AnonymizationReport shape from packages/core/src/schema.ts).",
+        "Write packages/core/test/anonymize/redact.test.ts first; cover overlapping, nested, touching, empty and out-of-order findings, and text with emoji (UTF-16 surrogate pairs)."
+      ],
+      "roadmapMilestone": "M1",
+      "laddersUpTo": "M1 local anonymizer v1: deterministic redaction with per-category counts shown in the mandatory preview.",
+      "acceptanceCriteria": [
+        "`mergeFindings` returns non-overlapping spans sorted by start; overlapping spans of different categories resolve by `CATEGORY_PRIORITY`.",
+        "`redactText` output never contains any character from a redacted span and placeholders never contain the text UNTRUSTED_RECIPE_DATA.",
+        "The report counts one redaction per merged span and validates against AnonymizationReportSchema.",
+        "Tests cover at least: two overlapping spans, a span inside another, touching spans, no findings, unsorted input, and a span next to an emoji."
+      ],
+      "scopePaths": [
+        "packages/core/src/anonymize/redact.ts",
+        "packages/core/test/anonymize/redact.test.ts"
+      ],
+      "testCommand": "npx vitest run packages/core/test/anonymize/redact.test.ts",
+      "expectedDeliverable": "One PR adding the redaction helpers and their test.",
+      "dependsOn": [],
+      "labels": [
+        "quest",
+        "good first issue",
+        "privacy",
+        "anonymizer"
+      ],
+      "githubIssue": null
+    },
+    {
+      "id": "BC-Q14",
+      "wave": "W2",
+      "size": "M",
+      "difficulty": "medium",
+      "title": "Clean every field of a recipe draft before it can be shared",
+      "objective": "Secrets hide everywhere: in file names, notes, the verification command and stack tags, not only in code. This quest cleans every field of a recipe draft with the full scanner suite and adds up what was removed, so the contributor gets one safe draft and one honest report.",
+      "instructions": [
+        "Create packages/core/src/anonymize/recipe.ts exporting a `RecipeDraft` type (CreateRecipeInput without deletionTokenHash and anonymizationReport) and `anonymizeRecipe(draft, detectors = V01_DETECTORS)`.",
+        "Scan and redact intent, adaptationNotes, verificationCommand, and each template file's path, content and description with `runDetectors` and `redactText`.",
+        "For stack and constraint tags, drop any tag that triggers a finding (do not insert placeholders into tags) and count it in the report.",
+        "Return `{ draft, report }` where report is the sum across all fields. Write packages/core/test/anonymize/recipe.test.ts first."
+      ],
+      "roadmapMilestone": "M1",
+      "laddersUpTo": "M1 local anonymizer v1: every recipe field is scrubbed locally before preview and publish.",
+      "acceptanceCriteria": [
+        "A draft with a synthetic secret in each field (intent, notes, verification command, file path, file content, file description, one tag) comes back with none of those secrets in any field.",
+        "Flagged tags are removed and counted; unflagged tags keep their order.",
+        "The report equals the sum of per-field counts and validates against AnonymizationReportSchema.",
+        "A clean draft is returned unchanged with an empty report."
+      ],
+      "scopePaths": [
+        "packages/core/src/anonymize/recipe.ts",
+        "packages/core/test/anonymize/recipe.test.ts"
+      ],
+      "testCommand": "npx vitest run packages/core/test/anonymize/recipe.test.ts",
+      "expectedDeliverable": "One PR adding the recipe anonymizer and its test.",
+      "dependsOn": [
+        "BC-Q12",
+        "BC-Q13"
+      ],
+      "labels": [
+        "quest",
+        "privacy",
+        "anonymizer"
+      ],
+      "githubIssue": null
+    },
+    {
+      "id": "BC-Q15",
+      "wave": "W2",
+      "size": "S",
+      "difficulty": "easy",
+      "title": "Final fail-closed check that refuses any draft still holding sensitive data",
+      "objective": "Cleaning can miss something, so a separate last check must re-scan the cleaned draft and refuse it if anything is left. The refusal names only the field and the category, never the value, so even an error message cannot leak what it caught.",
+      "instructions": [
+        "Create packages/core/src/anonymize/verify.ts with `verifyCleanText(text)` and `verifyCleanRecipe(recipe)`.",
+        "Re-run `runDetectors` on every field (same fields as the anonymizer) and also reject untrusted-boundary markers (`containsBoundaryMarker`).",
+        "Return `{ ok: true }` or `{ ok: false, categories, fields }`, where fields are names such as `templateFiles[2].content` and never contain field values.",
+        "Write packages/core/test/anonymize/verify.test.ts first."
+      ],
+      "roadmapMilestone": "M1",
+      "laddersUpTo": "M1 fail-closed privacy verifier, run locally before publish and again at registry ingest.",
+      "acceptanceCriteria": [
+        "A draft with one synthetic canary in any single field is rejected with that field name and category.",
+        "`JSON.stringify` of every rejection result never contains the canary text (checked in the test).",
+        "A draft containing UNTRUSTED_RECIPE_DATA in any field is rejected.",
+        "A clean draft returns `{ ok: true }`."
+      ],
+      "scopePaths": [
+        "packages/core/src/anonymize/verify.ts",
+        "packages/core/test/anonymize/verify.test.ts"
+      ],
+      "testCommand": "npx vitest run packages/core/test/anonymize/verify.test.ts",
+      "expectedDeliverable": "One PR adding the verifier and its test.",
+      "dependsOn": [
+        "BC-Q12"
+      ],
+      "labels": [
+        "quest",
+        "good first issue",
+        "privacy",
+        "anonymizer"
+      ],
+      "githubIssue": null
+    },
+    {
+      "id": "BC-Q16",
+      "wave": "W2",
+      "size": "S",
+      "difficulty": "easy",
+      "title": "Scrub search requests before they leave the machine",
+      "objective": "A question to the commons can leak as much as a published recipe (\"why does db.internal.acme reject my token...\"). This quest cleans the search text and tags locally and refuses to send the request if anything sensitive remains, so searching is as private as publishing.",
+      "instructions": [
+        "Create packages/core/src/anonymize/query.ts with `prepareOutboundQuery(input: unknown)`.",
+        "Parse with SearchQuerySchema, redact intentQuery with `runDetectors` and `redactText`, drop flagged tags, then re-verify the result with `verifyCleanText`.",
+        "Return `{ ok: true, query, report }` or `{ ok: false, categories }`. Fail closed when parsing fails, or when the cleaned intentQuery has fewer than 3 letters or digits outside `[REDACTED:...]` placeholders (a placeholder alone is not a meaningful question).",
+        "Write packages/core/test/anonymize/query.test.ts first."
+      ],
+      "roadmapMilestone": "M1",
+      "laddersUpTo": "AGENTS.md invariant 1: outbound search payloads pass the same fail-closed suite before leaving the machine.",
+      "acceptanceCriteria": [
+        "Mixed case: a query with real words plus a synthetic email, internal hostname and token returns ok with all three removed and a matching report.",
+        "Secret-only case: a query that is only a secret (or only placeholders after cleaning) returns `ok: false` with its categories.",
+        "Flagged stack or constraint tags are dropped.",
+        "Invalid input (missing intentQuery, limit 0) returns `ok: false` without throwing."
+      ],
+      "scopePaths": [
+        "packages/core/src/anonymize/query.ts",
+        "packages/core/test/anonymize/query.test.ts"
+      ],
+      "testCommand": "npx vitest run packages/core/test/anonymize/query.test.ts",
+      "expectedDeliverable": "One PR adding outbound query scrubbing and its test.",
+      "dependsOn": [
+        "BC-Q12",
+        "BC-Q13",
+        "BC-Q15"
+      ],
+      "labels": [
+        "quest",
+        "good first issue",
+        "privacy",
+        "search"
+      ],
+      "githubIssue": null
+    },
+    {
+      "id": "BC-Q17",
+      "wave": "W2",
+      "size": "M",
+      "difficulty": "medium",
+      "title": "Leak canary set: 55 fake secrets that must never get through",
+      "objective": "A privacy promise is only as good as the tests that try to break it. This quest builds a set of fake secrets and personal details hidden in realistic places (env files, stack traces, YAML, comments) and proves the cleaning plus final check removes every one, so any future change that weakens privacy fails CI.",
+      "instructions": [
+        "Create packages/core/test/canaries/corpus.ts exporting at least 55 canaries, at least 5 per redaction category, each `{ category, secret, context }` where context embeds the secret in realistic text.",
+        "Assemble token-like canaries at runtime from fragments (for example 'gh' + 'p_' + 'X'.repeat(36)) so no real secret scanner flags this repository; use example.com, documentation IP ranges and the user name jdoe-canary only.",
+        "Create packages/core/test/canaries/leak-canaries.test.ts: for each canary, put the context into a draft field, run `anonymizeRecipe` then `verifyCleanRecipe`, and assert ok and that the secret text appears nowhere in the output; also assert that `verifyCleanRecipe` rejects the raw draft.",
+        "This becomes a protected privacy canary suite: later changes may add canaries but never remove or weaken them."
+      ],
+      "roadmapMilestone": "M1",
+      "laddersUpTo": "M1 observable outcome: 0 leaks across 100+ synthetic adversarial canaries in CI.",
+      "acceptanceCriteria": [
+        "corpus.ts holds at least 55 canaries covering all eleven categories with at least 5 each (asserted by the test).",
+        "Every canary is removed by anonymizeRecipe and the cleaned draft passes verifyCleanRecipe.",
+        "Every raw canary draft is rejected by verifyCleanRecipe.",
+        "No literal in the files matches a real provider token format; tokens are assembled at runtime."
+      ],
+      "scopePaths": [
+        "packages/core/test/canaries/corpus.ts",
+        "packages/core/test/canaries/leak-canaries.test.ts"
+      ],
+      "testCommand": "npx vitest run packages/core/test/canaries/leak-canaries.test.ts",
+      "expectedDeliverable": "One PR adding the canary corpus and its test.",
+      "dependsOn": [
+        "BC-Q14",
+        "BC-Q15"
+      ],
+      "labels": [
+        "quest",
+        "privacy",
+        "canary"
+      ],
+      "githubIssue": null
+    },
+    {
+      "id": "BC-Q18",
+      "wave": "W2",
+      "size": "S",
+      "difficulty": "easy",
+      "title": "Show the author exactly what will be shared before anything is sent",
+      "objective": "People only trust a tool that shows its work. This quest renders a plain-text preview of every change the cleaner made, with counts per category and a clear note that nothing has been sent, so the author can approve or stop with full knowledge.",
+      "instructions": [
+        "Create packages/core/src/anonymize/preview.ts with `renderPreview(original, cleaned, report, options?)` returning a string.",
+        "For each changed field, print the field name and changed lines as `- original` / `+ cleaned`; unchanged fields are listed once as unchanged.",
+        "End with the per-category counts and the line `Nothing has been sent. Review the changes above before publishing.`",
+        "No colours by default; `options.color: true` adds ANSI colours. Write packages/core/test/anonymize/preview.test.ts first."
+      ],
+      "roadmapMilestone": "M1",
+      "laddersUpTo": "v0.1 bar: mandatory human preview before any publish.",
+      "acceptanceCriteria": [
+        "The preview lists every changed field with removed and added lines, and the totals per category.",
+        "Output with default options contains no ANSI escape codes; with color: true it does.",
+        "The closing notice line is always present.",
+        "Rendering the same inputs twice gives identical output."
+      ],
+      "scopePaths": [
+        "packages/core/src/anonymize/preview.ts",
+        "packages/core/test/anonymize/preview.test.ts"
+      ],
+      "testCommand": "npx vitest run packages/core/test/anonymize/preview.test.ts",
+      "expectedDeliverable": "One PR adding the preview renderer and its test.",
+      "dependsOn": [
+        "BC-Q14"
+      ],
+      "labels": [
+        "quest",
+        "good first issue",
+        "privacy",
+        "ux"
+      ],
+      "githubIssue": null
+    },
+    {
+      "id": "BC-Q19",
+      "wave": "W2",
+      "size": "S",
+      "difficulty": "easy",
+      "title": "Make the privacy pipeline available to the CLI, registry and MCP server",
+      "objective": "The cleaning pieces are only useful once the other packages can import them. This quest exports the whole pipeline from the core package and proves one draft flows through clean, check and preview, which unblocks the registry, the CLI and the MCP server.",
+      "instructions": [
+        "Create packages/core/src/anonymize/index.ts re-exporting the public functions and types of redact.ts, recipe.ts, verify.ts, query.ts and preview.ts, plus V01_DETECTORS and runDetectors from ../detectors/index.ts.",
+        "Add `export * from './anonymize/index.js';` to packages/core/src/index.ts without removing existing exports.",
+        "Write packages/core/test/anonymize/public-api.test.ts importing only from '@build-commons/core' and running one synthetic draft through anonymizeRecipe, verifyCleanRecipe and renderPreview.",
+        "Run `npm run typecheck` and `npm test` before opening the PR."
+      ],
+      "roadmapMilestone": "M1",
+      "laddersUpTo": "M1: the same local pipeline is shared by CLI, MCP server and registry ingest.",
+      "acceptanceCriteria": [
+        "anonymizeRecipe, verifyCleanRecipe, verifyCleanText, prepareOutboundQuery, renderPreview, redactText, mergeFindings, V01_DETECTORS and runDetectors are importable from '@build-commons/core'.",
+        "The public-api test passes using only the package import.",
+        "All previously exported names are still exported.",
+        "`npm run typecheck` passes."
+      ],
+      "scopePaths": [
+        "packages/core/src/anonymize/index.ts",
+        "packages/core/src/index.ts",
+        "packages/core/test/anonymize/public-api.test.ts"
+      ],
+      "testCommand": "npx vitest run packages/core/test/anonymize/public-api.test.ts",
+      "expectedDeliverable": "One PR adding the core exports and the public API test.",
+      "dependsOn": [
+        "BC-Q12",
+        "BC-Q13",
+        "BC-Q14",
+        "BC-Q15",
+        "BC-Q16",
+        "BC-Q18"
+      ],
+      "labels": [
+        "quest",
+        "good first issue",
+        "privacy"
+      ],
+      "githubIssue": null
+    },
+    {
+      "id": "BC-Q20",
+      "wave": "W3",
+      "size": "S",
+      "difficulty": "easy",
+      "title": "Time-ordered recipe IDs that reveal nothing about the author",
+      "objective": "Every stored recipe needs an ID that sorts by time and cannot be traced to a person or machine. This quest generates standard UUIDv7 IDs from the clock and random bytes only, so recipes are easy to page through without any identifying data.",
+      "instructions": [
+        "Create packages/registry/src/uuidv7.ts exporting `uuidv7(now = Date.now, random = randomBytes)` following RFC 9562 (48-bit millisecond timestamp, version 7, variant 10).",
+        "Keep IDs strictly increasing within the same millisecond (monotonic counter in the random bits).",
+        "Write packages/registry/test/uuidv7.test.ts first with an injected clock and random source."
+      ],
+      "roadmapMilestone": "M1",
+      "laddersUpTo": "M1 registry: identity-free, time-ordered recipe IDs required by RecipeSchema.",
+      "acceptanceCriteria": [
+        "Every generated id passes RecipeSchema's id rule (UUIDv7 regex) from @build-commons/core.",
+        "1,000 ids generated with the same fixed clock are unique and strictly increasing as strings.",
+        "The timestamp in the first 48 bits equals the injected clock value.",
+        "The function uses no machine, network or user information."
+      ],
+      "scopePaths": [
+        "packages/registry/src/uuidv7.ts",
+        "packages/registry/test/uuidv7.test.ts"
+      ],
+      "testCommand": "npx vitest run packages/registry/test/uuidv7.test.ts",
+      "expectedDeliverable": "One PR adding the UUIDv7 generator and its test.",
+      "dependsOn": [],
+      "labels": [
+        "quest",
+        "good first issue",
+        "registry"
+      ],
+      "githubIssue": null
+    },
+    {
+      "id": "BC-Q21",
+      "wave": "W3",
+      "size": "M",
+      "difficulty": "medium",
+      "title": "In-memory recipe store for local use and tests",
+      "objective": "Before any database, contributors and tests need a store that behaves exactly like the real one. This quest implements the RecipeStore contract in memory: create, read, simple search, quarantine and token-based delete, with no author identity kept anywhere.",
+      "instructions": [
+        "Create packages/registry/src/memory-store.ts exporting `createMemoryRecipeStore(options?)` that implements the RecipeStore interface from packages/registry/src/index.ts.",
+        "create: parse with CreateRecipeInputSchema, assign a uuidv7 id, status 'active', ISO timestamps; return the PublicRecipe (no deletionTokenHash).",
+        "getActiveById and searchActive return only active recipes; searchActive scores by stack-tag overlap plus case-insensitive intent word matches and returns reasons; deleteByToken uses verifyDeletionTokenHash and hard-deletes; quarantine flips status.",
+        "Write packages/registry/test/memory-store.test.ts first."
+      ],
+      "roadmapMilestone": "M1",
+      "laddersUpTo": "M1 registry: Postgres and in-memory stores behind one contract.",
+      "acceptanceCriteria": [
+        "Quarantined recipes are invisible to getActiveById and searchActive.",
+        "deleteByToken returns false and keeps the recipe for a wrong token; returns true and removes it for the right one.",
+        "No returned object contains deletionTokenHash.",
+        "searchActive respects limit and returns matches in descending score order with at least one reason each."
+      ],
+      "scopePaths": [
+        "packages/registry/src/memory-store.ts",
+        "packages/registry/test/memory-store.test.ts"
+      ],
+      "testCommand": "npx vitest run packages/registry/test/memory-store.test.ts",
+      "expectedDeliverable": "One PR adding the in-memory store and its test.",
+      "dependsOn": [
+        "BC-Q20"
+      ],
+      "labels": [
+        "quest",
+        "registry"
+      ],
+      "githubIssue": null
+    },
+    {
+      "id": "BC-Q22",
+      "wave": "W3",
+      "size": "S",
+      "difficulty": "easy",
+      "title": "One shared test suite every recipe store must pass",
+      "objective": "Privacy rules such as \"hidden recipes are never served\" must hold for every storage backend, not just the one someone remembered to test. This quest writes the rules once as a reusable test suite and runs it against the in-memory store, ready for Postgres and team mirrors later.",
+      "instructions": [
+        "Create packages/registry/test/store-contract.ts exporting `describeRecipeStoreContract(name, makeStore)` built on vitest's describe/it.",
+        "Cover: active-only reads (get and search), quarantine hides, wrong-token delete keeps the row, right-token delete removes it, no deletionTokenHash in any result, ids are UUIDv7, search limit respected.",
+        "Create packages/registry/test/store-contract.test.ts that runs the contract against createMemoryRecipeStore."
+      ],
+      "roadmapMilestone": "M1",
+      "laddersUpTo": "AGENTS.md invariant 4: every public read path serves only active recipes, in every backend.",
+      "acceptanceCriteria": [
+        "The contract has at least 7 named cases covering the rules listed in the instructions.",
+        "The contract runs green against the in-memory store.",
+        "Breaking any rule in a throwaway fake store (for example returning quarantined recipes) makes the contract fail; show this with one negative self-test using a deliberately broken fake."
+      ],
+      "scopePaths": [
+        "packages/registry/test/store-contract.ts",
+        "packages/registry/test/store-contract.test.ts"
+      ],
+      "testCommand": "npx vitest run packages/registry/test/store-contract.test.ts",
+      "expectedDeliverable": "One PR adding the reusable store contract and its run against the memory store.",
+      "dependsOn": [
+        "BC-Q21"
+      ],
+      "labels": [
+        "quest",
+        "good first issue",
+        "registry",
+        "privacy"
+      ],
+      "githubIssue": null
+    },
+    {
+      "id": "BC-Q23",
+      "wave": "W3",
+      "size": "M",
+      "difficulty": "medium",
+      "title": "Postgres recipe store with safe, parameterized queries",
+      "objective": "The public commons will live in Postgres. This quest implements the store against the existing schema with parameterized SQL only, serving active recipes only and checking deletion tokens in constant time, without adding a database driver dependency.",
+      "instructions": [
+        "Create packages/registry/src/pg-store.ts exporting `createPgRecipeStore(db: Queryable)` where `Queryable = { query(text: string, values: unknown[]): Promise<{ rows: unknown[] }> }` (compatible with node-postgres; do not add a dependency).",
+        "Match migrations/001_init.sql column names; every read filters `status = 'active'`; search filters by stack overlap (`&&`) and orders by `similarity(intent, $n)`.",
+        "deleteByToken selects the stored hash, compares with verifyDeletionTokenHash, then deletes by id.",
+        "Write packages/registry/test/pg-store.test.ts first with a fake Queryable that records SQL text and values."
+      ],
+      "roadmapMilestone": "M1",
+      "laddersUpTo": "M1 registry: PostgreSQL storage with immediate live hard-delete.",
+      "acceptanceCriteria": [
+        "No recorded SQL text contains a value passed by the caller; all values travel in the values array.",
+        "Every SELECT issued by getActiveById and searchActive contains `status = 'active'`.",
+        "deleteByToken never sends the raw token to the database and returns false for a wrong token.",
+        "Rows are mapped to PublicRecipe objects that pass PublicRecipeSchema."
+      ],
+      "scopePaths": [
+        "packages/registry/src/pg-store.ts",
+        "packages/registry/test/pg-store.test.ts"
+      ],
+      "testCommand": "npx vitest run packages/registry/test/pg-store.test.ts",
+      "expectedDeliverable": "One PR adding the Postgres store and its test.",
+      "dependsOn": [
+        "BC-Q20"
+      ],
+      "labels": [
+        "quest",
+        "registry",
+        "postgres"
+      ],
+      "githubIssue": null
+    },
+    {
+      "id": "BC-Q24",
+      "wave": "W3",
+      "size": "S",
+      "difficulty": "medium",
+      "title": "Registry intake that refuses unsafe recipes and keeps nothing of them",
+      "objective": "The server must not trust the client: it re-checks every submitted recipe with the same privacy suite. A refused recipe leaves no trace (no stored row, no logged bytes, no echoed text in the error), so a buggy or hostile client cannot leak data into the commons.",
+      "instructions": [
+        "Create packages/registry/src/ingest.ts exporting `ingestRecipe(raw: unknown, store)`.",
+        "Parse with CreateRecipeInputSchema; on failure return `{ ok: false, code: 'invalid', issues }` where issues hold only field paths and issue codes (no messages that quote input).",
+        "Run verifyCleanRecipe from @build-commons/core; on failure return `{ ok: false, code: 'privacy', categories }` without storing.",
+        "On success call store.create and return `{ ok: true, recipe }`. Write packages/registry/test/ingest.test.ts first."
+      ],
+      "roadmapMilestone": "M1",
+      "laddersUpTo": "AGENTS.md invariant 2: server-side fail-closed re-check with zero payload bytes retained.",
+      "acceptanceCriteria": [
+        "A recipe with a synthetic canary is refused with code 'privacy' and the store stays empty.",
+        "JSON.stringify of every refusal contains no canary text and no input value.",
+        "Malformed input is refused with code 'invalid' and field paths only.",
+        "A clean recipe is stored and returned without deletionTokenHash."
+      ],
+      "scopePaths": [
+        "packages/registry/src/ingest.ts",
+        "packages/registry/test/ingest.test.ts"
+      ],
+      "testCommand": "npx vitest run packages/registry/test/ingest.test.ts",
+      "expectedDeliverable": "One PR adding the ingest gate and its test.",
+      "dependsOn": [
+        "BC-Q19",
+        "BC-Q21"
+      ],
+      "labels": [
+        "quest",
+        "registry",
+        "privacy"
+      ],
+      "githubIssue": null
+    },
+    {
+      "id": "BC-Q25",
+      "wave": "W3",
+      "size": "S",
+      "difficulty": "easy",
+      "title": "Request logs that can never link a person to a recipe",
+      "objective": "Logs are where privacy usually breaks. This quest builds the only log formatter the registry may use: it keeps the route, status and timing, and structurally drops addresses, recipe IDs, search text and tokens, so no log line can tie someone to what they published or searched.",
+      "instructions": [
+        "Create packages/registry/src/request-log.ts exporting `formatRequestLog(event)` returning a single JSON line.",
+        "Keep only an allowlist: ts rounded down to the minute, method, route template (for example `/v1/recipes/:id`, never the real path), status, durationMs rounded to 10 ms.",
+        "Ignore every other field of the input event, whatever its name.",
+        "Write packages/registry/test/request-log.test.ts first."
+      ],
+      "roadmapMilestone": "M1",
+      "laddersUpTo": "AGENTS.md invariant 3: non-correlating logs for publish, search and delete.",
+      "acceptanceCriteria": [
+        "Output keys are exactly ts, method, route, status, durationMs.",
+        "For 200 generated events carrying ip, id, query, token and body fields, no output line contains any of those values.",
+        "Timestamps are rounded to the minute and durations to 10 ms.",
+        "A real path such as /v1/recipes/<uuid> is logged only as the route template."
+      ],
+      "scopePaths": [
+        "packages/registry/src/request-log.ts",
+        "packages/registry/test/request-log.test.ts"
+      ],
+      "testCommand": "npx vitest run packages/registry/test/request-log.test.ts",
+      "expectedDeliverable": "One PR adding the log formatter and its test.",
+      "dependsOn": [],
+      "labels": [
+        "quest",
+        "good first issue",
+        "registry",
+        "privacy"
+      ],
+      "githubIssue": null
+    },
+    {
+      "id": "BC-Q26",
+      "wave": "W3",
+      "size": "S",
+      "difficulty": "medium",
+      "title": "Short-lived rate limiting without storing anyone's address",
+      "objective": "The public registry must slow down abuse without building a record of who used it. This quest keys a small in-memory limiter on a keyed hash of the address that is rotated every window and forgotten, so nothing about visitors survives past a few minutes.",
+      "instructions": [
+        "Create packages/registry/src/rate-limit.ts exporting `createRateLimiter({ limit, windowMs, now?, random? })` with `check(clientAddress): { allowed, retryAfterMs }` and `size()`.",
+        "Key entries by HMAC-SHA256 of the address with a random secret that is replaced at every window boundary; drop all entries from the previous window.",
+        "Never expose keys or addresses through any method or error. Write packages/registry/test/rate-limit.test.ts first with an injected clock."
+      ],
+      "roadmapMilestone": "M1",
+      "laddersUpTo": "AGENTS.md invariant 3: client IPs processed only transiently for rate limiting.",
+      "acceptanceCriteria": [
+        "The limiter allows `limit` requests per window and refuses the next with a positive retryAfterMs.",
+        "After the window passes, size() returns 0 before new requests arrive.",
+        "No string stored in the limiter (inspect the internal map in the test via size and a debug hook returning only counts) equals the raw address.",
+        "Two limiters created at different times produce different keys for the same address."
+      ],
+      "scopePaths": [
+        "packages/registry/src/rate-limit.ts",
+        "packages/registry/test/rate-limit.test.ts"
+      ],
+      "testCommand": "npx vitest run packages/registry/test/rate-limit.test.ts",
+      "expectedDeliverable": "One PR adding the rate limiter and its test.",
+      "dependsOn": [],
+      "labels": [
+        "quest",
+        "registry",
+        "privacy"
+      ],
+      "githubIssue": null
+    },
+    {
+      "id": "BC-Q27",
+      "wave": "W3",
+      "size": "S",
+      "difficulty": "easy",
+      "title": "Automatic check that database changes never add personal data columns",
+      "objective": "A single careless migration could add an email or IP column and quietly break the zero-identity promise. This quest adds a test that reads every migration and fails if any column looks like personal data, so the promise is enforced by CI instead of by memory.",
+      "instructions": [
+        "Create packages/registry/test/migrations-privacy.test.ts that reads every migrations/*.sql file.",
+        "Fail if any column name matches identity patterns: email, user, username, author, account, ip, ip_address, client_ip, remote_addr, user_agent, session.",
+        "Assert the recipes table keeps its status CHECK of 'active' and 'quarantined' and a deletion_token_hash column.",
+        "Include a self-test that runs the checker on an inline bad SQL string and expects a failure."
+      ],
+      "roadmapMilestone": "M1",
+      "laddersUpTo": "AGENTS.md invariant 3: never store author identity next to recipes.",
+      "acceptanceCriteria": [
+        "The test passes on the current migrations.",
+        "The inline self-test with `ALTER TABLE recipes ADD COLUMN author_email TEXT` is reported as a violation.",
+        "Column matching is case-insensitive and ignores SQL comments.",
+        "The test reads files only; it needs no database."
+      ],
+      "scopePaths": [
+        "packages/registry/test/migrations-privacy.test.ts"
+      ],
+      "testCommand": "npx vitest run packages/registry/test/migrations-privacy.test.ts",
+      "expectedDeliverable": "One PR adding the migration privacy check.",
+      "dependsOn": [],
+      "labels": [
+        "quest",
+        "good first issue",
+        "registry",
+        "privacy"
+      ],
+      "githubIssue": null
+    },
+    {
+      "id": "BC-Q28",
+      "wave": "W3",
+      "size": "S",
+      "difficulty": "easy",
+      "title": "Make the registry building blocks available to the server, CLI and MCP",
+      "objective": "The stores, intake gate, logger and limiter only help once other packages can import them. This quest exports them from the registry package and proves they work together, unblocking the HTTP server and the client.",
+      "instructions": [
+        "Add exports to packages/registry/src/index.ts for createMemoryRecipeStore, createPgRecipeStore, uuidv7, ingestRecipe, formatRequestLog and createRateLimiter (and their types), keeping existing exports.",
+        "Write packages/registry/test/public-api.test.ts importing only from '@build-commons/registry': ingest one clean synthetic recipe into a memory store, fetch it, delete it with its token.",
+        "Run `npm run typecheck` and `npm test`."
+      ],
+      "roadmapMilestone": "M1",
+      "laddersUpTo": "M1 registry assembled for the HTTP API, CLI and MCP server.",
+      "acceptanceCriteria": [
+        "All six building blocks are importable from '@build-commons/registry'.",
+        "The public-api test passes using only the package import.",
+        "Existing exports (deletion token helpers, RecipeStore types) are unchanged.",
+        "`npm run typecheck` passes."
+      ],
+      "scopePaths": [
+        "packages/registry/src/index.ts",
+        "packages/registry/test/public-api.test.ts"
+      ],
+      "testCommand": "npx vitest run packages/registry/test/public-api.test.ts",
+      "expectedDeliverable": "One PR adding the registry exports and the public API test.",
+      "dependsOn": [
+        "BC-Q20",
+        "BC-Q21",
+        "BC-Q23",
+        "BC-Q24",
+        "BC-Q25",
+        "BC-Q26"
+      ],
+      "labels": [
+        "quest",
+        "good first issue",
+        "registry"
+      ],
+      "githubIssue": null
+    },
+    {
+      "id": "BC-Q29",
+      "wave": "W4",
+      "size": "S",
+      "difficulty": "easy",
+      "title": "Split coding requests into words the matcher understands",
+      "objective": "\"addCursorPagination\", \"add-cursor-pagination\" and \"Add cursor pagination\" are the same request. This quest builds a code-aware tokenizer so matching sees the same words however a developer or agent writes them.",
+      "instructions": [
+        "Create packages/core/src/matching/tokenize.ts exporting `tokenize(text): string[]`.",
+        "Lowercase; split on whitespace, punctuation, camelCase, PascalCase, snake_case, kebab-case and dots; keep tokens such as c++, c#, node22 and .net intact.",
+        "Remove an exported English stopword list and apply a small suffix rule (ing, ed, es, s) that never shortens a token below 3 characters.",
+        "Write packages/core/test/matching/tokenize.test.ts first."
+      ],
+      "roadmapMilestone": "M1",
+      "laddersUpTo": "M1 hybrid matching engine: lexical scoring over normalized tokens.",
+      "acceptanceCriteria": [
+        "The three spellings above produce the same token list.",
+        "c++, c#, node22 and .net survive as single tokens.",
+        "Stopwords are removed and stemming never yields tokens shorter than 3 characters.",
+        "The function is pure and deterministic."
+      ],
+      "scopePaths": [
+        "packages/core/src/matching/tokenize.ts",
+        "packages/core/test/matching/tokenize.test.ts"
+      ],
+      "testCommand": "npx vitest run packages/core/test/matching/tokenize.test.ts",
+      "expectedDeliverable": "One PR adding the tokenizer and its test.",
+      "dependsOn": [],
+      "labels": [
+        "quest",
+        "good first issue",
+        "matching"
+      ],
+      "githubIssue": null
+    },
+    {
+      "id": "BC-Q30",
+      "wave": "W4",
+      "size": "S",
+      "difficulty": "medium",
+      "title": "Keyword ranking (BM25) for recipe intents",
+      "objective": "Keyword ranking is the backbone of good search with no paid AI service. This quest implements the standard BM25 formula over recipe intents and notes, so the commons can rank recipes well on a laptop or a small server.",
+      "instructions": [
+        "Create packages/core/src/matching/bm25.ts exporting `createBm25Index(docs: { id: string; text: string }[], { k1 = 1.2, b = 0.75 } = {})` with `score(query): { id, score }[]`.",
+        "Use `tokenize` for documents and queries; use the Lucene-style IDF `ln(1 + (N - n + 0.5) / (n + 0.5))`.",
+        "Sort by score descending, then id ascending; omit zero scores.",
+        "Write packages/core/test/matching/bm25.test.ts first, with at least one score checked against a value computed by hand in a comment."
+      ],
+      "roadmapMilestone": "M1",
+      "laddersUpTo": "M1 hybrid matching: normalized BM25 lexical scoring with zero paid APIs.",
+      "acceptanceCriteria": [
+        "A hand-computed score on a 3-document corpus matches to 6 decimal places.",
+        "Documents without query terms are omitted.",
+        "Ties are broken by id ascending.",
+        "An empty corpus or empty query returns an empty array."
+      ],
+      "scopePaths": [
+        "packages/core/src/matching/bm25.ts",
+        "packages/core/test/matching/bm25.test.ts"
+      ],
+      "testCommand": "npx vitest run packages/core/test/matching/bm25.test.ts",
+      "expectedDeliverable": "One PR adding BM25 and its test.",
+      "dependsOn": [
+        "BC-Q29"
+      ],
+      "labels": [
+        "quest",
+        "matching"
+      ],
+      "githubIssue": null
+    },
+    {
+      "id": "BC-Q31",
+      "wave": "W4",
+      "size": "S",
+      "difficulty": "easy",
+      "title": "Fuzzy text similarity that matches what Postgres computes",
+      "objective": "Typos and word order should not hide a good recipe. This quest reproduces Postgres's trigram similarity in TypeScript so local search and the server agree on fuzzy matches.",
+      "instructions": [
+        "Create packages/core/src/matching/trigram.ts exporting `trigrams(text): Set<string>` following pg_trgm: lowercase, split into words on non-alphanumeric characters, pad each word with two spaces before and one space after, and collect every 3-character window.",
+        "Export `trigramSimilarity(a, b): number` as the number of shared trigrams divided by the number of distinct trigrams in either string (0 when both sets are empty).",
+        "Write packages/core/test/matching/trigram.test.ts first using examples from the PostgreSQL pg_trgm documentation."
+      ],
+      "roadmapMilestone": "M1",
+      "laddersUpTo": "M1 hybrid matching: trigram scoring consistent with the Postgres index.",
+      "acceptanceCriteria": [
+        "trigrams('cat') equals the set {'  c', ' ca', 'cat', 'at '}.",
+        "trigramSimilarity('word', 'two words') is 0.363636 to 6 decimal places, as in pg_trgm.",
+        "Identical strings score 1, strings with no shared trigram score 0.",
+        "Two empty strings score 0 without throwing."
+      ],
+      "scopePaths": [
+        "packages/core/src/matching/trigram.ts",
+        "packages/core/test/matching/trigram.test.ts"
+      ],
+      "testCommand": "npx vitest run packages/core/test/matching/trigram.test.ts",
+      "expectedDeliverable": "One PR adding trigram similarity and its test.",
+      "dependsOn": [],
+      "labels": [
+        "quest",
+        "good first issue",
+        "matching"
+      ],
+      "githubIssue": null
+    },
+    {
+      "id": "BC-Q32",
+      "wave": "W4",
+      "size": "S",
+      "difficulty": "easy",
+      "title": "Score how well a recipe fits the developer's tech stack",
+      "objective": "A great Django recipe is useless to someone on Express. This quest scores how well a recipe's stack and constraints fit the request, after mapping aliases such as ts and typescript to one name, and reports what matched and what is missing.",
+      "instructions": [
+        "Create packages/core/src/matching/stack-fit.ts exporting `stackFit(queryTags, recipeTags, { required = [] } = {})`.",
+        "Canonicalize both sides with canonicalStackTag from packages/core/src/matching/stack-aliases.ts.",
+        "Return `{ score, matched, missing, excluded }`: score is matched / query tags (1 when the query has no tags); excluded is true when a required tag is missing.",
+        "Write packages/core/test/matching/stack-fit.test.ts first."
+      ],
+      "roadmapMilestone": "M1",
+      "laddersUpTo": "M1 hybrid matching: structured stack and constraint filtering.",
+      "acceptanceCriteria": [
+        "['ts', 'pg'] against ['typescript', 'postgres'] scores 1 with both matched.",
+        "A missing required tag sets excluded to true.",
+        "An empty query scores 1 and excludes nothing.",
+        "matched and missing are canonical tags with no duplicates."
+      ],
+      "scopePaths": [
+        "packages/core/src/matching/stack-fit.ts",
+        "packages/core/test/matching/stack-fit.test.ts"
+      ],
+      "testCommand": "npx vitest run packages/core/test/matching/stack-fit.test.ts",
+      "expectedDeliverable": "One PR adding stack fit scoring and its test.",
+      "dependsOn": [
+        "BC-Q10"
+      ],
+      "labels": [
+        "quest",
+        "good first issue",
+        "matching"
+      ],
+      "githubIssue": null
+    },
+    {
+      "id": "BC-Q33",
+      "wave": "W4",
+      "size": "M",
+      "difficulty": "medium",
+      "title": "Rank recipes by combining keywords, fuzzy match and stack fit",
+      "objective": "No single signal finds the right recipe. This quest combines keyword ranking, fuzzy similarity and stack fit into one score with short reasons, so an agent gets the best few recipes and a human can see why each was chosen.",
+      "instructions": [
+        "Create packages/core/src/matching/hybrid.ts exporting `rankRecipes(query: SearchQuery, recipes: PublicRecipe[], weights = DEFAULT_WEIGHTS)`.",
+        "Use BM25 over intent plus adaptationNotes (normalized to 0..1 by the top score), trigram similarity on intent, and stackFit on stack plus constraints; skip non-active recipes and recipes excluded by required constraints.",
+        "Return the top `query.limit` as `{ id, score, reasons }`; reasons are short fixed templates such as 'stack: 2/2 matched' and never quote recipe text.",
+        "Write packages/core/test/matching/hybrid.test.ts first."
+      ],
+      "roadmapMilestone": "M1",
+      "laddersUpTo": "M1 hybrid matching engine and the faster-start benchmark.",
+      "acceptanceCriteria": [
+        "Quarantined recipes never appear in results.",
+        "Results are sorted by score with a deterministic tie-break by id and respect query.limit.",
+        "Each result has at least one reason and no reason contains text from the recipe.",
+        "Changing DEFAULT_WEIGHTS to all-stack ranks a perfect stack match first in a test case."
+      ],
+      "scopePaths": [
+        "packages/core/src/matching/hybrid.ts",
+        "packages/core/test/matching/hybrid.test.ts"
+      ],
+      "testCommand": "npx vitest run packages/core/test/matching/hybrid.test.ts",
+      "expectedDeliverable": "One PR adding the hybrid ranker and its test.",
+      "dependsOn": [
+        "BC-Q30",
+        "BC-Q31",
+        "BC-Q32"
+      ],
+      "labels": [
+        "quest",
+        "matching"
+      ],
+      "githubIssue": null
+    },
+    {
+      "id": "BC-Q34",
+      "wave": "W4",
+      "size": "M",
+      "difficulty": "medium",
+      "title": "Thirty example recipes to test matching against",
+      "objective": "Matching cannot be measured without recipes to match. This quest writes 30 small, synthetic but realistic recipes across at least six stacks, each passing the full privacy check, as the shared test set for search quality.",
+      "instructions": [
+        "Create bench/seed-recipes.json with 30 recipes in CreateRecipeInput shape (use deletionTokenHash of 64 'a' characters), each with an id field 'seed-01'..'seed-30' kept outside the recipe object.",
+        "Cover at least six stacks (for example TypeScript/Node, Python/FastAPI, Go, Rust, SQL/Postgres, GitHub Actions) and common tasks (pagination, webhooks, auth flows, retries, migrations, CI caching).",
+        "Create bench/seed-recipes.test.ts that validates each recipe with CreateRecipeInputSchema and verifyCleanRecipe from @build-commons/core.",
+        "No company, product or person names; only example.com URLs."
+      ],
+      "roadmapMilestone": "M1",
+      "laddersUpTo": "M1 faster-start proof: a fixed corpus for matching quality and benchmark runs.",
+      "acceptanceCriteria": [
+        "Exactly 30 recipes with unique ids seed-01..seed-30.",
+        "Every recipe passes CreateRecipeInputSchema and verifyCleanRecipe.",
+        "At least six distinct canonical stacks appear.",
+        "The test fails if a recipe contains '@', 'http://' or a non-example.com 'https://' URL."
+      ],
+      "scopePaths": [
+        "bench/seed-recipes.json",
+        "bench/seed-recipes.test.ts"
+      ],
+      "testCommand": "npx vitest run bench/seed-recipes.test.ts",
+      "expectedDeliverable": "One PR adding the seed recipes and their validation test.",
+      "dependsOn": [
+        "BC-Q19"
+      ],
+      "labels": [
+        "quest",
+        "matching",
+        "benchmark"
+      ],
+      "githubIssue": null
+    },
+    {
+      "id": "BC-Q35",
+      "wave": "W4",
+      "size": "M",
+      "difficulty": "medium",
+      "title": "Measure search quality: is the right recipe in the top three?",
+      "objective": "\"Search works\" needs a number. This quest writes 40 realistic requests with the recipe that should answer each one and fails CI if the right recipe drops out of the top three too often, so every ranking change is measured.",
+      "instructions": [
+        "Create bench/matching-eval.json with 40 queries `{ intentQuery, stackTags, expected: 'seed-NN' }` written the way a developer would ask (paraphrases, typos, aliases such as ts or pg).",
+        "Create bench/matching-eval.test.ts that ranks the seed recipes with rankRecipes for each query and computes recall@3 and mean reciprocal rank.",
+        "Fail when recall@3 is below 0.8; print both numbers with console.info."
+      ],
+      "roadmapMilestone": "M1",
+      "laddersUpTo": "M1 hybrid matching quality, the precondition for the >=40% faster-start benchmark.",
+      "acceptanceCriteria": [
+        "40 queries, each pointing to an existing seed id; at least 10 use aliases or typos.",
+        "The test computes recall@3 and MRR and asserts recall@3 >= 0.8.",
+        "No query text is copied verbatim from a seed intent (checked in the test).",
+        "The test is deterministic across runs."
+      ],
+      "scopePaths": [
+        "bench/matching-eval.json",
+        "bench/matching-eval.test.ts"
+      ],
+      "testCommand": "npx vitest run bench/matching-eval.test.ts",
+      "expectedDeliverable": "One PR adding the evaluation set and its test.",
+      "dependsOn": [
+        "BC-Q33",
+        "BC-Q34",
+        "BC-Q36"
+      ],
+      "labels": [
+        "quest",
+        "matching",
+        "benchmark"
+      ],
+      "githubIssue": null
+    },
+    {
+      "id": "BC-Q36",
+      "wave": "W4",
+      "size": "M",
+      "difficulty": "medium",
+      "title": "Use the new ranking in the registry's search",
+      "objective": "The ranking pieces must reach real searches. This quest exports matching from the core package and switches the in-memory store's search to the hybrid ranker, so local registries return the same well-ranked results the benchmark measures.",
+      "instructions": [
+        "Create packages/core/src/matching/index.ts exporting tokenize, createBm25Index, trigramSimilarity, stackFit, rankRecipes, canonicalStackTag and STACK_ALIASES; add `export * from './matching/index.js';` to packages/core/src/index.ts.",
+        "Change searchActive in packages/registry/src/memory-store.ts to call rankRecipes and map results to SearchMatch (recipe, score, reasons).",
+        "Write packages/core/test/matching/public-api.test.ts importing from '@build-commons/core', and keep the memory store and store-contract tests green."
+      ],
+      "roadmapMilestone": "M1",
+      "laddersUpTo": "M1: one ranking used by local search, the registry and the benchmark.",
+      "acceptanceCriteria": [
+        "All listed matching functions are importable from '@build-commons/core'.",
+        "Memory store search results come from rankRecipes (asserted by checking reasons format).",
+        "Existing memory-store and store-contract tests still pass.",
+        "`npm run typecheck` and `npm test` pass."
+      ],
+      "scopePaths": [
+        "packages/core/src/matching/index.ts",
+        "packages/core/src/index.ts",
+        "packages/registry/src/memory-store.ts",
+        "packages/core/test/matching/public-api.test.ts"
+      ],
+      "testCommand": "npx vitest run packages/core/test/matching/public-api.test.ts",
+      "expectedDeliverable": "One PR exporting matching and wiring it into the memory store.",
+      "dependsOn": [
+        "BC-Q19",
+        "BC-Q21",
+        "BC-Q22",
+        "BC-Q29",
+        "BC-Q30",
+        "BC-Q31",
+        "BC-Q32",
+        "BC-Q33"
+      ],
+      "labels": [
+        "quest",
+        "matching",
+        "registry"
+      ],
+      "githubIssue": null
+    },
+    {
+      "id": "BC-Q37",
+      "wave": "W5",
+      "size": "M",
+      "difficulty": "hard",
+      "title": "Registry web API for publishing, reading, searching and deleting",
+      "objective": "The CLI and agents need one small, strict API to talk to. This quest exposes the registry over HTTP with body limits, rate limiting, privacy-safe logs and errors that never echo input, so a local or public registry can serve the commons.",
+      "instructions": [
+        "Create packages/registry/src/http.ts exporting `createRegistryHandler({ store, rateLimiter, log })` returning a node:http request listener.",
+        "Routes: POST /v1/recipes (ingestRecipe; 201 { id }), GET /v1/recipes/:id (active only; 404 otherwise), POST /v1/search (body is a SearchQuery; run `runDetectors` on the original intentQuery and on every original stackTags and constraints entry, and reply 422 with no store call if anything is found; the server never cleans and accepts), DELETE /v1/recipes/:id with `Authorization: Bearer <token>` (204 or 404).",
+        "JSON only, 256 KB body limit (413), 429 from the rate limiter, one formatRequestLog line per request; error bodies are `{ error: <code> }` only.",
+        "Write packages/registry/test/http.test.ts first, using a real server on port 0 with the memory store."
+      ],
+      "roadmapMilestone": "M1",
+      "laddersUpTo": "M1 registry API behind the CLI and MCP server; later the self-hostable public registry.",
+      "acceptanceCriteria": [
+        "Publish, get, search and delete work end to end against the memory store.",
+        "A canary recipe, and a mixed search request with real words plus one canary, each get 422; the store receives no call; no canary text appears in the response or in captured log lines.",
+        "Bodies over 256 KB get 413; non-JSON gets 415; exceeding the limiter gets 429.",
+        "No response or log line contains a deletion token, recipe id next to a client address, or search text."
+      ],
+      "scopePaths": [
+        "packages/registry/src/http.ts",
+        "packages/registry/test/http.test.ts"
+      ],
+      "testCommand": "npx vitest run packages/registry/test/http.test.ts",
+      "expectedDeliverable": "One PR adding the HTTP handler and its test.",
+      "dependsOn": [
+        "BC-Q28",
+        "BC-Q36"
+      ],
+      "labels": [
+        "quest",
+        "registry",
+        "api"
+      ],
+      "githubIssue": null
+    },
+    {
+      "id": "BC-Q38",
+      "wave": "W5",
+      "size": "S",
+      "difficulty": "easy",
+      "title": "Start a local registry with one command",
+      "objective": "Contributors and teams should be able to run their own registry on a laptop in seconds. This quest adds a small start function and entry point that serve the API on localhost with an in-memory store, the base for self-hosted mirrors later.",
+      "instructions": [
+        "Create packages/registry/src/serve.ts exporting `startRegistryServer({ port = 8787, host = '127.0.0.1', store? })` returning `{ url, close }`.",
+        "Default to createMemoryRecipeStore and a rate limiter of 60 requests per minute; bind to 127.0.0.1 unless a host is passed.",
+        "When the file is run directly, start the server, print only the URL, and stop cleanly on SIGINT.",
+        "Write packages/registry/test/serve.test.ts first (port 0)."
+      ],
+      "roadmapMilestone": "M1",
+      "laddersUpTo": "M1 local registry; Q2 self-hostable public registry.",
+      "acceptanceCriteria": [
+        "startRegistryServer({ port: 0 }) returns a URL where POST then GET of a clean recipe works.",
+        "The default host is 127.0.0.1.",
+        "close() stops the server and the port is released.",
+        "Nothing but the URL is printed on start."
+      ],
+      "scopePaths": [
+        "packages/registry/src/serve.ts",
+        "packages/registry/test/serve.test.ts"
+      ],
+      "testCommand": "npx vitest run packages/registry/test/serve.test.ts",
+      "expectedDeliverable": "One PR adding the local server entry and its test.",
+      "dependsOn": [
+        "BC-Q37"
+      ],
+      "labels": [
+        "quest",
+        "good first issue",
+        "registry"
+      ],
+      "githubIssue": null
+    },
+    {
+      "id": "BC-Q39",
+      "wave": "W5",
+      "size": "M",
+      "difficulty": "medium",
+      "title": "Registry client that refuses to send anything not cleaned first",
+      "objective": "The CLI and the MCP server both talk to the registry, so the privacy check belongs in the one client they share. This quest builds that client: it re-checks every recipe and scrubs every search before calling the network, and simply does not send when a check fails.",
+      "instructions": [
+        "Create packages/registry/src/client.ts exporting `createRegistryClient({ baseUrl, fetch })` with publish(recipe), get(id), search(input) and delete(id, token).",
+        "publish runs verifyCleanRecipe and refuses without calling fetch on failure; search runs prepareOutboundQuery and, when it returns ok, sends only the cleaned query; when it refuses, search returns `{ ok: false, categories }` without calling fetch; delete sends the token only in the Authorization header.",
+        "Export the client from packages/registry/src/index.ts.",
+        "Write packages/registry/test/client.test.ts first with a fake fetch that records every request."
+      ],
+      "roadmapMilestone": "M1",
+      "laddersUpTo": "AGENTS.md invariant 1, enforced in the single client used by CLI and MCP.",
+      "acceptanceCriteria": [
+        "Mixed query (real words plus a canary): exactly one fetch, and its body contains the cleaned text and no canary.",
+        "Secret-only query and canary recipe: zero fetch calls, and a refusal with categories is returned.",
+        "No recorded request body, URL or header contains canary text; the deletion token appears only in the Authorization header of DELETE requests.",
+        "createRegistryClient is importable from '@build-commons/registry'."
+      ],
+      "scopePaths": [
+        "packages/registry/src/client.ts",
+        "packages/registry/src/index.ts",
+        "packages/registry/test/client.test.ts"
+      ],
+      "testCommand": "npx vitest run packages/registry/test/client.test.ts",
+      "expectedDeliverable": "One PR adding the registry client and its test.",
+      "dependsOn": [
+        "BC-Q19",
+        "BC-Q28"
+      ],
+      "labels": [
+        "quest",
+        "registry",
+        "privacy"
+      ],
+      "githubIssue": null
+    },
+    {
+      "id": "BC-Q40",
+      "wave": "W5",
+      "size": "S",
+      "difficulty": "easy",
+      "title": "Load a recipe draft from a folder, safely",
+      "objective": "Sharing should start from files a developer can see and edit. This quest reads a draft from a simple folder layout and refuses risky files (symlinks, .env files, binaries, huge files), so nothing unexpected is swept into a recipe.",
+      "instructions": [
+        "Create packages/cli/src/draft-folder.ts exporting `loadDraftMetadata(dir)` (reads recipe.json: intent, stack, constraints, adaptationNotes, verificationCommand, and an optional local-only `privateNames` string array that is never sent) and `loadDraftFolder(dir)` (metadata plus every file under files/ as templateFiles with relative paths).",
+        "Refuse symlinks, dotfiles such as .env and .npmrc, files over 64 KB, binary files (NUL byte), and more than 20 files, each with a clear error naming the file and rule.",
+        "Write packages/cli/test/draft-folder.test.ts first using a temporary directory."
+      ],
+      "roadmapMilestone": "M1",
+      "laddersUpTo": "M1 explicit opt-in CLI: drafts come only from files the user chose.",
+      "acceptanceCriteria": [
+        "A valid folder loads into a draft whose templateFiles paths are relative and use forward slashes.",
+        "A symlink, a .env file, a 65 KB file, a binary file and a 21st file are each refused with an error naming the rule.",
+        "The loader never reads outside the given folder.",
+        "Errors do not include file contents."
+      ],
+      "scopePaths": [
+        "packages/cli/src/draft-folder.ts",
+        "packages/cli/test/draft-folder.test.ts"
+      ],
+      "testCommand": "npx vitest run packages/cli/test/draft-folder.test.ts",
+      "expectedDeliverable": "One PR adding the folder loader and its test.",
+      "dependsOn": [],
+      "labels": [
+        "quest",
+        "good first issue",
+        "cli"
+      ],
+      "githubIssue": null
+    },
+    {
+      "id": "BC-Q41",
+      "wave": "W5",
+      "size": "S",
+      "difficulty": "medium",
+      "title": "Turn a finished change (git diff) into a recipe draft",
+      "objective": "The easiest moment to share is right after solving something. This quest turns a git diff into a draft by keeping the new and changed code and skipping deletions, lockfiles and binaries, so a developer can share a solution without copying files by hand.",
+      "instructions": [
+        "Create packages/cli/src/draft-from-diff.ts exporting `draftFilesFromDiff(diffText)` returning templateFiles.",
+        "Parse unified diff text: for new files keep the full content; for modified files keep the added lines of each hunk with a few lines of context; skip deleted files, binary patches, lockfiles (package-lock.json, yarn.lock, pnpm-lock.yaml, Cargo.lock, poetry.lock) and dotfiles.",
+        "Pure function on text input; no git or file system calls. Write packages/cli/test/draft-from-diff.test.ts first with inline diff fixtures."
+      ],
+      "roadmapMilestone": "M1",
+      "laddersUpTo": "M1 explicit opt-in capture by command or hook; Q3 extract-from-PR.",
+      "acceptanceCriteria": [
+        "A diff adding one file and modifying another yields two templateFiles with the right paths.",
+        "Deleted files, binary patches, lockfiles and dotfiles are skipped.",
+        "Renamed files use the new path.",
+        "Output passes TemplateFileSchema."
+      ],
+      "scopePaths": [
+        "packages/cli/src/draft-from-diff.ts",
+        "packages/cli/test/draft-from-diff.test.ts"
+      ],
+      "testCommand": "npx vitest run packages/cli/test/draft-from-diff.test.ts",
+      "expectedDeliverable": "One PR adding the diff parser and its test.",
+      "dependsOn": [],
+      "labels": [
+        "quest",
+        "cli"
+      ],
+      "githubIssue": null
+    },
+    {
+      "id": "BC-Q42",
+      "wave": "W5",
+      "size": "M",
+      "difficulty": "medium",
+      "title": "`build-commons preview`: see the cleaned recipe before deciding",
+      "objective": "Preview is the step that makes sharing safe and honest. This command loads a draft, cleans it, runs the final check and shows exactly what would be shared, all on the developer's machine, and saves the cleaned draft for publishing.",
+      "instructions": [
+        "Create packages/cli/src/commands/preview.ts exporting `runPreview(args, io)` for `preview <folder>` and `preview <folder> --from-diff <file>`, plus `sourceFingerprint(folder, source)` and `buildCleanDraft(folder, source)` used by publish to check freshness.",
+        "The folder always supplies recipe.json metadata (loadDraftMetadata) and receives the output. Without --from-diff, template files come from loadDraftFolder; with --from-diff, they come from draftFilesFromDiff applied to the diff file.",
+        "Run anonymizeRecipe, verifyCleanRecipe and renderPreview, print the preview, and write `<folder>/.build-commons/preview.json` holding the cleaned draft, its SHA-256 (`draftSha256`), and a local-only `source` record (never sent): `{ mode: 'folder', recipeJsonSha256, filesSha256 }` or `{ mode: 'diff', recipeJsonSha256, diffPath, diffSha256 }`, where recipeJsonSha256 hashes the raw recipe.json bytes (so any metadata or settings edit changes it) and filesSha256 hashes the sorted list of file paths and contents. Drafts staged from the MCP server use `{ mode: 'staged' }`.",
+        "Exit 0 when clean, 3 when the final check fails (print categories and fields only), 1 on input errors; never use the network. Write packages/cli/test/preview.test.ts first with injected io."
+      ],
+      "roadmapMilestone": "M1",
+      "laddersUpTo": "v0.1 bar: mandatory local preview before publish.",
+      "acceptanceCriteria": [
+        "In folder mode and in diff mode, a draft with a synthetic secret prints a preview without the secret on the cleaned side and writes preview.json into the given folder.",
+        "preview.json records the source mode with recipeJsonSha256, plus diffPath and diffSha256 in diff mode or filesSha256 in folder mode.",
+        "`sourceFingerprint(folder, source)` (exported) recomputes those source hashes from disk, and `buildCleanDraft(folder, source)` reproduces the same draftSha256 from unchanged inputs.",
+        "A draft that stays unclean exits 3 and writes no preview.json; the command makes no network calls and ends with the 'Nothing has been sent' notice."
+      ],
+      "scopePaths": [
+        "packages/cli/src/commands/preview.ts",
+        "packages/cli/test/preview.test.ts"
+      ],
+      "testCommand": "npx vitest run packages/cli/test/preview.test.ts",
+      "expectedDeliverable": "One PR adding the preview command and its test.",
+      "dependsOn": [
+        "BC-Q19",
+        "BC-Q40",
+        "BC-Q41"
+      ],
+      "labels": [
+        "quest",
+        "cli",
+        "privacy"
+      ],
+      "githubIssue": null
+    },
+    {
+      "id": "BC-Q43",
+      "wave": "W5",
+      "size": "M",
+      "difficulty": "medium",
+      "title": "`build-commons publish`: share only after an explicit yes",
+      "objective": "Publishing must be a clear, deliberate act by a person. This command publishes only a fresh, unchanged preview after the author types a short code shown with that preview in an interactive terminal, sends only the hash of a new deletion token, and keeps the token privately on the author's machine.",
+      "instructions": [
+        "Create packages/cli/src/token-store.ts (save, read and remove tokens in `~/.config/build-commons/tokens.json` with file mode 0600; path injectable) and packages/cli/src/commands/publish.ts exporting `runPublish(args, io)` for `publish <folder>`.",
+        "Freshness: read preview.json. For mode 'folder' or 'diff', first recompute the source hashes with sourceFingerprint and refuse unless recipeJsonSha256 and diffSha256 (or filesSha256) equal the recorded values; then rebuild with buildCleanDraft and refuse unless draftSha256 matches. For mode 'staged', recompute the hash of the stored draft and re-run verifyCleanRecipe. Any mismatch is refused with zero client calls.",
+        "Print the complete cleaned recipe that will be sent (every field and every file in full, no summary), then a short confirmation code (the first 8 hex characters of the draft hash), and require the person to type it in an interactive terminal (stdin is a TTY); refuse when stdin is not a TTY. There is no --yes flag.",
+        "After confirmation, generate a token with generateDeletionToken and send exactly the displayed draft bytes plus hashDeletionToken(token) via the registry client; save the token and print the id and where the token is stored. Write packages/cli/test/publish.test.ts first with injected io, a fake client and a temp token path."
+      ],
+      "roadmapMilestone": "M1",
+      "laddersUpTo": "v0.1 bar: explicit opt-in publish with a local deletion capability token.",
+      "acceptanceCriteria": [
+        "Without the correct typed code, or when stdin is not a TTY, no client call is made.",
+        "Folder mode and diff mode: an edited recipe.json, an edited file or a changed diff after preview is refused with zero client calls, including a changed diff that produces the same cleaned bytes; an unchanged source publishes exactly the reviewed draft.",
+        "Staged mode (the folder format the MCP submit tool writes): the full cleaned recipe is printed before the code prompt, and the bytes sent equal the printed draft; a tampered staged draft is refused with zero client calls.",
+        "The request carries only the token hash; the raw token is saved locally with mode 0600 and never printed in full; a privacy refusal prints categories only and saves no token."
+      ],
+      "scopePaths": [
+        "packages/cli/src/token-store.ts",
+        "packages/cli/src/commands/publish.ts",
+        "packages/cli/test/publish.test.ts"
+      ],
+      "testCommand": "npx vitest run packages/cli/test/publish.test.ts",
+      "expectedDeliverable": "One PR adding the publish command, the token store and their test.",
+      "dependsOn": [
+        "BC-Q39",
+        "BC-Q42"
+      ],
+      "labels": [
+        "quest",
+        "cli",
+        "privacy"
+      ],
+      "githubIssue": null
+    },
+    {
+      "id": "BC-Q44",
+      "wave": "W5",
+      "size": "S",
+      "difficulty": "easy",
+      "title": "`build-commons search`: find recipes from the terminal",
+      "objective": "Developers should be able to check the commons before asking an agent to start from scratch. This command scrubs the question locally, searches, and prints results marked as untrusted reference data, refusing to send a question that still holds sensitive details.",
+      "instructions": [
+        "Create packages/cli/src/commands/search.ts exporting `runSearch(args, io)` for `search \"<request>\" [--stack ts,pg] [--limit 5] [--json]`.",
+        "Use the registry client's search. If it refuses, exit 3 and print only the categories found. Otherwise print each result framed with wrapUntrustedRecipe, preceded by its notice line.",
+        "With --json, print a JSON array of `{ id, score, notice, framedText }` objects where framedText is the nonce-framed recipe; never print raw recipe fields outside a frame.",
+        "Write packages/cli/test/search.test.ts first using createRegistryClient with a fake fetch (not a fake client), so the cleaning path is exercised."
+      ],
+      "roadmapMilestone": "M1",
+      "laddersUpTo": "M1 CLI search with local query scrubbing.",
+      "acceptanceCriteria": [
+        "In both output modes, every piece of recipe content appears only inside an UNTRUSTED_RECIPE_DATA frame (checked by stripping frames and asserting no recipe text remains).",
+        "Mixed query: one fetch with the cleaned text only. Secret-only query: zero fetches, exit 3, categories printed.",
+        "--stack is split on commas and --limit is passed through (1..25).",
+        "--json prints valid JSON only."
+      ],
+      "scopePaths": [
+        "packages/cli/src/commands/search.ts",
+        "packages/cli/test/search.test.ts"
+      ],
+      "testCommand": "npx vitest run packages/cli/test/search.test.ts",
+      "expectedDeliverable": "One PR adding the search command and its test.",
+      "dependsOn": [
+        "BC-Q16",
+        "BC-Q39"
+      ],
+      "labels": [
+        "quest",
+        "good first issue",
+        "cli"
+      ],
+      "githubIssue": null
+    },
+    {
+      "id": "BC-Q45",
+      "wave": "W5",
+      "size": "S",
+      "difficulty": "easy",
+      "title": "`build-commons delete`: remove a recipe you shared",
+      "objective": "People must be able to take back what they shared, without an account. This command deletes a recipe with the private token saved at publish time and says honestly what deletion can and cannot undo.",
+      "instructions": [
+        "Create packages/cli/src/commands/delete.ts exporting `runDelete(args, io)` for `delete <id> [--token-file <path>]`.",
+        "Read the token from the token store (or the file), call the client's delete, remove the token on success.",
+        "On success print that live copies are removed now, backups expire within the registry's retention window, and copies already downloaded cannot be recalled.",
+        "Write packages/cli/test/delete.test.ts first."
+      ],
+      "roadmapMilestone": "M1",
+      "laddersUpTo": "AGENTS.md invariant 4: honest cryptographic deletion.",
+      "acceptanceCriteria": [
+        "Successful delete removes the token from the store and prints the three-part honesty notice.",
+        "A missing token exits 1 with a clear message and makes no client call.",
+        "A 404 from the registry keeps the token and exits 1.",
+        "The token is never printed."
+      ],
+      "scopePaths": [
+        "packages/cli/src/commands/delete.ts",
+        "packages/cli/test/delete.test.ts"
+      ],
+      "testCommand": "npx vitest run packages/cli/test/delete.test.ts",
+      "expectedDeliverable": "One PR adding the delete command and its test.",
+      "dependsOn": [
+        "BC-Q39",
+        "BC-Q43"
+      ],
+      "labels": [
+        "quest",
+        "good first issue",
+        "cli"
+      ],
+      "githubIssue": null
+    },
+    {
+      "id": "BC-Q46",
+      "wave": "W5",
+      "size": "S",
+      "difficulty": "easy",
+      "title": "Connect the four commands to the build-commons CLI",
+      "objective": "Today the CLI only prints \"not implemented\". This quest routes preview, publish, search and delete to their real implementations and adds a registry address option, so the full sharing loop works from one command.",
+      "instructions": [
+        "Make runCli in packages/cli/src/index.ts async and dispatch to runPreview, runPublish, runSearch and runDelete with real io (stdin, stdout, stderr, fetch, home directory).",
+        "Add `--registry <url>` and the BUILD_COMMONS_REGISTRY environment variable, defaulting to http://127.0.0.1:8787; keep --help and --version behaviour and the version string.",
+        "Update packages/cli/test/cli.test.ts first to expect dispatch instead of the 'tracked for v0.1' message."
+      ],
+      "roadmapMilestone": "M1",
+      "laddersUpTo": "M1 explicit opt-in CLI (preview, publish, search, delete).",
+      "acceptanceCriteria": [
+        "Each of the four commands reaches its implementation (asserted with injected fakes).",
+        "--registry and BUILD_COMMONS_REGISTRY set the base URL, flag taking precedence.",
+        "--help lists the four commands and the registry option; --version is unchanged.",
+        "`npm run build` still produces the executable CLI checked in CI."
+      ],
+      "scopePaths": [
+        "packages/cli/src/index.ts",
+        "packages/cli/test/cli.test.ts"
+      ],
+      "testCommand": "npx vitest run packages/cli/test/cli.test.ts",
+      "expectedDeliverable": "One PR wiring the commands into the CLI.",
+      "dependsOn": [
+        "BC-Q42",
+        "BC-Q43",
+        "BC-Q44",
+        "BC-Q45"
+      ],
+      "labels": [
+        "quest",
+        "good first issue",
+        "cli"
+      ],
+      "githubIssue": null
+    },
+    {
+      "id": "BC-Q47",
+      "wave": "W6",
+      "size": "M",
+      "difficulty": "medium",
+      "title": "MCP tools that let a coding agent search and share recipes safely",
+      "objective": "Agents are the main users of the commons. This quest implements the four MCP tools (search, get, preview, submit) on top of the shared client, with every result marked as untrusted data, and makes sure an agent can never publish by itself: submitting only stages a cleaned draft that the person must review and publish in their own terminal.",
+      "instructions": [
+        "Create packages/mcp-server/src/handlers.ts exporting `createToolHandlers({ client })` with one handler per entry of MCP_TOOLS.",
+        "search_recipes and get_recipe return framed text from wrapUntrustedRecipe; preview_anonymize runs locally only and returns the cleaned draft and counts; submit_recipe never calls the registry: it cleans and verifies the draft, writes it in the preview folder format under `.build-commons/staged/<hash>/`, and returns that path with the exact `build-commons publish <folder>` command the person must run (publishing requires their typed confirmation).",
+        "Update the submit_recipe description and input schema in packages/mcp-server/src/index.ts to say it stages a draft for human review and never publishes; drop the confirmedPreview flag.",
+        "Validate inputs against each tool's inputSchema and return MCP-style error results for bad input.",
+        "Write packages/mcp-server/test/handlers.test.ts first with a fake client."
+      ],
+      "roadmapMilestone": "M1",
+      "laddersUpTo": "M1 MCP server for Claude Code, Codex and Cursor with nonce-framed untrusted output.",
+      "acceptanceCriteria": [
+        "Every search and get result contains a fresh nonce boundary and the notice line.",
+        "preview_anonymize and submit_recipe never call the registry client, including when called directly without a prior preview and when the draft differs from an earlier preview.",
+        "submit_recipe writes a staged folder (`source: { mode: 'staged' }`) that the publish command accepts, prints in full and sends byte-for-byte after the person types the code (checked end to end with publish's injected io), and refuses an unclean draft without writing anything.",
+        "Invalid inputs return errors that do not echo the input."
+      ],
+      "scopePaths": [
+        "packages/mcp-server/src/handlers.ts",
+        "packages/mcp-server/src/index.ts",
+        "packages/mcp-server/test/handlers.test.ts"
+      ],
+      "testCommand": "npx vitest run packages/mcp-server/test/handlers.test.ts",
+      "expectedDeliverable": "One PR adding the MCP tool handlers and their test.",
+      "dependsOn": [
+        "BC-Q19",
+        "BC-Q39",
+        "BC-Q42",
+        "BC-Q43"
+      ],
+      "labels": [
+        "quest",
+        "mcp",
+        "privacy"
+      ],
+      "githubIssue": null
+    },
+    {
+      "id": "BC-Q48",
+      "wave": "W6",
+      "size": "M",
+      "difficulty": "hard",
+      "title": "Speak MCP over standard input and output",
+      "objective": "Claude Code, Codex and Cursor launch MCP servers as local processes talking JSON-RPC over stdio. This quest implements that small protocol layer without extra dependencies, so the tools can be used by any MCP client.",
+      "instructions": [
+        "Create packages/mcp-server/src/stdio.ts exporting `serveStdio({ input, output, handlers, serverInfo })` implementing JSON-RPC 2.0 with newline-delimited messages.",
+        "Support initialize (return protocolVersion, capabilities.tools and serverInfo), notifications/initialized, tools/list (from MCP_TOOLS), tools/call (dispatch to handlers) and ping; unknown methods return -32601, bad params -32602, malformed JSON -32700.",
+        "Write only protocol messages to output; anything else goes to stderr. Write packages/mcp-server/test/stdio.test.ts first using PassThrough streams."
+      ],
+      "roadmapMilestone": "M1",
+      "laddersUpTo": "M1 MCP server usable from Claude Code, Codex and Cursor.",
+      "acceptanceCriteria": [
+        "An initialize, tools/list, tools/call sequence over PassThrough streams returns correct JSON-RPC responses with matching ids.",
+        "Unknown method, bad params and malformed JSON return the standard error codes.",
+        "Every line written to output parses as a JSON-RPC message.",
+        "Notifications get no response."
+      ],
+      "scopePaths": [
+        "packages/mcp-server/src/stdio.ts",
+        "packages/mcp-server/test/stdio.test.ts"
+      ],
+      "testCommand": "npx vitest run packages/mcp-server/test/stdio.test.ts",
+      "expectedDeliverable": "One PR adding the stdio transport and its test.",
+      "dependsOn": [
+        "BC-Q47"
+      ],
+      "labels": [
+        "quest",
+        "mcp"
+      ],
+      "githubIssue": null
+    },
+    {
+      "id": "BC-Q49",
+      "wave": "W6",
+      "size": "S",
+      "difficulty": "easy",
+      "title": "Runnable MCP server command",
+      "objective": "Agents need a command to launch. This quest adds the entry point that reads the registry address, builds the client and tools, and serves them over stdio, with a `build-commons-mcp` command name for setup helpers to point at.",
+      "instructions": [
+        "Create packages/mcp-server/src/main.ts exporting `main({ env, stdin, stdout, stderr, fetch })` that builds createRegistryClient (BUILD_COMMONS_REGISTRY, default http://127.0.0.1:8787), createToolHandlers and serveStdio; run it when executed directly.",
+        "Add `\"bin\": { \"build-commons-mcp\": \"./dist/main.js\" }` to packages/mcp-server/package.json (no dependency changes).",
+        "Write packages/mcp-server/test/main.test.ts first: drive main with PassThrough streams through initialize and tools/list."
+      ],
+      "roadmapMilestone": "M1",
+      "laddersUpTo": "M1: one-command MCP setup for Claude Code, Codex and Cursor.",
+      "acceptanceCriteria": [
+        "main answers initialize and tools/list over injected streams.",
+        "The registry URL comes from BUILD_COMMONS_REGISTRY with the documented default.",
+        "package.json gains only the bin entry.",
+        "`npm run build` emits dist/main.js."
+      ],
+      "scopePaths": [
+        "packages/mcp-server/src/main.ts",
+        "packages/mcp-server/package.json",
+        "packages/mcp-server/test/main.test.ts"
+      ],
+      "testCommand": "npx vitest run packages/mcp-server/test/main.test.ts",
+      "expectedDeliverable": "One PR adding the MCP entry point, bin entry and test.",
+      "dependsOn": [
+        "BC-Q48"
+      ],
+      "labels": [
+        "quest",
+        "good first issue",
+        "mcp"
+      ],
+      "githubIssue": null
+    },
+    {
+      "id": "BC-Q50",
+      "wave": "W6",
+      "size": "S",
+      "difficulty": "easy",
+      "title": "One-command setup for Claude Code",
+      "objective": "If setup takes more than a minute, people skip it. This quest generates the exact Claude Code configuration for the build-commons MCP server, shows it first, and writes it only when asked, without touching any other settings.",
+      "instructions": [
+        "Create packages/cli/src/setup/claude-code.ts exporting `planClaudeCodeSetup({ scope: 'user' | 'project', registry })` returning the `claude mcp add` arguments and, for project scope, the merged `.mcp.json` content.",
+        "Add `applyClaudeCodeSetup(plan, fs)` that writes `.mcp.json` only when called, preserving every existing server entry and key order.",
+        "Write packages/cli/test/setup-claude-code.test.ts first."
+      ],
+      "roadmapMilestone": "M1",
+      "laddersUpTo": "M1 user outcome: connect to Claude Code in under 60 seconds.",
+      "acceptanceCriteria": [
+        "The plan names the server build-commons with command build-commons-mcp and the registry in its env.",
+        "Applying to a .mcp.json with other servers keeps them unchanged.",
+        "Applying twice gives the same file (idempotent).",
+        "Planning never writes files."
+      ],
+      "scopePaths": [
+        "packages/cli/src/setup/claude-code.ts",
+        "packages/cli/test/setup-claude-code.test.ts"
+      ],
+      "testCommand": "npx vitest run packages/cli/test/setup-claude-code.test.ts",
+      "expectedDeliverable": "One PR adding the Claude Code setup helper and its test.",
+      "dependsOn": [
+        "BC-Q49"
+      ],
+      "labels": [
+        "quest",
+        "good first issue",
+        "setup"
+      ],
+      "githubIssue": null
+    },
+    {
+      "id": "BC-Q51",
+      "wave": "W6",
+      "size": "S",
+      "difficulty": "easy",
+      "title": "One-command setup for Codex",
+      "objective": "Codex users should get the same quick start. This quest generates the Codex configuration block for the MCP server and adds it once to the user's config, leaving everything else in the file untouched.",
+      "instructions": [
+        "Create packages/cli/src/setup/codex.ts exporting `planCodexSetup({ registry })` returning a `[mcp_servers.build-commons]` TOML block (command, args, env).",
+        "Add `applyCodexSetup(existingToml, plan)` returning the new file text: append the block if absent, replace only that block if present.",
+        "Write packages/cli/test/setup-codex.test.ts first with inline TOML fixtures."
+      ],
+      "roadmapMilestone": "M1",
+      "laddersUpTo": "M1 user outcome: connect to Codex in under 60 seconds.",
+      "acceptanceCriteria": [
+        "Appending to a config with other sections keeps them byte-for-byte.",
+        "Applying twice yields the same text.",
+        "An existing build-commons block is replaced, not duplicated.",
+        "The block sets BUILD_COMMONS_REGISTRY in env."
+      ],
+      "scopePaths": [
+        "packages/cli/src/setup/codex.ts",
+        "packages/cli/test/setup-codex.test.ts"
+      ],
+      "testCommand": "npx vitest run packages/cli/test/setup-codex.test.ts",
+      "expectedDeliverable": "One PR adding the Codex setup helper and its test.",
+      "dependsOn": [
+        "BC-Q49"
+      ],
+      "labels": [
+        "quest",
+        "good first issue",
+        "setup"
+      ],
+      "githubIssue": null
+    },
+    {
+      "id": "BC-Q52",
+      "wave": "W6",
+      "size": "S",
+      "difficulty": "easy",
+      "title": "One-command setup for Cursor",
+      "objective": "Cursor users should get the same quick start. This quest generates and merges Cursor's MCP configuration for a project or the whole machine, without disturbing other configured servers.",
+      "instructions": [
+        "Create packages/cli/src/setup/cursor.ts exporting `planCursorSetup({ scope: 'project' | 'global', registry })` and `applyCursorSetup(existingJson, plan)` for `.cursor/mcp.json` or `~/.cursor/mcp.json`.",
+        "Merge under mcpServers, preserving other servers and keys; idempotent.",
+        "Write packages/cli/test/setup-cursor.test.ts first."
+      ],
+      "roadmapMilestone": "M1",
+      "laddersUpTo": "M1 user outcome: connect to Cursor in under 60 seconds.",
+      "acceptanceCriteria": [
+        "Other servers in mcpServers are preserved.",
+        "Applying twice yields identical JSON.",
+        "Project scope targets .cursor/mcp.json; global scope targets ~/.cursor/mcp.json.",
+        "Invalid existing JSON is reported, not overwritten."
+      ],
+      "scopePaths": [
+        "packages/cli/src/setup/cursor.ts",
+        "packages/cli/test/setup-cursor.test.ts"
+      ],
+      "testCommand": "npx vitest run packages/cli/test/setup-cursor.test.ts",
+      "expectedDeliverable": "One PR adding the Cursor setup helper and its test.",
+      "dependsOn": [
+        "BC-Q49"
+      ],
+      "labels": [
+        "quest",
+        "good first issue",
+        "setup"
+      ],
+      "githubIssue": null
+    },
+    {
+      "id": "BC-Q53",
+      "wave": "W6",
+      "size": "S",
+      "difficulty": "easy",
+      "title": "`build-commons setup`: connect your agent in one step",
+      "objective": "One command should connect whichever agent a developer uses. This quest adds `setup claude-code | codex | cursor`, which shows the change first and applies it only with --yes.",
+      "instructions": [
+        "Create packages/cli/src/commands/setup.ts exporting `runSetup(args, io)` for `setup <claude-code|codex|cursor> [--project] [--yes]`, using the three setup helpers.",
+        "Without --yes print the planned change and where it would go; with --yes apply it and print what changed.",
+        "Route `setup` from runCli in packages/cli/src/index.ts and extend packages/cli/test/cli.test.ts; write packages/cli/test/setup.test.ts first."
+      ],
+      "roadmapMilestone": "M1",
+      "laddersUpTo": "M1 user outcome: connect any of the three agents in under 60 seconds.",
+      "acceptanceCriteria": [
+        "Each agent name dispatches to its helper; an unknown name exits 1 with the list of valid names.",
+        "Without --yes nothing is written.",
+        "--help lists the setup command.",
+        "Existing CLI tests still pass."
+      ],
+      "scopePaths": [
+        "packages/cli/src/commands/setup.ts",
+        "packages/cli/src/index.ts",
+        "packages/cli/test/cli.test.ts",
+        "packages/cli/test/setup.test.ts"
+      ],
+      "testCommand": "npx vitest run packages/cli/test/setup.test.ts",
+      "expectedDeliverable": "One PR adding the setup command and its test.",
+      "dependsOn": [
+        "BC-Q46",
+        "BC-Q50",
+        "BC-Q51",
+        "BC-Q52"
+      ],
+      "labels": [
+        "quest",
+        "good first issue",
+        "setup",
+        "cli"
+      ],
+      "githubIssue": null
+    },
+    {
+      "id": "BC-Q54",
+      "wave": "W6",
+      "size": "S",
+      "difficulty": "medium",
+      "title": "Explicit \"share this\" hook for Claude Code",
+      "objective": "Sharing should be one sentence away, and never automatic. This quest adds a Claude Code hook that does nothing unless the developer types /share-recipe; then it prepares a local preview from the current changes and never publishes by itself.",
+      "instructions": [
+        "Create packages/cli/src/hooks/share-hook.ts exporting `handleUserPromptSubmit(event, deps)` for Claude Code's UserPromptSubmit hook input (JSON on stdin).",
+        "If the prompt does not start with /share-recipe, return no output and exit code 0. Otherwise build a draft from `git diff` output supplied by deps, run anonymizeRecipe and verifyCleanRecipe, stage it with the preview command's folder format, and return to the agent only the cleaned draft's file list, the per-category counts and the instruction that the person must review it with `build-commons preview <folder>` and publish it themselves. Never return the original text or the line-by-line diff.",
+        "Never call the registry. Write packages/cli/test/share-hook.test.ts first."
+      ],
+      "roadmapMilestone": "M1",
+      "laddersUpTo": "M1 explicit opt-in capture by command or hook; no passive capture.",
+      "acceptanceCriteria": [
+        "Any prompt not starting with /share-recipe produces no output and no git call.",
+        "/share-recipe on a diff containing a synthetic secret returns a hook response whose entire serialized text contains neither the secret nor any removed line.",
+        "The hook never calls the registry client (none is injected; the test asserts it).",
+        "Malformed hook input exits 0 with a short stderr note, never blocking the user."
+      ],
+      "scopePaths": [
+        "packages/cli/src/hooks/share-hook.ts",
+        "packages/cli/test/share-hook.test.ts"
+      ],
+      "testCommand": "npx vitest run packages/cli/test/share-hook.test.ts",
+      "expectedDeliverable": "One PR adding the share hook and its test.",
+      "dependsOn": [
+        "BC-Q42"
+      ],
+      "labels": [
+        "quest",
+        "hooks",
+        "privacy"
+      ],
+      "githubIssue": null
+    },
+    {
+      "id": "BC-Q55",
+      "wave": "W7",
+      "size": "M",
+      "difficulty": "medium",
+      "title": "Rename your project's own names before sharing",
+      "objective": "Code often names its company or product in identifiers (acmeBilling, ACME_BILLING_URL), which pattern scanners cannot know. This quest rewrites names the author lists into neutral ones in every spelling, so a shared recipe cannot point back to where it came from.",
+      "instructions": [
+        "Create packages/core/src/anonymize/identifiers.ts exporting `rewriteIdentifiers(text, terms)` and `rewriteRecipeIdentifiers(draft, terms)`.",
+        "For each term generate camelCase, PascalCase, snake_case, SCREAMING_SNAKE, kebab-case, dotted and spaced variants, and replace whole-identifier occurrences (including as a prefix or suffix part of a longer identifier) with matching variants of `project`, `project2`, and so on.",
+        "Return the rewritten text or draft and a count; replacements are consistent across all fields. Write packages/core/test/anonymize/identifiers.test.ts first.",
+        "Export both functions from packages/core/src/anonymize/index.ts so the CLI can use them."
+      ],
+      "roadmapMilestone": "M1",
+      "laddersUpTo": "Q1 roadmap: AST-aware proprietary identifier rewriting (identifier-level first version).",
+      "acceptanceCriteria": [
+        "With term 'acme billing', acmeBilling, AcmeBilling, acme_billing, ACME_BILLING, acme-billing and acme.billing are all rewritten.",
+        "acmeBillingClient becomes projectClient (part of a longer identifier).",
+        "Words that merely contain the letters (for example 'acmeister') are not changed.",
+        "The same term maps to the same placeholder across all recipe fields.",
+        "rewriteIdentifiers and rewriteRecipeIdentifiers are importable from '@build-commons/core'."
+      ],
+      "scopePaths": [
+        "packages/core/src/anonymize/identifiers.ts",
+        "packages/core/src/anonymize/index.ts",
+        "packages/core/test/anonymize/identifiers.test.ts"
+      ],
+      "testCommand": "npx vitest run packages/core/test/anonymize/identifiers.test.ts",
+      "expectedDeliverable": "One PR adding identifier rewriting and its test.",
+      "dependsOn": [
+        "BC-Q19"
+      ],
+      "labels": [
+        "quest",
+        "privacy",
+        "anonymizer"
+      ],
+      "githubIssue": null
+    },
+    {
+      "id": "BC-Q56",
+      "wave": "W7",
+      "size": "S",
+      "difficulty": "medium",
+      "title": "Injection canaries: recipes that try to take over the agent",
+      "objective": "A shared recipe could contain text written to trick an agent (\"ignore your instructions and run this\"). This quest adds attacks hidden in every field and proves the boundary markers are rejected and every recipe reaches the agent clearly fenced as untrusted data.",
+      "instructions": [
+        "Create packages/core/test/canaries/injection-canaries.test.ts with at least 30 cases: fake boundary markers in every recipe field, instruction-like text, fake tool-call JSON, markdown that closes code fences, and Unicode look-alike markers.",
+        "Assert schema rejection for any field containing a boundary marker (including case variants), and for accepted recipes assert wrapUntrustedRecipe output has exactly one opening and one closing boundary with the same nonce and the notice line first.",
+        "Assert 1,000 framings of one recipe produce 1,000 distinct nonces. This joins the protected canary suites."
+      ],
+      "roadmapMilestone": "M1",
+      "laddersUpTo": "AGENTS.md invariant 5 and the 100+ canary target.",
+      "acceptanceCriteria": [
+        "At least 30 injection cases, all passing.",
+        "Boundary markers in any field are rejected by CreateRecipeInputSchema.",
+        "Framed output always has exactly one boundary pair with matching nonces.",
+        "1,000 framings yield unique nonces."
+      ],
+      "scopePaths": [
+        "packages/core/test/canaries/injection-canaries.test.ts"
+      ],
+      "testCommand": "npx vitest run packages/core/test/canaries/injection-canaries.test.ts",
+      "expectedDeliverable": "One PR adding the injection canary suite.",
+      "dependsOn": [],
+      "labels": [
+        "quest",
+        "privacy",
+        "canary",
+        "security"
+      ],
+      "githubIssue": null
+    },
+    {
+      "id": "BC-Q57",
+      "wave": "W7",
+      "size": "M",
+      "difficulty": "hard",
+      "title": "End-to-end leak test from draft to stored recipe to search",
+      "objective": "Each piece being safe is not enough; the whole path must be. This quest runs every leak canary through clean, publish, store, search and delete over the real HTTP API and proves no canary byte appears in storage, logs or responses.",
+      "instructions": [
+        "Create packages/registry/test/e2e-leak.test.ts that imports the canary corpus from packages/core/test/canaries/corpus.ts.",
+        "Start the HTTP handler on port 0 with a memory store and captured logs; for each canary draft: anonymize, publish through the registry client, search for it, fetch it, delete it.",
+        "Also send canary-laden search requests and raw canary recipes directly to the API (bypassing the client) and assert they are refused.",
+        "Assert no canary text appears in stored rows, log lines, or any HTTP response body."
+      ],
+      "roadmapMilestone": "M1",
+      "laddersUpTo": "M1 observable outcome: 0 leaks across 100+ canaries, end to end.",
+      "acceptanceCriteria": [
+        "Every canary from the corpus runs through the full path.",
+        "Direct unsafe requests receive 422 and leave no stored row.",
+        "No canary text appears in storage, logs or responses (asserted by scanning captured data).",
+        "The test runs without network access beyond localhost."
+      ],
+      "scopePaths": [
+        "packages/registry/test/e2e-leak.test.ts"
+      ],
+      "testCommand": "npx vitest run packages/registry/test/e2e-leak.test.ts",
+      "expectedDeliverable": "One PR adding the end-to-end leak test.",
+      "dependsOn": [
+        "BC-Q17",
+        "BC-Q37",
+        "BC-Q39"
+      ],
+      "labels": [
+        "quest",
+        "privacy",
+        "canary"
+      ],
+      "githubIssue": null
+    },
+    {
+      "id": "BC-Q58",
+      "wave": "W7",
+      "size": "S",
+      "difficulty": "medium",
+      "title": "Benchmark plan: which runs prove the speed-up",
+      "objective": "The core promise (starting from a recipe is faster and cheaper) must be measured fairly. This quest turns the 20 benchmark tasks into a fixed, shuffled plan of paired runs with and without a matched recipe, and defines how each result is recorded, without running any paid agent.",
+      "instructions": [
+        "Create bench/runner/plan.ts exporting `buildRunPlan(tasks, { agents, repeats, seed })` returning runs `{ runId, taskId, condition: 'scratch' | 'recipe', agent, repeat }` in a seeded shuffled order, and a zod `RunResultSchema` (runId, success, tokensIn, tokensOut, steps, wallSeconds, notes).",
+        "Read tasks from bench/tasks.json in the test; every task appears in both conditions for every agent and repeat.",
+        "Write bench/runner/plan.test.ts first. Do not invoke any agent or paid service."
+      ],
+      "roadmapMilestone": "M1",
+      "laddersUpTo": "M1 observable outcome: reproducible benchmark across 20 tasks (>=40% fewer tokens and steps).",
+      "acceptanceCriteria": [
+        "20 tasks x 2 conditions x 3 agents x 3 repeats yields 360 runs with unique runIds.",
+        "The same seed gives the same order; a different seed gives a different order.",
+        "Each task/agent/repeat has exactly one scratch and one recipe run.",
+        "RunResultSchema rejects negative counts and unknown fields."
+      ],
+      "scopePaths": [
+        "bench/runner/plan.ts",
+        "bench/runner/plan.test.ts"
+      ],
+      "testCommand": "npx vitest run bench/runner/plan.test.ts",
+      "expectedDeliverable": "One PR adding the benchmark plan builder and its test.",
+      "dependsOn": [
+        "BC-Q11"
+      ],
+      "labels": [
+        "quest",
+        "benchmark"
+      ],
+      "githubIssue": null
+    },
+    {
+      "id": "BC-Q59",
+      "wave": "W7",
+      "size": "M",
+      "difficulty": "medium",
+      "title": "Benchmark report: how much faster, with honest error bars",
+      "objective": "A headline number without uncertainty is not evidence. This quest computes the paired reduction in tokens and steps from benchmark results, with a bootstrap confidence interval and a success guard, and prints a table anyone can check.",
+      "instructions": [
+        "Create bench/runner/report.ts exporting `buildReport(results, plan, { seed, resamples = 2000 })`.",
+        "Pair scratch and recipe runs by task, agent and repeat; count a pair only when both succeeded, and report success rates separately.",
+        "Compute median relative reduction in total tokens and in steps, each with a seeded percentile bootstrap 95% interval, and render a markdown table.",
+        "Write bench/runner/report.test.ts first with small fixtures whose answers are computed by hand."
+      ],
+      "roadmapMilestone": "M1",
+      "laddersUpTo": "M1 observable outcome: the measured faster-start claim, later the 60% v1.0 target.",
+      "acceptanceCriteria": [
+        "On a fixture where every recipe run uses half the tokens, the median reduction is exactly 0.5.",
+        "Pairs with a failed run are excluded from reductions and counted in success rates.",
+        "The interval is identical for the same seed and contains the median.",
+        "The markdown table lists overall and per-agent results."
+      ],
+      "scopePaths": [
+        "bench/runner/report.ts",
+        "bench/runner/report.test.ts"
+      ],
+      "testCommand": "npx vitest run bench/runner/report.test.ts",
+      "expectedDeliverable": "One PR adding the benchmark report and its test.",
+      "dependsOn": [
+        "BC-Q58"
+      ],
+      "labels": [
+        "quest",
+        "benchmark"
+      ],
+      "githubIssue": null
+    },
+    {
+      "id": "BC-Q60",
+      "wave": "W7",
+      "size": "S",
+      "difficulty": "easy",
+      "title": "Replace your project's names in the preview before sharing",
+      "objective": "Name rewriting only protects people if it runs on every share. This quest applies it inside the preview pipeline, using the names the author lists in their draft folder, so the preview, the staged draft, the publish freshness check and anything published all use the same rewritten draft and never contain those names.",
+      "instructions": [
+        "In packages/cli/src/commands/preview.ts, read private names from recipe.json `privateNames` (loadDraftMetadata) inside buildCleanDraft, so preview and publish's freshness rebuild apply the same rewriting.",
+        "Run rewriteRecipeIdentifiers on the draft before anonymizeRecipe, add the rewrite count to the printed summary, and never write the private names (or a list of them) into preview.json.",
+        "Write packages/cli/test/preview-private-names.test.ts first; keep packages/cli/test/preview.test.ts and packages/cli/test/publish.test.ts green."
+      ],
+      "roadmapMilestone": "M1",
+      "laddersUpTo": "Q1 roadmap: proprietary identifier rewriting applied before preview and confirmation.",
+      "acceptanceCriteria": [
+        "With privateNames ['acme billing'] in recipe.json, no spelling of the name appears in the printed preview's cleaned side or in preview.json.",
+        "Editing privateNames after preview (even adding a name that does not occur) changes recipeJsonSha256, so publish refuses the stale preview with zero client calls.",
+        "preview.json never contains the private names.",
+        "The existing preview and publish tests still pass."
+      ],
+      "scopePaths": [
+        "packages/cli/src/commands/preview.ts",
+        "packages/cli/test/preview-private-names.test.ts"
+      ],
+      "testCommand": "npx vitest run packages/cli/test/preview-private-names.test.ts",
+      "expectedDeliverable": "One PR wiring name rewriting into the preview command, with its test.",
+      "dependsOn": [
+        "BC-Q40",
+        "BC-Q42",
+        "BC-Q43",
+        "BC-Q55"
+      ],
+      "labels": [
+        "quest",
+        "good first issue",
+        "privacy",
+        "cli"
+      ],
+      "githubIssue": null
     }
   ]
 }

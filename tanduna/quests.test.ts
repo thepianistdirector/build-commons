@@ -6,11 +6,26 @@ import { z } from 'zod';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+const WaveSchema = z
+  .object({
+    id: z.string().regex(/^W\d+$/),
+    name: z.string().min(5).max(80),
+    outcome: z.string().min(40),
+    start: z.string().regex(ISO_DATE),
+    end: z.string().regex(ISO_DATE)
+  })
+  .strict();
+
 const QuestSchema = z
   .object({
     id: z.string().regex(/^BC-Q\d{2}$/),
+    wave: z.string().regex(/^W\d+$/),
+    size: z.enum(['S', 'M']),
     title: z.string().min(10).max(100),
     objective: z.string().min(40),
+    instructions: z.array(z.string().min(20)).min(3).optional(),
     roadmapMilestone: z.enum(['M1', 'M2', 'M3', 'M4']),
     laddersUpTo: z.string().min(20),
     acceptanceCriteria: z.array(z.string().min(10)).min(2),
@@ -18,6 +33,7 @@ const QuestSchema = z
     testCommand: z.string().startsWith('npx vitest run '),
     expectedDeliverable: z.string().min(20),
     difficulty: z.enum(['easy', 'medium', 'hard']),
+    dependsOn: z.array(z.string().regex(/^BC-Q\d{2}$/)),
     labels: z.array(z.string()).min(1),
     githubIssue: z.number().int().positive().nullable()
   })
@@ -27,7 +43,9 @@ const QuestFileSchema = z
   .object({
     project: z.literal('build-commons'),
     repository: z.literal('https://github.com/thepianistdirector/build-commons'),
-    quests: z.array(QuestSchema).min(6).max(12)
+    quarter: z.object({ start: z.string().regex(ISO_DATE), end: z.string().regex(ISO_DATE) }).strict(),
+    waves: z.array(WaveSchema).min(1).max(16),
+    quests: z.array(QuestSchema).min(6).max(80)
   })
   .strict();
 
@@ -35,15 +53,61 @@ const file = QuestFileSchema.parse(
   JSON.parse(readFileSync(path.join(repoRoot, 'tanduna/quests.json'), 'utf8'))
 );
 
+const byId = new Map(file.quests.map((q) => [q.id, q]));
+const waveIndex = new Map(file.waves.map((w, i) => [w.id, i]));
+const DAY_MS = 86_400_000;
+
 // Paths a quest may create or edit. Protected files (review gate, model allowlist,
-// workflows) are never quest scope.
+// workflows, migrations, this quest file) are never quest scope.
 const ALLOWED_SCOPE_PREFIXES = [
-  'packages/core/src/detectors/',
-  'packages/core/test/detectors/',
-  'packages/core/src/matching/',
-  'packages/core/test/matching/',
+  'packages/core/src/',
+  'packages/core/test/',
+  'packages/registry/src/',
+  'packages/registry/test/',
+  'packages/cli/src/',
+  'packages/cli/test/',
+  'packages/mcp-server/src/',
+  'packages/mcp-server/test/',
+  'packages/mcp-server/package.json',
   'bench/'
 ];
+
+// Privacy canary suites are protected once added: only the quest that creates each file
+// may list it, and no other quest may claim anything under the canary directory.
+const CANARY_DIR = 'packages/core/test/canaries/';
+const CANARY_CREATORS: Record<string, string> = {
+  'packages/core/test/canaries/corpus.ts': 'BC-Q17',
+  'packages/core/test/canaries/leak-canaries.test.ts': 'BC-Q17',
+  'packages/core/test/canaries/injection-canaries.test.ts': 'BC-Q56'
+};
+
+/** A scope path must be canonical, so aliases such as `a/./b` cannot evade path checks. */
+function isCanonicalPath(p: string): boolean {
+  return (
+    /^[A-Za-z0-9._@-]+(?:\/[A-Za-z0-9._@-]+)*$/.test(p) &&
+    p.split('/').every((seg) => seg !== '.' && seg !== '..')
+  );
+}
+
+/** Why `questId` may not claim `p` as a canary path, or null when it may. */
+function canaryViolation(questId: string, p: string): string | null {
+  if (!isCanonicalPath(p)) return `${p} is not a canonical relative path`;
+  if (p.startsWith(CANARY_DIR) && CANARY_CREATORS[p] !== questId) {
+    return `${p} is a reserved canary path`;
+  }
+  return null;
+}
+
+/** Every quest that must be merged before `id`, directly or transitively. */
+function ancestors(id: string, seen = new Set<string>()): Set<string> {
+  for (const dep of byId.get(id)?.dependsOn ?? []) {
+    if (!seen.has(dep)) {
+      seen.add(dep);
+      ancestors(dep, seen);
+    }
+  }
+  return seen;
+}
 
 describe('tanduna/quests.json', () => {
   it('has unique quest ids and titles', () => {
@@ -51,6 +115,42 @@ describe('tanduna/quests.json', () => {
     const titles = file.quests.map((q) => q.title);
     expect(new Set(ids).size).toBe(ids.length);
     expect(new Set(titles).size).toBe(titles.length);
+  });
+
+  it('plans waves of one to two weeks, in order, inside the quarter', () => {
+    let previousEnd = '';
+    for (const w of file.waves) {
+      const days = (Date.parse(w.end) - Date.parse(w.start)) / DAY_MS + 1;
+      expect(days, w.id).toBeGreaterThanOrEqual(7);
+      expect(days, w.id).toBeLessThanOrEqual(14);
+      expect(w.start > previousEnd, `${w.id} overlaps the previous wave`).toBe(true);
+      expect(w.start >= file.quarter.start && w.end <= file.quarter.end, w.id).toBe(true);
+      previousEnd = w.end;
+    }
+  });
+
+  it('puts every quest in a known wave and every wave holds quests', () => {
+    for (const q of file.quests) expect(waveIndex.has(q.wave), q.id).toBe(true);
+    for (const w of file.waves) {
+      expect(file.quests.some((q) => q.wave === w.id), `${w.id} is empty`).toBe(true);
+    }
+  });
+
+  it('gives quests after the first wave concrete work instructions', () => {
+    for (const q of file.quests) {
+      if (q.wave !== file.waves[0]!.id) expect(q.instructions, q.id).toBeDefined();
+    }
+  });
+
+  it('depends only on existing quests from the same or an earlier wave, without cycles', () => {
+    for (const q of file.quests) {
+      for (const dep of q.dependsOn) {
+        const target = byId.get(dep);
+        expect(target, `${q.id} depends on unknown ${dep}`).toBeDefined();
+        expect(waveIndex.get(target!.wave)! <= waveIndex.get(q.wave)!, `${q.id} -> ${dep}`).toBe(true);
+      }
+      expect(ancestors(q.id).has(q.id), `${q.id} is in a dependency cycle`).toBe(false);
+    }
   });
 
   it('keeps every quest inside contributor-safe scope paths', () => {
@@ -65,12 +165,42 @@ describe('tanduna/quests.json', () => {
     }
   });
 
-  it('gives no two quests the same scope path, so parallel quests never conflict', () => {
-    const seen = new Map<string, string>();
+  it('uses only canonical relative scope paths', () => {
     for (const q of file.quests) {
-      for (const p of q.scopePaths) {
-        expect(seen.has(p), `${p} claimed by ${seen.get(p)} and ${q.id}`).toBe(false);
-        seen.set(p, q.id);
+      for (const p of q.scopePaths) expect(isCanonicalPath(p), `${q.id}: ${p}`).toBe(true);
+    }
+  });
+
+  it('lets only the creating quest touch each protected privacy canary suite', () => {
+    for (const q of file.quests) {
+      for (const p of q.scopePaths) expect(canaryViolation(q.id, p), q.id).toBeNull();
+    }
+  });
+
+  it('rejects canary claims through path aliases or by a dependent quest', () => {
+    expect(canaryViolation('BC-Q57', 'packages/core/test/./canaries/corpus.ts')).not.toBeNull();
+    expect(canaryViolation('BC-Q57', 'packages/core/test/canaries//corpus.ts')).not.toBeNull();
+    expect(canaryViolation('BC-Q57', 'packages/core/test/x/../canaries/corpus.ts')).not.toBeNull();
+    expect(canaryViolation('BC-Q57', 'packages\\core\\test\\canaries\\corpus.ts')).not.toBeNull();
+    expect(canaryViolation('BC-Q57', 'packages/core/test/canaries/corpus.ts')).not.toBeNull();
+    expect(canaryViolation('BC-Q57', 'packages/core/test/canaries/new-suite.test.ts')).not.toBeNull();
+    expect(canaryViolation('BC-Q17', 'packages/core/test/canaries/corpus.ts')).toBeNull();
+  });
+
+  it('lets two quests share a path only when one must merge before the other', () => {
+    const owners = new Map<string, string[]>();
+    for (const q of file.quests) {
+      for (const p of q.scopePaths) owners.set(p, [...(owners.get(p) ?? []), q.id]);
+    }
+    for (const [p, ids] of owners) {
+      for (let i = 0; i < ids.length; i++) {
+        for (let j = i + 1; j < ids.length; j++) {
+          const [a, b] = [ids[i]!, ids[j]!];
+          expect(
+            ancestors(a).has(b) || ancestors(b).has(a),
+            `${p} is shared by ${a} and ${b}, which could run in parallel`
+          ).toBe(true);
+        }
       }
     }
   });
