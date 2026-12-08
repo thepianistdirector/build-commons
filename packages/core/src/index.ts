@@ -1,6 +1,7 @@
 export {
   AnonymizationReportSchema,
   CreateRecipeInputSchema,
+  PublicRecipeSchema,
   RecipeSchema,
   RecipeStatusSchema,
   SearchQuerySchema,
@@ -12,6 +13,7 @@ export type {
   AnonymizationReport,
   CreateRecipeInput,
   FramedRecipe,
+  PublicRecipe,
   Recipe,
   RecipeStatus,
   SearchQuery,

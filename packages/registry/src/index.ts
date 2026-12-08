@@ -1,5 +1,5 @@
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
-import type { CreateRecipeInput, Recipe, SearchQuery } from '@build-commons/core';
+import type { CreateRecipeInput, PublicRecipe, SearchQuery } from '@build-commons/core';
 
 const SHA256_HEX_RE = /^[0-9a-f]{64}$/;
 
@@ -24,14 +24,14 @@ export function verifyDeletionTokenHash(token: string, expectedHash: string): bo
 }
 
 export interface SearchMatch {
-  recipe: Recipe;
+  recipe: PublicRecipe;
   score: number;
   reasons: string[];
 }
 
 export interface RecipeStore {
-  create(input: CreateRecipeInput): Promise<Recipe>;
-  getActiveById(id: string): Promise<Recipe | null>;
+  create(input: CreateRecipeInput): Promise<PublicRecipe>;
+  getActiveById(id: string): Promise<PublicRecipe | null>;
   searchActive(query: SearchQuery): Promise<SearchMatch[]>;
   deleteByToken(id: string, deletionToken: string): Promise<boolean>;
   quarantine(id: string): Promise<boolean>;

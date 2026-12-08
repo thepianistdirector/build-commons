@@ -35,9 +35,18 @@ const NormalizedTagSchema = noBoundaryMarker('tag')
 export const RecipeStatusSchema = z.enum(['active', 'quarantined']);
 export type RecipeStatus = z.infer<typeof RecipeStatusSchema>;
 
+function isSafeRelativePath(value: string): boolean {
+  if (value.startsWith('/') || value.startsWith('\\') || value.startsWith('~')) return false;
+  if (/^[a-zA-Z]:/.test(value)) return false;
+  const segments = value.split(/[\\/]/);
+  return segments.every((seg) => seg !== '' && seg !== '..' && seg !== '.');
+}
+
 export const TemplateFileSchema = z
   .object({
-    path: noBoundaryMarker('template file path').pipe(z.string().min(1).max(256)),
+    path: noBoundaryMarker('template file path')
+      .pipe(z.string().min(1).max(256))
+      .refine(isSafeRelativePath, 'template file path must be a safe relative path without traversal'),
     content: noBoundaryMarker('template file content').pipe(z.string().min(1).max(65_536)),
     description: noBoundaryMarker('template file description')
       .pipe(z.string().max(500))
@@ -53,7 +62,7 @@ export type AnonymizationReport = z.infer<typeof AnonymizationReportSchema>;
 
 export const CreateRecipeInputSchema = z
   .object({
-    schemaVersion: z.number().int().min(1).default(1),
+    schemaVersion: z.literal(1).default(1),
     intent: noBoundaryMarker('intent').pipe(z.string().trim().min(10).max(500)),
     stack: z
       .array(NormalizedTagSchema)
@@ -89,6 +98,9 @@ export const RecipeSchema = CreateRecipeInputSchema.extend({
 }).strict();
 export type Recipe = z.infer<typeof RecipeSchema>;
 
+export const PublicRecipeSchema = RecipeSchema.omit({ deletionTokenHash: true }).strict();
+export type PublicRecipe = z.infer<typeof PublicRecipeSchema>;
+
 export const SearchQuerySchema = z
   .object({
     intentQuery: noBoundaryMarker('intentQuery').pipe(z.string().trim().min(2).max(500)),
@@ -112,7 +124,7 @@ export interface FramedRecipe {
   framedText: string;
 }
 
-export function wrapUntrustedRecipe(recipe: Recipe): FramedRecipe {
+export function wrapUntrustedRecipe(recipe: PublicRecipe): FramedRecipe {
   if (recipe.status !== 'active') {
     throw new Error('Refusing to frame non-active recipe');
   }

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   CreateRecipeInputSchema,
+  PublicRecipeSchema,
   RecipeSchema,
   SearchQuerySchema,
   containsBoundaryMarker,
@@ -44,12 +45,33 @@ describe('RecipeSchema & SearchQuerySchema', () => {
     expect(result.success).toBe(false);
   });
 
-  it('rejects invalid deletionTokenHash', () => {
-    const result = CreateRecipeInputSchema.safeParse({
-      ...BASE_RECIPE,
-      deletionTokenHash: 'not-a-sha256-hex'
-    });
-    expect(result.success).toBe(false);
+  it('rejects invalid deletionTokenHash and unsupported schemaVersion', () => {
+    expect(
+      CreateRecipeInputSchema.safeParse({
+        ...BASE_RECIPE,
+        deletionTokenHash: 'not-a-sha256-hex'
+      }).success
+    ).toBe(false);
+    expect(
+      CreateRecipeInputSchema.safeParse({
+        ...BASE_RECIPE,
+        schemaVersion: 999
+      }).success
+    ).toBe(false);
+  });
+
+  it('rejects traversal and absolute paths in templateFiles and omits deletionTokenHash from PublicRecipeSchema', () => {
+    for (const badPath of ['/etc/passwd', '~/secret.ts', '../escape.ts', 'C:\\Windows\\win.ini']) {
+      expect(
+        RecipeSchema.safeParse({
+          ...BASE_RECIPE,
+          templateFiles: [{ path: badPath, content: 'export const x = 1;' }]
+        }).success
+      ).toBe(false);
+    }
+    const { deletionTokenHash: _, ...publicInput } = BASE_RECIPE;
+    expect(PublicRecipeSchema.safeParse(publicInput).success).toBe(true);
+    expect(PublicRecipeSchema.safeParse(BASE_RECIPE).success).toBe(false);
   });
 
   it('rejects recipes containing untrusted boundary markers in any text field', () => {
