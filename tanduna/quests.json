@@ -1519,17 +1519,17 @@
       "title": "`build-commons preview`: see the cleaned recipe before deciding",
       "objective": "Preview is the step that makes sharing safe and honest. This command loads a draft, cleans it, runs the final check and shows exactly what would be shared, all on the developer's machine, and saves the cleaned draft for publishing.",
       "instructions": [
-        "Create packages/cli/src/commands/preview.ts exporting `runPreview(args, io)` for `preview <folder>` and `preview <folder> --from-diff <file>`, plus `buildCleanDraft(folder, source)` that rebuilds the cleaned draft from its recorded source.",
+        "Create packages/cli/src/commands/preview.ts exporting `runPreview(args, io)` for `preview <folder>` and `preview <folder> --from-diff <file>`, plus `sourceFingerprint(folder, source)` and `buildCleanDraft(folder, source)` used by publish to check freshness.",
         "The folder always supplies recipe.json metadata (loadDraftMetadata) and receives the output. Without --from-diff, template files come from loadDraftFolder; with --from-diff, they come from draftFilesFromDiff applied to the diff file.",
-        "Run anonymizeRecipe, verifyCleanRecipe and renderPreview, print the preview, and write `<folder>/.build-commons/preview.json` holding the cleaned draft, its SHA-256, and a `source` record: `{ mode: 'folder' }` or `{ mode: 'diff', diffPath, diffSha256 }` (local only, never sent). The same format with `{ mode: 'staged' }` is used by drafts staged from the MCP server.",
+        "Run anonymizeRecipe, verifyCleanRecipe and renderPreview, print the preview, and write `<folder>/.build-commons/preview.json` holding the cleaned draft, its SHA-256 (`draftSha256`), and a local-only `source` record (never sent): `{ mode: 'folder', recipeJsonSha256, filesSha256 }` or `{ mode: 'diff', recipeJsonSha256, diffPath, diffSha256 }`, where recipeJsonSha256 hashes the raw recipe.json bytes (so any metadata or settings edit changes it) and filesSha256 hashes the sorted list of file paths and contents. Drafts staged from the MCP server use `{ mode: 'staged' }`.",
         "Exit 0 when clean, 3 when the final check fails (print categories and fields only), 1 on input errors; never use the network. Write packages/cli/test/preview.test.ts first with injected io."
       ],
       "roadmapMilestone": "M1",
       "laddersUpTo": "v0.1 bar: mandatory local preview before publish.",
       "acceptanceCriteria": [
         "In folder mode and in diff mode, a draft with a synthetic secret prints a preview without the secret on the cleaned side and writes preview.json into the given folder.",
-        "preview.json records the source mode, and in diff mode the diff path and its SHA-256.",
-        "`buildCleanDraft(folder, source)` reproduces the same draft hash from unchanged inputs and a different hash when the folder files or the diff change.",
+        "preview.json records the source mode with recipeJsonSha256, plus diffPath and diffSha256 in diff mode or filesSha256 in folder mode.",
+        "`sourceFingerprint(folder, source)` (exported) recomputes those source hashes from disk, and `buildCleanDraft(folder, source)` reproduces the same draftSha256 from unchanged inputs.",
         "A draft that stays unclean exits 3 and writes no preview.json; the command makes no network calls and ends with the 'Nothing has been sent' notice."
       ],
       "scopePaths": [
@@ -1559,7 +1559,7 @@
       "objective": "Publishing must be a clear, deliberate act by a person. This command publishes only a fresh, unchanged preview after the author types a short code shown with that preview in an interactive terminal, sends only the hash of a new deletion token, and keeps the token privately on the author's machine.",
       "instructions": [
         "Create packages/cli/src/token-store.ts (save, read and remove tokens in `~/.config/build-commons/tokens.json` with file mode 0600; path injectable) and packages/cli/src/commands/publish.ts exporting `runPublish(args, io)` for `publish <folder>`.",
-        "Freshness: read preview.json; for mode 'folder' or 'diff', rebuild the draft with buildCleanDraft from the recorded source (and the diff's current SHA-256) and refuse unless the hash equals the recorded one; for mode 'staged', recompute the hash of the stored draft and re-run verifyCleanRecipe. Any mismatch is refused with zero client calls.",
+        "Freshness: read preview.json. For mode 'folder' or 'diff', first recompute the source hashes with sourceFingerprint and refuse unless recipeJsonSha256 and diffSha256 (or filesSha256) equal the recorded values; then rebuild with buildCleanDraft and refuse unless draftSha256 matches. For mode 'staged', recompute the hash of the stored draft and re-run verifyCleanRecipe. Any mismatch is refused with zero client calls.",
         "Print the complete cleaned recipe that will be sent (every field and every file in full, no summary), then a short confirmation code (the first 8 hex characters of the draft hash), and require the person to type it in an interactive terminal (stdin is a TTY); refuse when stdin is not a TTY. There is no --yes flag.",
         "After confirmation, generate a token with generateDeletionToken and send exactly the displayed draft bytes plus hashDeletionToken(token) via the registry client; save the token and print the id and where the token is stored. Write packages/cli/test/publish.test.ts first with injected io, a fake client and a temp token path."
       ],
@@ -1567,7 +1567,7 @@
       "laddersUpTo": "v0.1 bar: explicit opt-in publish with a local deletion capability token.",
       "acceptanceCriteria": [
         "Without the correct typed code, or when stdin is not a TTY, no client call is made.",
-        "Folder mode and diff mode: an edited file or a changed diff after preview is refused with zero client calls; an unchanged source publishes exactly the reviewed draft.",
+        "Folder mode and diff mode: an edited recipe.json, an edited file or a changed diff after preview is refused with zero client calls, including a changed diff that produces the same cleaned bytes; an unchanged source publishes exactly the reviewed draft.",
         "Staged mode (the folder format the MCP submit tool writes): the full cleaned recipe is printed before the code prompt, and the bytes sent equal the printed draft; a tampered staged draft is refused with zero client calls.",
         "The request carries only the token hash; the raw token is saved locally with mode 0600 and never printed in full; a privacy refusal prints categories only and saves no token."
       ],
@@ -2202,7 +2202,7 @@
       "laddersUpTo": "Q1 roadmap: proprietary identifier rewriting applied before preview and confirmation.",
       "acceptanceCriteria": [
         "With privateNames ['acme billing'] in recipe.json, no spelling of the name appears in the printed preview's cleaned side or in preview.json.",
-        "Editing privateNames after preview makes buildCleanDraft produce a different hash, so publish refuses the stale preview.",
+        "Editing privateNames after preview (even adding a name that does not occur) changes recipeJsonSha256, so publish refuses the stale preview with zero client calls.",
         "preview.json never contains the private names.",
         "The existing preview and publish tests still pass."
       ],
