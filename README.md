@@ -26,13 +26,16 @@ Within 12 months, **build-commons** aims to become default open infrastructure f
 
 ## How to Run
 
-The repository scaffold and package commands land in `T2` (tracked in issue #1). Once merged:
+Requires Node.js 22+ (and PostgreSQL 16+ for migration tests).
 
 ```bash
-npm install
+npm ci
 npm run typecheck
+npm run build
 npm test
 ```
+
+Run an individual workspace test suite with `npm run test:core`, `npm run test:registry`, `npm run test:cli`, or `npm run test:mcp`.
 
 ## How to Contribute
 
