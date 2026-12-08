@@ -3,7 +3,7 @@
 ## Current State (2026-12-08)
 
 - **Active milestone:** M1 (v0.1), the private sharing loop. M0 (launch foundation) is done.
-- **Plan:** the quarter to 2027-03-01 is planned in six two-week waves and 61 quests in [`tanduna/quests.json`](tanduna/quests.json), mirrored on Tanduna; the story is in [ROADMAP.md](ROADMAP.md) and the structured roadmap in [`tanduna/roadmap.json`](tanduna/roadmap.json).
+- **Plan:** the quarter to 2027-03-01 is planned in six two-week waves and 61 quests in [`tanduna/quests.json`](tanduna/quests.json). All 61 are published on Tanduna, in two plans: the wave 1 starter plan (BC-Q01..Q11) and the six-wave quarter plan (BC-Q12..Q61). Moving the 11 starter quests into the six waves on Tanduna waits for Tanduna's re-plan feature; the target grouping is in [`tanduna/quarter-plan.json`](tanduna/quarter-plan.json). The story is in [ROADMAP.md](ROADMAP.md) and the structured roadmap in [`tanduna/roadmap.json`](tanduna/roadmap.json).
 - **Tracking issue:** [#1, roadmap execution tracker](https://github.com/thepianistdirector/build-commons/issues/1)
 
 ### Done

@@ -23,7 +23,7 @@ The outcome we chase: **routine coding work that costs half as much time and tok
 
 ## The next 3 months, planned in two-week waves (2026-12-08 to 2027-03-01)
 
-Every quest below is small enough for one person or one agent run to finish and has its own test. All 61 quests live in [`tanduna/quests.json`](tanduna/quests.json) and are published on [Tanduna](https://tanduna.com/projects/build-commons/roadmap): the first 11 scanner quests as the wave 1 starter plan, the other 50 as the six-wave quarter plan.
+Every quest below is small enough for one person or one agent run to finish and has its own test. All 61 quests live in [`tanduna/quests.json`](tanduna/quests.json) and are published on [Tanduna](https://tanduna.com/projects/build-commons/roadmap): the first 11 (nine privacy scanners, the stack-name map and the 20 benchmark tasks) as the wave 1 starter plan, the other 50 as the six-wave quarter plan.
 
 **December: privacy first.** Before anything can be shared, we must be able to prove it is clean.
 
