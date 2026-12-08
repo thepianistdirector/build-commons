@@ -1,0 +1,15 @@
+# Progress
+
+## Current State
+
+- **Active milestone:** M0 — Contributor-Ready Foundation & Privacy Design
+- **Tracking issue:** [#1 — Roadmap execution tracker: launch readiness & v0.1 foundation](https://github.com/thepianistdirector/build-commons/issues/1)
+- **Completed:**
+  - Owner product interview completed and decisions recorded (`2026-12-08`): north star, first users/integration, v0.1 proof bar, and out-of-scope boundaries.
+  - Repository license (`MIT`) verified.
+- **In progress:**
+  - `T1`: Project charter (`README.md`, `ROADMAP.md`, `AGENTS.md`, `CONTRIBUTING.md`, `PROGRESS.md`, `BLOCKERS.md`), `review-bound` workflow + model allowlist, and one-page privacy/architecture design note (in PR #1 body for cross-family review).
+- **Up next:**
+  - `T2`: TypeScript + PostgreSQL monorepo scaffold and GitHub Actions CI.
+  - `T3`: Tanduna launch quests (`tanduna/quests.json`) and matching GitHub issues (`quest` / `good first issue`).
+  - `T4`–`T7`: Core v0.1 anonymizer, registry + deletion tokens, hybrid matcher, CLI, and MCP server.
