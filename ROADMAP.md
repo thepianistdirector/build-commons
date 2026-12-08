@@ -41,7 +41,7 @@ Recorded from owner alignment (`2026-12-08`):
   - Hybrid matching engine (structured stack/constraint filtering + normalized BM25/trigram scoring + optional local open-weights `pgvector` reranking, zero paid APIs).
   - Explicit opt-in CLI (`preview`, `publish`, `search`, `delete`) and MCP server (`search_recipes`, `get_recipe`, `preview_anonymize`, `submit_recipe`) with per-response random-nonce untrusted-data boundaries.
   - Native opt-in setup helpers and hooks for Claude Code, Codex, and Cursor, plus AST-aware proprietary identifier rewriting.
-- **What a user can do:** Connect `build-commons` to Claude Code, Codex, or Cursor in under 60 seconds; ask their agent to build a common feature and start from an existing recipe instead of a blank file; inspect a guaranteed-clean local diff before opting in to publish their own recipe; delete any submission in one command.
+- **What a user can do:** Connect `build-commons` to Claude Code, Codex, or Cursor in under 60 seconds; ask their agent to build a common feature and start from an existing recipe instead of a blank file; inspect the redacted local diff (documented detector suite) before opting in to publish their own recipe; delete any submission in one command.
 - **Observable outcomes:**
   - Reproducible benchmark across 20 real coding tasks proves **>=40% reduction in tokens and elapsed steps** when starting from a matched recipe vs. from scratch.
   - **0 leaks** across 100+ synthetic adversarial secret, PII, identifier, and prompt-injection canary tests in CI.

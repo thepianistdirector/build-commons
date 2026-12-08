@@ -159,8 +159,8 @@ jobs:
                 errors.push(`comment ${c.id}: base_sha does not match current merge-base`);
                 continue;
               }
-              if (rec.pr_body_sha256 !== undefined && rec.pr_body_sha256 !== bodyDigest) {
-                errors.push(`comment ${c.id}: pr_body_sha256 does not match current PR body`);
+              if (rec.pr_body_sha256 !== bodyDigest) {
+                errors.push(`comment ${c.id}: missing or mismatched pr_body_sha256 for current PR body`);
                 continue;
               }
               if (typeof rec.round !== 'number' || rec.round < 1) {
