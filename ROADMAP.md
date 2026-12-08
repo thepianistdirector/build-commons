@@ -11,7 +11,7 @@ Every day, millions of developers and coding agents ask LLMs to solve the exact 
 ### What Must Be True to Hit This
 
 1. **Verifiable, non-handwavy privacy:** Developers will only opt in from real engineering work if local-first scrubbing (prefixes, assignments, DSNs, high-entropy strings, hostnames, git remotes, org package scopes, author headers, local paths), AST identifier rewriting, mandatory local diff previews, fail-closed server re-checks, and SHA-256 deletion tokens make leaking secrets structurally hard and provably tested on every PR.
-2. **Sub-second, zero-friction agent workflow:** One-command setup for Claude Code, Codex, and Cursor; <200ms hybrid retrieval with zero paid API keys required; nonce-delimited untrusted-data framing so agents can safely consume community recipes without prompt-injection risk.
+2. **Sub-second, zero-friction agent workflow:** One-command setup for Claude Code, Codex, and Cursor; <200ms hybrid retrieval with zero paid API keys required; local scrubbing of outbound search queries so private prompts never leak on lookup; and nonce-delimited untrusted-data framing enforcing delimiter integrity (retrieving a recipe grants zero authority to execute commands or invoke tools).
 3. **Living recipes, not dead snippets:** Recipes carry client-runnable verification contracts (never executed server-side), versioned lineages (`supersedes`), compatibility metadata, and community pass-rate attestations so agents inherit today's bug-fixed solution instead of stale boilerplate.
 4. **Open and self-hostable from day one:** Any team can run a private mirror under MIT while selectively pulling from and contributing back to the public commons.
 

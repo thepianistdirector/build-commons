@@ -11,6 +11,10 @@ permissions:
   pull-requests: read
   statuses: write
 
+concurrency:
+  group: review-bound-${{ github.event.pull_request.number || github.event.issue.number }}
+  cancel-in-progress: false
+
 jobs:
   verify:
     if: >-
@@ -22,6 +26,7 @@ jobs:
         uses: actions/github-script@v7
         with:
           script: |
+            const crypto = require('crypto');
             const { owner, repo } = context.repo;
             const prNumber = context.eventName === 'pull_request_target'
               ? context.payload.pull_request.number
@@ -35,6 +40,7 @@ jobs:
 
             const headSha = pr.head.sha;
             const baseRef = pr.base.ref;
+            const baseSha = pr.base.sha;
 
             async function report(state, description) {
               const trimmed = description.slice(0, 140);
@@ -51,6 +57,22 @@ jobs:
               } else {
                 core.info(`review-bound passed: ${trimmed}`);
               }
+            }
+
+            // Compute exact merge-base between current PR base and head so retargeting invalidates old verdicts.
+            let mergeBaseSha;
+            try {
+              const { data: cmp } = await github.rest.repos.compareCommitsWithBasehead({
+                owner,
+                repo,
+                basehead: `${baseSha}...${headSha}`,
+              });
+              mergeBaseSha = cmp.merge_base_commit && cmp.merge_base_commit.sha;
+              if (!mergeBaseSha) {
+                return report('failure', 'Could not determine merge-base SHA for PR');
+              }
+            } catch (err) {
+              return report('failure', `Failed to compute merge-base SHA: ${err.message}`);
             }
 
             // Load model allowlist from the PR base branch so a PR cannot edit its own allowlist.
@@ -74,6 +96,7 @@ jobs:
             }
 
             const body = pr.body || '';
+            const bodyDigest = crypto.createHash('sha256').update(body.trim(), 'utf8').digest('hex');
             const builtByMatch = body.match(/^Built-by:\s*(\S+)\s*$/m);
             const prAuthorIsOwner =
               pr.user && pr.user.login.toLowerCase() === owner.toLowerCase();
@@ -132,8 +155,12 @@ jobs:
               if (rec.head_sha !== headSha) {
                 continue; // Stale verdict for an older commit
               }
-              if (typeof rec.base_sha !== 'string' || !/^[0-9a-f]{40}$/i.test(rec.base_sha)) {
-                errors.push(`comment ${c.id}: invalid base_sha`);
+              if (rec.base_sha !== mergeBaseSha) {
+                errors.push(`comment ${c.id}: base_sha does not match current merge-base`);
+                continue;
+              }
+              if (rec.pr_body_sha256 !== undefined && rec.pr_body_sha256 !== bodyDigest) {
+                errors.push(`comment ${c.id}: pr_body_sha256 does not match current PR body`);
                 continue;
               }
               if (typeof rec.round !== 'number' || rec.round < 1) {
