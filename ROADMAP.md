@@ -21,25 +21,24 @@ The outcome we chase: **routine coding work that costs half as much time and tok
 - **Works today:** the foundations. The recipe format with strict checks, a helper that wraps each recipe in a random per-response fence labelled as untrusted data (it guarantees the boundary of a recipe, not that an agent ignores its contents), private deletion tokens, the first database schema, automated tests on every change, and the full plan below.
 - **Does not exist yet:** the privacy scanners and cleaning, the shared library server, sharing, search, the command-line tool and the agent integration. Nothing is published anywhere yet. Building these is the work of the next three months, as open quests.
 
-## The next 3 months, planned week by week (2026-12-08 to 2027-03-07)
+## The next 3 months, planned in two-week waves (2026-12-08 to 2027-03-01)
 
-Every quest below is small enough for one person or one agent run to finish and has its own test. All quests live in [`tanduna/quests.json`](tanduna/quests.json); wave 1 is published on [Tanduna](https://tanduna.com), and waves 2 to 7 are published there once this plan is merged.
+Every quest below is small enough for one person or one agent run to finish and has its own test. All 61 quests live in [`tanduna/quests.json`](tanduna/quests.json) and are published on [Tanduna](https://tanduna.com/projects/build-commons/roadmap): the first 11 (nine privacy scanners, the stack-name map and the 20 benchmark tasks) as the wave 1 starter plan, the other 50 as the six-wave quarter plan.
 
-**Month 1 (December): privacy first.** Before anything can be shared, we must be able to prove it is clean. The first wave builds one scanner per kind of sensitive detail; the second joins them into a single scan that cleans a recipe, shows the author every change, and refuses it on their machine if anything is left.
+**December: privacy first.** Before anything can be shared, we must be able to prove it is clean.
 
-- *Wave 1, Privacy scanners (Dec 8 to Dec 20, 11 quests):* every kind of sensitive detail the project promises to remove has its own tested scanner, plus the stack-name map for search and the 20 benchmark tasks.
-- *Wave 2, One scan that stops every leak (Dec 21 to Jan 3, 8 quests):* a recipe draft is scanned by every scanner at once, cleaned, shown to its author, and refused on their own machine if anything sensitive is left.
+- *Wave 1 · Dec 8–21, Scanners and first building blocks (20 quests):* every kind of sensitive detail the project promises to remove has its own tested scanner, and the first independent pieces of cleaning, storage, search and the command line exist (log lines that cannot identify anyone, rate limiting without stored addresses, code-aware word splitting, fuzzy matching, loading drafts from a folder or a git diff).
+- *Wave 2 · Dec 22–Jan 4, One scan that stops every leak (9 quests):* a recipe draft is scanned by every scanner at once, cleaned, shown to its author change by change, and refused on their own machine if anything sensitive is left; 55 fake secrets prove it.
 
-**Month 2 (January): a home for recipes and a way to find them.** Recipes get a store that keeps no author identity and cannot be read once hidden or deleted, and a search that finds the right recipe from a plain request, measured against a test set.
+**January: a home for recipes and a way to find them.**
 
-- *Wave 3, A home for shared recipes (Jan 4 to Jan 17, 9 quests):* recipes can be stored, fetched, hidden and deleted with a private token, in memory or in Postgres, and the registry refuses unsafe input without keeping any of it.
-- *Wave 4, Finding the right recipe (Jan 18 to Jan 31, 8 quests):* a plain-language request plus a tech stack returns the most relevant recipes with reasons, and a test set measures how often the right one is in the top three.
+- *Wave 3 · Jan 5–18, A safe home for recipes (8 quests):* recipes can be stored, fetched, hidden and deleted with a private key, in memory or in Postgres; unsafe input is refused without a trace; ordinary code is proven to pass the scan untouched; 30 example recipes and the ranking pieces are ready.
+- *Wave 4 · Jan 19–Feb 1, Finding the right recipe (8 quests):* a plain request plus a tech stack returns the best recipes with reasons, a test set checks that the right one is in the top three, the registry speaks a small web API through one privacy-checking client, and you can preview a cleaned recipe and search from the terminal.
 
-**Month 3 (February to early March): in the hands of developers and their agents.** The command-line tool and the agent connection turn the pieces into something people use, and the quarter ends with proof.
+**February: in the hands of developers and their agents.**
 
-- *Wave 5, Share and search from the terminal (Feb 1 to Feb 14, 10 quests):* a developer can preview, publish, search and delete recipes from the command line against a local registry, and nothing is sent before they confirm.
-- *Wave 6, Your coding agent asks the commons (Feb 15 to Feb 28, 8 quests):* Claude Code, Codex and Cursor can search, read, preview and (after confirmation) submit recipes through the MCP server, set up with one command.
-- *Wave 7, Proof: faster and leak-free (Mar 1 to Mar 7, 6 quests):* over 100 leak and injection canaries pass end to end, project names can be rewritten before sharing, and the benchmark plan and report are ready to measure the speed-up.
+- *Wave 5 · Feb 2–15, Share and search from the terminal (8 quests):* a developer can preview, publish (only after typing a confirmation code), search and delete recipes from one command; agents get safe tools to search and stage drafts but can never publish by themselves; the benchmark report is ready.
+- *Wave 6 · Feb 16–Mar 1, Your coding agent uses the library, proven leak-free (8 quests):* Claude Code, Codex and Cursor connect in one command, an explicit `/share-recipe` hook prepares a draft, and end-to-end tests show no fake secret or trick recipe gets through.
 
 ## The next 12 months
 

@@ -1,0 +1,23 @@
+[
+  {
+    "file": "cover.jpg",
+    "altText": "Isometric paper-cut illustration on deep blue: three small teal desks with faceless figures send threads through filters beside each desk, where tiny red shards are caught, and only clean amber threads reach a large glowing honeycomb library of shared recipes.",
+    "caption": "Developers share solved problems; private details are filtered out on their own machines before anything reaches the commons.",
+    "cover": true
+  },
+  {
+    "file": "privacy-filter.jpg",
+    "altText": "Left-to-right flow: a teal laptop, a layered translucent sieve beside it that traps red shards, a magnifying glass at the last pane for the person's preview, and clean amber blocks moving on into a small honeycomb library.",
+    "caption": "Local cleaning, then human preview, then sharing."
+  },
+  {
+    "file": "agent-reuse.jpg",
+    "altText": "Paper-cut mock of a code editor beside a slim assistant panel: an amber recipe card hovers over an open slot in the editor while a matching amber block slides into place, one small segment glowing teal for local adaptation, and a progress ring in the panel hints at time saved.",
+    "caption": "Agents start from a prior verified solution."
+  },
+  {
+    "file": "commons-growth.jpg",
+    "altText": "High isometric view at dusk: many tiny teal desks across a blue paper map send amber threads into a large central honeycomb library, with smaller connected honeycomb clusters around it and half-built outer cells suggesting steady growth.",
+    "caption": "Each shared recipe makes the commons more useful for everyone."
+  }
+]

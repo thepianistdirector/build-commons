@@ -1,0 +1,313 @@
+{
+  "schemaVersion": 1,
+  "project": "build-commons",
+  "quarter": {
+    "start": "2026-12-08",
+    "end": "2027-03-01"
+  },
+  "note": "Target 6-wave grouping for the whole quarter. BC-Q01..Q11 are published in the wave 1 starter plan (tpub_22dc3ce8cc3e1c38e0114bdb2857c3a7); BC-Q12..Q61 in the quarter plan (tpub_78564c78e4a84c69ffb16649cb1ef28d). Apply in one step with Tanduna re-plan when it ships. Source of truth for quest content: tanduna/quests.json.",
+  "publications": {
+    "starter": "tpub_22dc3ce8cc3e1c38e0114bdb2857c3a7",
+    "quarter": "tpub_78564c78e4a84c69ffb16649cb1ef28d"
+  },
+  "waves": [
+    {
+      "id": "W1",
+      "name": "Wave 1 · Dec 8–21: Scanners and first building blocks",
+      "start": "2026-12-08",
+      "end": "2026-12-21",
+      "outcome": "Every kind of sensitive detail has its own tested scanner, and the first independent pieces of cleaning, storage, search and the command line exist.",
+      "quests": [
+        {
+          "questId": "BC-Q01",
+          "taskId": "tsk_df140a44e09b27b7ac64bec3acfe7113"
+        },
+        {
+          "questId": "BC-Q02",
+          "taskId": "tsk_00bca54a69bdaf5b2bb7921bbec3a0c4"
+        },
+        {
+          "questId": "BC-Q03",
+          "taskId": "tsk_cf71be660ddc10429664071f38829655"
+        },
+        {
+          "questId": "BC-Q04",
+          "taskId": "tsk_9023c1aca188c3589ade36ddaf27adc6"
+        },
+        {
+          "questId": "BC-Q05",
+          "taskId": "tsk_fae6fc98d7a124880536b4298ee35c55"
+        },
+        {
+          "questId": "BC-Q06",
+          "taskId": "tsk_ece099005b5886c3ebf5ee07beebce49"
+        },
+        {
+          "questId": "BC-Q07",
+          "taskId": "tsk_a27fc1608b19d3e5c9dcd861b462c2be"
+        },
+        {
+          "questId": "BC-Q08",
+          "taskId": "tsk_37c22292ffe76124daf1bc366700483a"
+        },
+        {
+          "questId": "BC-Q09",
+          "taskId": "tsk_a35fdca0b0829e25860fcd6af7e954b2"
+        },
+        {
+          "questId": "BC-Q10",
+          "taskId": "tsk_99082d8b996ba5c9c725719011d2b802"
+        },
+        {
+          "questId": "BC-Q11",
+          "taskId": "tsk_90d1265c20c02b78b98c2bc10be3b038"
+        },
+        {
+          "questId": "BC-Q13",
+          "taskId": "tsk_c8c056477b211212ca2302e37f395dce"
+        },
+        {
+          "questId": "BC-Q20",
+          "taskId": "tsk_ad0b304b4889d2c7d4f586a5b145a442"
+        },
+        {
+          "questId": "BC-Q25",
+          "taskId": "tsk_5b1cde09c71ebf04a31cd49e9388b687"
+        },
+        {
+          "questId": "BC-Q26",
+          "taskId": "tsk_2db95a92f0aaadf766b21414631a4156"
+        },
+        {
+          "questId": "BC-Q27",
+          "taskId": "tsk_ccfffa8348df44b2e800f9aec80d3b84"
+        },
+        {
+          "questId": "BC-Q29",
+          "taskId": "tsk_7dd7d69fc16da14a1812453100ccd29f"
+        },
+        {
+          "questId": "BC-Q31",
+          "taskId": "tsk_1a0413fe09d10824e32be957069339d7"
+        },
+        {
+          "questId": "BC-Q40",
+          "taskId": "tsk_8d779b47b4a66c5e68d9177f46fe5678"
+        },
+        {
+          "questId": "BC-Q41",
+          "taskId": "tsk_83e346256fc2b6d0e3698e3185b5a9bc"
+        }
+      ]
+    },
+    {
+      "id": "W2",
+      "name": "Wave 2 · Dec 22–Jan 4: One scan that stops every leak",
+      "start": "2026-12-22",
+      "end": "2027-01-04",
+      "outcome": "A recipe draft is scanned by every scanner at once, cleaned, shown to its author change by change, and refused on their own machine if anything sensitive is left.",
+      "quests": [
+        {
+          "questId": "BC-Q12",
+          "taskId": "tsk_9380d4541e0bdb4145ee9176c6d8c6d1"
+        },
+        {
+          "questId": "BC-Q14",
+          "taskId": "tsk_9140d253f0fe33d5485f9f684f0df9cb"
+        },
+        {
+          "questId": "BC-Q15",
+          "taskId": "tsk_b4186c3e377997ed35d5082bcbacf931"
+        },
+        {
+          "questId": "BC-Q16",
+          "taskId": "tsk_3f72bb664cd38b5322a8dd8c53e3080c"
+        },
+        {
+          "questId": "BC-Q17",
+          "taskId": "tsk_97abc2ae4921f95dffb0941b7b789f58"
+        },
+        {
+          "questId": "BC-Q18",
+          "taskId": "tsk_0962be5eb7ddbad9701088192bd968d9"
+        },
+        {
+          "questId": "BC-Q19",
+          "taskId": "tsk_6aa77cd9ddfb51b7237552380479f20f"
+        },
+        {
+          "questId": "BC-Q21",
+          "taskId": "tsk_e5468e66666e5c67ac2093ceeae4689d"
+        },
+        {
+          "questId": "BC-Q30",
+          "taskId": "tsk_108165883b35d55e353e7309fb595716"
+        }
+      ]
+    },
+    {
+      "id": "W3",
+      "name": "Wave 3 · Jan 5–18: A safe home for recipes",
+      "start": "2027-01-05",
+      "end": "2027-01-18",
+      "outcome": "Recipes can be stored, fetched, hidden and deleted with a private key in memory or Postgres, unsafe input is refused without a trace, and ranking pieces are ready.",
+      "quests": [
+        {
+          "questId": "BC-Q22",
+          "taskId": "tsk_d5353b44df669728f06147c96cebb188"
+        },
+        {
+          "questId": "BC-Q23",
+          "taskId": "tsk_37ce4527cea735e609d5f5e7d67ee8ab"
+        },
+        {
+          "questId": "BC-Q24",
+          "taskId": "tsk_f78a3e0d0bacd53ddc207270e308802d"
+        },
+        {
+          "questId": "BC-Q28",
+          "taskId": "tsk_68ed66cce9cc973a6c6b1ce332994727"
+        },
+        {
+          "questId": "BC-Q32",
+          "taskId": "tsk_ee08780d338877b86a8d87c25b8c06da"
+        },
+        {
+          "questId": "BC-Q33",
+          "taskId": "tsk_bc9999a00a4c18c0486bdf7cd446c6fc"
+        },
+        {
+          "questId": "BC-Q34",
+          "taskId": "tsk_b58c5c5d83682bdc88d2b10fe0ce6067"
+        },
+        {
+          "questId": "BC-Q61",
+          "taskId": "tsk_bae158d8e60446c791067225409bb4cd"
+        }
+      ]
+    },
+    {
+      "id": "W4",
+      "name": "Wave 4 · Jan 19–Feb 1: Finding the right recipe",
+      "start": "2027-01-19",
+      "end": "2027-02-01",
+      "outcome": "A plain request plus a tech stack returns the best recipes with reasons, a test set measures it, and the registry speaks a small web API through one privacy-checking client.",
+      "quests": [
+        {
+          "questId": "BC-Q36",
+          "taskId": "tsk_ea4c1139f3d3845887c96bf6b087707b"
+        },
+        {
+          "questId": "BC-Q35",
+          "taskId": "tsk_e1bff0f0729c2a5390946d13b55befef"
+        },
+        {
+          "questId": "BC-Q37",
+          "taskId": "tsk_93dbfda01014a2cfb937a991aa04f39e"
+        },
+        {
+          "questId": "BC-Q39",
+          "taskId": "tsk_29d427f3759e072d250897963e7d01c3"
+        },
+        {
+          "questId": "BC-Q42",
+          "taskId": "tsk_7ae46db09aa156c66da3106ef863dd44"
+        },
+        {
+          "questId": "BC-Q44",
+          "taskId": "tsk_123ddc3a9f751db011d84291c508b63a"
+        },
+        {
+          "questId": "BC-Q55",
+          "taskId": "tsk_e8ad67747851969115e8f38de926d3c4"
+        },
+        {
+          "questId": "BC-Q58",
+          "taskId": "tsk_2c223fad3a08a790dd1168870bcf462c"
+        }
+      ]
+    },
+    {
+      "id": "W5",
+      "name": "Wave 5 · Feb 2–15: Share and search from the terminal",
+      "start": "2027-02-02",
+      "end": "2027-02-15",
+      "outcome": "A developer can preview, publish (after typing a confirmation code), search and delete recipes from the command line, and agents get safe tools to search and stage drafts.",
+      "quests": [
+        {
+          "questId": "BC-Q38",
+          "taskId": "tsk_f73897e6c67124f75bc97b45e25442f5"
+        },
+        {
+          "questId": "BC-Q43",
+          "taskId": "tsk_a1c0ebd5d31e7d88a10820feeae96c3e"
+        },
+        {
+          "questId": "BC-Q45",
+          "taskId": "tsk_1205856d7c49dacf785380effb8e21b2"
+        },
+        {
+          "questId": "BC-Q46",
+          "taskId": "tsk_928f0626e8c2e3da411f0064c367f126"
+        },
+        {
+          "questId": "BC-Q47",
+          "taskId": "tsk_66bd8b0d4a7c867b58825fdcaa6c89e4"
+        },
+        {
+          "questId": "BC-Q48",
+          "taskId": "tsk_11c225969acdb6e822d95c1523d66236"
+        },
+        {
+          "questId": "BC-Q59",
+          "taskId": "tsk_760fe194ec4c9c424b5e51f674deec4a"
+        },
+        {
+          "questId": "BC-Q60",
+          "taskId": "tsk_552109a671cbef27de33bb6a90fa360c"
+        }
+      ]
+    },
+    {
+      "id": "W6",
+      "name": "Wave 6 · Feb 16–Mar 1: Your coding agent uses the library, proven leak-free",
+      "start": "2027-02-16",
+      "end": "2027-03-01",
+      "outcome": "Claude Code, Codex and Cursor connect in one command, and end-to-end tests show no fake secret or trick recipe gets through.",
+      "quests": [
+        {
+          "questId": "BC-Q49",
+          "taskId": "tsk_fe1c40adb1ba485647839351a3619955"
+        },
+        {
+          "questId": "BC-Q50",
+          "taskId": "tsk_765d7971aaa5d792a64777862f53f265"
+        },
+        {
+          "questId": "BC-Q51",
+          "taskId": "tsk_5fc5554e6395a4f23b3a3bdbeb73436a"
+        },
+        {
+          "questId": "BC-Q52",
+          "taskId": "tsk_8809e2c53543bfcc22a4515c4d75736b"
+        },
+        {
+          "questId": "BC-Q53",
+          "taskId": "tsk_8d8f57c45d7c449eab32d91d54f4e8ec"
+        },
+        {
+          "questId": "BC-Q54",
+          "taskId": "tsk_f34f1281bbf90b4469a9369a510c3da1"
+        },
+        {
+          "questId": "BC-Q56",
+          "taskId": "tsk_11c5b4ea6c7578e56b2175e5f2141f59"
+        },
+        {
+          "questId": "BC-Q57",
+          "taskId": "tsk_18fa7706542705480a1789dc2e8108de"
+        }
+      ]
+    }
+  ]
+}

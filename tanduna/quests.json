@@ -3,57 +3,50 @@
   "repository": "https://github.com/thepianistdirector/build-commons",
   "quarter": {
     "start": "2026-12-08",
-    "end": "2027-03-07"
+    "end": "2027-03-01"
   },
   "waves": [
     {
       "id": "W1",
-      "name": "Privacy scanners",
-      "outcome": "Every kind of sensitive detail the project promises to remove (secrets, emails, addresses, paths, company names and more) has its own tested scanner.",
+      "name": "Scanners and first building blocks",
+      "outcome": "Every kind of sensitive detail has its own tested scanner, and the first independent pieces of cleaning, storage, search and the command line exist.",
       "start": "2026-12-08",
-      "end": "2026-12-20"
+      "end": "2026-12-21"
     },
     {
       "id": "W2",
       "name": "One scan that stops every leak",
-      "outcome": "A recipe draft is scanned by every scanner at once, cleaned, shown to its author, and refused on their own machine if anything sensitive is left.",
-      "start": "2026-12-21",
-      "end": "2027-01-03"
+      "outcome": "A recipe draft is scanned by every scanner at once, cleaned, shown to its author change by change, and refused on their own machine if anything sensitive is left.",
+      "start": "2026-12-22",
+      "end": "2027-01-04"
     },
     {
       "id": "W3",
-      "name": "A home for shared recipes",
-      "outcome": "Recipes can be stored, fetched, hidden and deleted with a private token, in memory or in Postgres, and the registry refuses unsafe input without keeping any of it.",
-      "start": "2027-01-04",
-      "end": "2027-01-17"
+      "name": "A safe home for recipes",
+      "outcome": "Recipes can be stored, fetched, hidden and deleted with a private key in memory or Postgres, unsafe input is refused without a trace, and ranking pieces are ready.",
+      "start": "2027-01-05",
+      "end": "2027-01-18"
     },
     {
       "id": "W4",
       "name": "Finding the right recipe",
-      "outcome": "A plain-language request plus a tech stack returns the most relevant recipes with reasons, and a test set measures how often the right one is in the top three.",
-      "start": "2027-01-18",
-      "end": "2027-01-31"
+      "outcome": "A plain request plus a tech stack returns the best recipes with reasons, a test set measures it, and the registry speaks a small web API through one privacy-checking client.",
+      "start": "2027-01-19",
+      "end": "2027-02-01"
     },
     {
       "id": "W5",
       "name": "Share and search from the terminal",
-      "outcome": "A developer can preview, publish, search and delete recipes from the command line against a local registry, and nothing is sent before they confirm.",
-      "start": "2027-02-01",
-      "end": "2027-02-14"
+      "outcome": "A developer can preview, publish (after typing a confirmation code), search and delete recipes from the command line, and agents get safe tools to search and stage drafts.",
+      "start": "2027-02-02",
+      "end": "2027-02-15"
     },
     {
       "id": "W6",
-      "name": "Your coding agent asks the commons",
-      "outcome": "Claude Code, Codex and Cursor can search, read, preview and (after confirmation) submit recipes through the MCP server, set up with one command.",
-      "start": "2027-02-15",
-      "end": "2027-02-28"
-    },
-    {
-      "id": "W7",
-      "name": "Proof: faster and leak-free",
-      "outcome": "Over 100 leak and injection canaries pass end to end, project names can be rewritten before sharing, and the benchmark plan and report are ready to measure the speed-up.",
-      "start": "2027-03-01",
-      "end": "2027-03-07"
+      "name": "Your coding agent uses the library, proven leak-free",
+      "outcome": "Claude Code, Codex and Cursor connect in one command, and end-to-end tests show no fake secret or trick recipe gets through.",
+      "start": "2027-02-16",
+      "end": "2027-03-01"
     }
   ],
   "quests": [
@@ -393,7 +386,7 @@
       "size": "M",
       "difficulty": "medium",
       "title": "Run every privacy scanner together as one suite",
-      "objective": "Today each scanner works alone, so nothing guarantees a draft was checked for every kind of sensitive detail. This quest gathers all v0.1 scanners into one suite and one function, so every later step (cleaning, final check, search scrubbing) runs the full set and no category can be forgotten.",
+      "objective": "Your shared recipe is checked for every kind of sensitive detail at once, so nothing slips through because one check was forgotten. Today each scanner works alone, so nothing guarantees a draft was checked for every kind of sensitive detail. This quest gathers all v0.1 scanners into one suite and one function, so every later step (cleaning, final check, search scrubbing) runs the full set and no category can be forgotten.",
       "instructions": [
         "Create packages/core/src/detectors/index.ts that imports the detectors added in wave 1 (email, ip-address, local-path, copyright-header, org-scope, secret-prefix, credential-assignment, high-entropy, and the three in network-identity).",
         "Export `V01_DETECTORS: readonly Detector[]` (frozen) and `runDetectors(text: string, detectors = V01_DETECTORS): DetectorFinding[]`, which returns every finding from every detector sorted by start, then end, then category. Findings from different detectors may overlap; do not merge them here.",
@@ -434,11 +427,11 @@
     },
     {
       "id": "BC-Q13",
-      "wave": "W2",
+      "wave": "W1",
       "size": "S",
       "difficulty": "easy",
       "title": "Merge overlapping findings and replace them with placeholders",
-      "objective": "Scanners often flag the same text twice (a database URL is both a credential and an address). This quest turns raw findings into clean, non-overlapping redactions with readable placeholders and a count per category, so the author sees exactly what was removed and nothing sensitive survives between two overlapping spans.",
+      "objective": "When the scan removes something from your recipe, you see a clear label such as [REDACTED:emailsRedacted] in its place and a count of what was removed. Scanners often flag the same text twice (a database URL is both a credential and an address). This quest turns raw findings into clean, non-overlapping redactions with readable placeholders and a count per category, so the author sees exactly what was removed and nothing sensitive survives between two overlapping spans.",
       "instructions": [
         "Create packages/core/src/anonymize/redact.ts with `mergeFindings(findings)` and `redactText(text, findings)`.",
         "`mergeFindings` joins overlapping or touching spans into one; when categories differ, keep the one that comes first in an exported `CATEGORY_PRIORITY` list (secrets and credentials first, paths last).",
@@ -474,7 +467,7 @@
       "size": "M",
       "difficulty": "medium",
       "title": "Clean every field of a recipe draft before it can be shared",
-      "objective": "Secrets hide everywhere: in file names, notes, the verification command and stack tags, not only in code. This quest cleans every field of a recipe draft with the full scanner suite and adds up what was removed, so the contributor gets one safe draft and one honest report.",
+      "objective": "Every part of a recipe you share (its description, notes, file names and code) is cleaned before anyone else can see it. Secrets hide everywhere: in file names, notes, the verification command and stack tags, not only in code. This quest cleans every field of a recipe draft with the full scanner suite and adds up what was removed, so the contributor gets one safe draft and one honest report.",
       "instructions": [
         "Create packages/core/src/anonymize/recipe.ts exporting a `RecipeDraft` type (CreateRecipeInput without deletionTokenHash and anonymizationReport) and `anonymizeRecipe(draft, detectors = V01_DETECTORS)`.",
         "Scan and redact intent, adaptationNotes, verificationCommand, and each template file's path, content and description with `runDetectors` and `redactText`.",
@@ -512,7 +505,7 @@
       "size": "S",
       "difficulty": "easy",
       "title": "Final fail-closed check that refuses any draft still holding sensitive data",
-      "objective": "Cleaning can miss something, so a separate last check must re-scan the cleaned draft and refuse it if anything is left. The refusal names only the field and the category, never the value, so even an error message cannot leak what it caught.",
+      "objective": "If anything sensitive survives cleaning, your recipe is refused on your own computer before it can leave. Cleaning can miss something, so a separate last check must re-scan the cleaned draft and refuse it if anything is left. The refusal names only the field and the category, never the value, so even an error message cannot leak what it caught.",
       "instructions": [
         "Create packages/core/src/anonymize/verify.ts with `verifyCleanText(text)` and `verifyCleanRecipe(recipe)`.",
         "Re-run `runDetectors` on every field (same fields as the anonymizer) and also reject untrusted-boundary markers (`containsBoundaryMarker`).",
@@ -550,7 +543,7 @@
       "size": "S",
       "difficulty": "easy",
       "title": "Scrub search requests before they leave the machine",
-      "objective": "A question to the commons can leak as much as a published recipe (\"why does db.internal.acme reject my token...\"). This quest cleans the search text and tags locally and refuses to send the request if anything sensitive remains, so searching is as private as publishing.",
+      "objective": "Your questions to the library are cleaned on your computer too, so a search never leaks a password, address or company name. A question to the commons can leak as much as a published recipe (\"why does db.internal.acme reject my token...\"). This quest cleans the search text and tags locally and refuses to send the request if anything sensitive remains, so searching is as private as publishing.",
       "instructions": [
         "Create packages/core/src/anonymize/query.ts with `prepareOutboundQuery(input: unknown)`.",
         "Parse with SearchQuerySchema, redact intentQuery with `runDetectors` and `redactText`, drop flagged tags, then re-verify the result with `verifyCleanText`.",
@@ -590,7 +583,7 @@
       "size": "M",
       "difficulty": "medium",
       "title": "Leak canary set: 55 fake secrets that must never get through",
-      "objective": "A privacy promise is only as good as the tests that try to break it. This quest builds a set of fake secrets and personal details hidden in realistic places (env files, stack traces, YAML, comments) and proves the cleaning plus final check removes every one, so any future change that weakens privacy fails CI.",
+      "objective": "Fifty-five fake secrets hidden in realistic places prove, on every change, that the cleaning really removes them. A privacy promise is only as good as the tests that try to break it. This quest builds a set of fake secrets and personal details hidden in realistic places (env files, stack traces, YAML, comments) and proves the cleaning plus final check removes every one, so any future change that weakens privacy fails CI.",
       "instructions": [
         "Create packages/core/test/canaries/corpus.ts exporting at least 55 canaries, at least 5 per redaction category, each `{ category, secret, context }` where context embeds the secret in realistic text.",
         "Assemble token-like canaries at runtime from fragments (for example 'gh' + 'p_' + 'X'.repeat(36)) so no real secret scanner flags this repository; use example.com, documentation IP ranges and the user name jdoe-canary only.",
@@ -628,7 +621,7 @@
       "size": "S",
       "difficulty": "easy",
       "title": "Show the author exactly what will be shared before anything is sent",
-      "objective": "People only trust a tool that shows its work. This quest renders a plain-text preview of every change the cleaner made, with counts per category and a clear note that nothing has been sent, so the author can approve or stop with full knowledge.",
+      "objective": "Before you share anything, you see exactly what changed in your recipe and a clear note that nothing has been sent yet. People only trust a tool that shows its work. This quest renders a plain-text preview of every change the cleaner made, with counts per category and a clear note that nothing has been sent, so the author can approve or stop with full knowledge.",
       "instructions": [
         "Create packages/core/src/anonymize/preview.ts with `renderPreview(original, cleaned, report, options?)` returning a string.",
         "For each changed field, print the field name and changed lines as `- original` / `+ cleaned`; unchanged fields are listed once as unchanged.",
@@ -666,7 +659,7 @@
       "size": "S",
       "difficulty": "easy",
       "title": "Make the privacy pipeline available to the CLI, registry and MCP server",
-      "objective": "The cleaning pieces are only useful once the other packages can import them. This quest exports the whole pipeline from the core package and proves one draft flows through clean, check and preview, which unblocks the registry, the CLI and the MCP server.",
+      "objective": "The command-line tool, the library server and the agent connection all use the same cleaning, so you get the same protection everywhere. The cleaning pieces are only useful once the other packages can import them. This quest exports the whole pipeline from the core package and proves one draft flows through clean, check and preview, which unblocks the registry, the CLI and the MCP server.",
       "instructions": [
         "Create packages/core/src/anonymize/index.ts re-exporting the public functions and types of redact.ts, recipe.ts, verify.ts, query.ts and preview.ts, plus V01_DETECTORS and runDetectors from ../detectors/index.ts.",
         "Add `export * from './anonymize/index.js';` to packages/core/src/index.ts without removing existing exports.",
@@ -705,11 +698,11 @@
     },
     {
       "id": "BC-Q20",
-      "wave": "W3",
+      "wave": "W1",
       "size": "S",
       "difficulty": "easy",
       "title": "Time-ordered recipe IDs that reveal nothing about the author",
-      "objective": "Every stored recipe needs an ID that sorts by time and cannot be traced to a person or machine. This quest generates standard UUIDv7 IDs from the clock and random bytes only, so recipes are easy to page through without any identifying data.",
+      "objective": "Every recipe gets an ID that reveals nothing about who shared it or from which machine. Every stored recipe needs an ID that sorts by time and cannot be traced to a person or machine. This quest generates standard UUIDv7 IDs from the clock and random bytes only, so recipes are easy to page through without any identifying data.",
       "instructions": [
         "Create packages/registry/src/uuidv7.ts exporting `uuidv7(now = Date.now, random = randomBytes)` following RFC 9562 (48-bit millisecond timestamp, version 7, variant 10).",
         "Keep IDs strictly increasing within the same millisecond (monotonic counter in the random bits).",
@@ -739,11 +732,11 @@
     },
     {
       "id": "BC-Q21",
-      "wave": "W3",
+      "wave": "W2",
       "size": "M",
       "difficulty": "medium",
       "title": "In-memory recipe store for local use and tests",
-      "objective": "Before any database, contributors and tests need a store that behaves exactly like the real one. This quest implements the RecipeStore contract in memory: create, read, simple search, quarantine and token-based delete, with no author identity kept anywhere.",
+      "objective": "Contributors can run and test a complete recipe library on their own laptop, with nothing to install. Before any database, contributors and tests need a store that behaves exactly like the real one. This quest implements the RecipeStore contract in memory: create, read, simple search, quarantine and token-based delete, with no author identity kept anywhere.",
       "instructions": [
         "Create packages/registry/src/memory-store.ts exporting `createMemoryRecipeStore(options?)` that implements the RecipeStore interface from packages/registry/src/index.ts.",
         "create: parse with CreateRecipeInputSchema, assign a uuidv7 id, status 'active', ISO timestamps; return the PublicRecipe (no deletionTokenHash).",
@@ -779,7 +772,7 @@
       "size": "S",
       "difficulty": "easy",
       "title": "One shared test suite every recipe store must pass",
-      "objective": "Privacy rules such as \"hidden recipes are never served\" must hold for every storage backend, not just the one someone remembered to test. This quest writes the rules once as a reusable test suite and runs it against the in-memory store, ready for Postgres and team mirrors later.",
+      "objective": "Hidden or deleted recipes are never served, whichever storage a library uses. Privacy rules such as \"hidden recipes are never served\" must hold for every storage backend, not just the one someone remembered to test. This quest writes the rules once as a reusable test suite and runs it against the in-memory store, ready for Postgres and team mirrors later.",
       "instructions": [
         "Create packages/registry/test/store-contract.ts exporting `describeRecipeStoreContract(name, makeStore)` built on vitest's describe/it.",
         "Cover: active-only reads (get and search), quarantine hides, wrong-token delete keeps the row, right-token delete removes it, no deletionTokenHash in any result, ids are UUIDv7, search limit respected.",
@@ -815,7 +808,7 @@
       "size": "M",
       "difficulty": "medium",
       "title": "Postgres recipe store with safe, parameterized queries",
-      "objective": "The public commons will live in Postgres. This quest implements the store against the existing schema with parameterized SQL only, serving active recipes only and checking deletion tokens in constant time, without adding a database driver dependency.",
+      "objective": "The public library can store recipes in Postgres safely, serving only recipes that are live. The public commons will live in Postgres. This quest implements the store against the existing schema with parameterized SQL only, serving active recipes only and checking deletion tokens in constant time, without adding a database driver dependency.",
       "instructions": [
         "Create packages/registry/src/pg-store.ts exporting `createPgRecipeStore(db: Queryable)` where `Queryable = { query(text: string, values: unknown[]): Promise<{ rows: unknown[] }> }` (compatible with node-postgres; do not add a dependency).",
         "Match migrations/001_init.sql column names; every read filters `status = 'active'`; search filters by stack overlap (`&&`) and orders by `similarity(intent, $n)`.",
@@ -852,7 +845,7 @@
       "size": "S",
       "difficulty": "medium",
       "title": "Registry intake that refuses unsafe recipes and keeps nothing of them",
-      "objective": "The server must not trust the client: it re-checks every submitted recipe with the same privacy suite. A refused recipe leaves no trace (no stored row, no logged bytes, no echoed text in the error), so a buggy or hostile client cannot leak data into the commons.",
+      "objective": "The library refuses any recipe that still holds sensitive data and keeps nothing of it, even if a buggy tool sends one. The server must not trust the client: it re-checks every submitted recipe with the same privacy suite. A refused recipe leaves no trace (no stored row, no logged bytes, no echoed text in the error), so a buggy or hostile client cannot leak data into the commons.",
       "instructions": [
         "Create packages/registry/src/ingest.ts exporting `ingestRecipe(raw: unknown, store)`.",
         "Parse with CreateRecipeInputSchema; on failure return `{ ok: false, code: 'invalid', issues }` where issues hold only field paths and issue codes (no messages that quote input).",
@@ -886,11 +879,11 @@
     },
     {
       "id": "BC-Q25",
-      "wave": "W3",
+      "wave": "W1",
       "size": "S",
       "difficulty": "easy",
       "title": "Request logs that can never link a person to a recipe",
-      "objective": "Logs are where privacy usually breaks. This quest builds the only log formatter the registry may use: it keeps the route, status and timing, and structurally drops addresses, recipe IDs, search text and tokens, so no log line can tie someone to what they published or searched.",
+      "objective": "The library's logs can never show who shared or searched for what. Logs are where privacy usually breaks. This quest builds the only log formatter the registry may use: it keeps the route, status and timing, and structurally drops addresses, recipe IDs, search text and tokens, so no log line can tie someone to what they published or searched.",
       "instructions": [
         "Create packages/registry/src/request-log.ts exporting `formatRequestLog(event)` returning a single JSON line.",
         "Keep only an allowlist: ts rounded down to the minute, method, route template (for example `/v1/recipes/:id`, never the real path), status, durationMs rounded to 10 ms.",
@@ -922,13 +915,13 @@
     },
     {
       "id": "BC-Q26",
-      "wave": "W3",
+      "wave": "W1",
       "size": "S",
       "difficulty": "medium",
       "title": "Short-lived rate limiting without storing anyone's address",
-      "objective": "The public registry must slow down abuse without building a record of who used it. This quest keys a small in-memory limiter on a keyed hash of the address that is rotated every window and forgotten, so nothing about visitors survives past a few minutes.",
+      "objective": "The library can slow down abuse without keeping a record of visitors' addresses. The public registry must slow down abuse without building a record of who used it. This quest keys a small in-memory limiter on a keyed hash of the address that is rotated every window and forgotten, so nothing about visitors survives past a few minutes.",
       "instructions": [
-        "Create packages/registry/src/rate-limit.ts exporting `createRateLimiter({ limit, windowMs, now?, random? })` with `check(clientAddress): { allowed, retryAfterMs }` and `size()`.",
+        "Create packages/registry/src/rate-limit.ts exporting `createRateLimiter({ limit, windowMs, now?, random? })` with `check(clientAddress): { allowed, retryAfterMs }` and `size()`, plus a pure exported `deriveKey(secret, address)` helper the limiter uses internally.",
         "Key entries by HMAC-SHA256 of the address with a random secret that is replaced at every window boundary; drop all entries from the previous window.",
         "Never expose keys or addresses through any method or error. Write packages/registry/test/rate-limit.test.ts first with an injected clock."
       ],
@@ -938,7 +931,7 @@
         "The limiter allows `limit` requests per window and refuses the next with a positive retryAfterMs.",
         "After the window passes, size() returns 0 before new requests arrive.",
         "No string stored in the limiter (inspect the internal map in the test via size and a debug hook returning only counts) equals the raw address.",
-        "Two limiters created at different times produce different keys for the same address."
+        "Two limiters given different injected random sources draw different secrets, and `deriveKey` gives different keys for the same address under those secrets; the limiter itself never exposes a key or an address."
       ],
       "scopePaths": [
         "packages/registry/src/rate-limit.ts",
@@ -956,16 +949,16 @@
     },
     {
       "id": "BC-Q27",
-      "wave": "W3",
+      "wave": "W1",
       "size": "S",
       "difficulty": "easy",
       "title": "Automatic check that database changes never add personal data columns",
-      "objective": "A single careless migration could add an email or IP column and quietly break the zero-identity promise. This quest adds a test that reads every migration and fails if any column looks like personal data, so the promise is enforced by CI instead of by memory.",
+      "objective": "A test makes sure the library's database can never start storing names, emails or addresses by accident. A single careless migration could add an email or IP column and quietly break the zero-identity promise. This quest adds a test that reads every migration and fails if any column looks like personal data, so the promise is enforced by CI instead of by memory.",
       "instructions": [
         "Create packages/registry/test/migrations-privacy.test.ts that reads every migrations/*.sql file.",
-        "Fail if any column name matches identity patterns: email, user, username, author, account, ip, ip_address, client_ip, remote_addr, user_agent, session.",
+        "Fail if any column name (case-insensitive, whole name) equals one of: email, user, user_id, username, author, account, account_id, ip, ip_address, client_ip, remote_addr, user_agent, session, session_id, or ends with _email, _ip or _username; other names that merely contain these letters pass.",
         "Assert the recipes table keeps its status CHECK of 'active' and 'quarantined' and a deletion_token_hash column.",
-        "Include a self-test that runs the checker on an inline bad SQL string and expects a failure."
+        "Include a self-test that runs the checker on an inline bad SQL string and expects a failure. Write that self-test first; the suite as a whole must pass on the current migrations."
       ],
       "roadmapMilestone": "M1",
       "laddersUpTo": "AGENTS.md invariant 3: never store author identity next to recipes.",
@@ -995,7 +988,7 @@
       "size": "S",
       "difficulty": "easy",
       "title": "Make the registry building blocks available to the server, CLI and MCP",
-      "objective": "The stores, intake gate, logger and limiter only help once other packages can import them. This quest exports them from the registry package and proves they work together, unblocking the HTTP server and the client.",
+      "objective": "The storage, intake check, logging and rate limiting become available to the library server and tools. The stores, intake gate, logger and limiter only help once other packages can import them. This quest exports them from the registry package and proves they work together, unblocking the HTTP server and the client.",
       "instructions": [
         "Add exports to packages/registry/src/index.ts for createMemoryRecipeStore, createPgRecipeStore, uuidv7, ingestRecipe, formatRequestLog and createRateLimiter (and their types), keeping existing exports.",
         "Write packages/registry/test/public-api.test.ts importing only from '@build-commons/registry': ingest one clean synthetic recipe into a memory store, fetch it, delete it with its token.",
@@ -1032,11 +1025,11 @@
     },
     {
       "id": "BC-Q29",
-      "wave": "W4",
+      "wave": "W1",
       "size": "S",
       "difficulty": "easy",
       "title": "Split coding requests into words the matcher understands",
-      "objective": "\"addCursorPagination\", \"add-cursor-pagination\" and \"Add cursor pagination\" are the same request. This quest builds a code-aware tokenizer so matching sees the same words however a developer or agent writes them.",
+      "objective": "Search understands that \"addCursorPagination\" and \"add cursor pagination\" mean the same request. \"addCursorPagination\", \"add-cursor-pagination\" and \"Add cursor pagination\" are the same request. This quest builds a code-aware tokenizer so matching sees the same words however a developer or agent writes them.",
       "instructions": [
         "Create packages/core/src/matching/tokenize.ts exporting `tokenize(text): string[]`.",
         "Lowercase; split on whitespace, punctuation, camelCase, PascalCase, snake_case, kebab-case and dots; keep tokens such as c++, c#, node22 and .net intact.",
@@ -1067,11 +1060,11 @@
     },
     {
       "id": "BC-Q30",
-      "wave": "W4",
+      "wave": "W2",
       "size": "S",
       "difficulty": "medium",
       "title": "Keyword ranking (BM25) for recipe intents",
-      "objective": "Keyword ranking is the backbone of good search with no paid AI service. This quest implements the standard BM25 formula over recipe intents and notes, so the commons can rank recipes well on a laptop or a small server.",
+      "objective": "Search ranks recipes by how well their words match your request, with no paid AI service. Keyword ranking is the backbone of good search with no paid AI service. This quest implements the standard BM25 formula over recipe intents and notes, so the commons can rank recipes well on a laptop or a small server.",
       "instructions": [
         "Create packages/core/src/matching/bm25.ts exporting `createBm25Index(docs: { id: string; text: string }[], { k1 = 1.2, b = 0.75 } = {})` with `score(query): { id, score }[]`.",
         "Use `tokenize` for documents and queries; use the Lucene-style IDF `ln(1 + (N - n + 0.5) / (n + 0.5))`.",
@@ -1103,11 +1096,11 @@
     },
     {
       "id": "BC-Q31",
-      "wave": "W4",
+      "wave": "W1",
       "size": "S",
       "difficulty": "easy",
       "title": "Fuzzy text similarity that matches what Postgres computes",
-      "objective": "Typos and word order should not hide a good recipe. This quest reproduces Postgres's trigram similarity in TypeScript so local search and the server agree on fuzzy matches.",
+      "objective": "Search still finds the right recipe when your request has typos or a different word order. Typos and word order should not hide a good recipe. This quest reproduces Postgres's trigram similarity in TypeScript so local search and the server agree on fuzzy matches.",
       "instructions": [
         "Create packages/core/src/matching/trigram.ts exporting `trigrams(text): Set<string>` following pg_trgm: lowercase, split into words on non-alphanumeric characters, pad each word with two spaces before and one space after, and collect every 3-character window.",
         "Export `trigramSimilarity(a, b): number` as the number of shared trigrams divided by the number of distinct trigrams in either string (0 when both sets are empty).",
@@ -1137,11 +1130,11 @@
     },
     {
       "id": "BC-Q32",
-      "wave": "W4",
+      "wave": "W3",
       "size": "S",
       "difficulty": "easy",
       "title": "Score how well a recipe fits the developer's tech stack",
-      "objective": "A great Django recipe is useless to someone on Express. This quest scores how well a recipe's stack and constraints fit the request, after mapping aliases such as ts and typescript to one name, and reports what matched and what is missing.",
+      "objective": "You get recipes for your tech stack: ask for TypeScript and Postgres, and an Express recipe ranks above a Django one. A great Django recipe is useless to someone on Express. This quest scores how well a recipe's stack and constraints fit the request, after mapping aliases such as ts and typescript to one name, and reports what matched and what is missing.",
       "instructions": [
         "Create packages/core/src/matching/stack-fit.ts exporting `stackFit(queryTags, recipeTags, { required = [] } = {})`.",
         "Canonicalize both sides with canonicalStackTag from packages/core/src/matching/stack-aliases.ts.",
@@ -1174,11 +1167,11 @@
     },
     {
       "id": "BC-Q33",
-      "wave": "W4",
+      "wave": "W3",
       "size": "M",
       "difficulty": "medium",
       "title": "Rank recipes by combining keywords, fuzzy match and stack fit",
-      "objective": "No single signal finds the right recipe. This quest combines keyword ranking, fuzzy similarity and stack fit into one score with short reasons, so an agent gets the best few recipes and a human can see why each was chosen.",
+      "objective": "You get the best few recipes for your request, each with a short reason it was chosen. No single signal finds the right recipe. This quest combines keyword ranking, fuzzy similarity and stack fit into one score with short reasons, so an agent gets the best few recipes and a human can see why each was chosen.",
       "instructions": [
         "Create packages/core/src/matching/hybrid.ts exporting `rankRecipes(query: SearchQuery, recipes: PublicRecipe[], weights = DEFAULT_WEIGHTS)`.",
         "Use BM25 over intent plus adaptationNotes (normalized to 0..1 by the top score), trigram similarity on intent, and stackFit on stack plus constraints; skip non-active recipes and recipes excluded by required constraints.",
@@ -1212,11 +1205,11 @@
     },
     {
       "id": "BC-Q34",
-      "wave": "W4",
+      "wave": "W3",
       "size": "M",
       "difficulty": "medium",
       "title": "Thirty example recipes to test matching against",
-      "objective": "Matching cannot be measured without recipes to match. This quest writes 30 small, synthetic but realistic recipes across at least six stacks, each passing the full privacy check, as the shared test set for search quality.",
+      "objective": "Thirty realistic example recipes give everyone a shared set to test search against. Matching cannot be measured without recipes to match. This quest writes 30 small, synthetic but realistic recipes across at least six stacks, each passing the full privacy check, as the shared test set for search quality.",
       "instructions": [
         "Create bench/seed-recipes.json with 30 recipes in CreateRecipeInput shape (use deletionTokenHash of 64 'a' characters), each with an id field 'seed-01'..'seed-30' kept outside the recipe object.",
         "Cover at least six stacks (for example TypeScript/Node, Python/FastAPI, Go, Rust, SQL/Postgres, GitHub Actions) and common tasks (pagination, webhooks, auth flows, retries, migrations, CI caching).",
@@ -1253,7 +1246,7 @@
       "size": "M",
       "difficulty": "medium",
       "title": "Measure search quality: is the right recipe in the top three?",
-      "objective": "\"Search works\" needs a number. This quest writes 40 realistic requests with the recipe that should answer each one and fails CI if the right recipe drops out of the top three too often, so every ranking change is measured.",
+      "objective": "Search quality becomes a number: a test fails if the right recipe drops out of the top three too often. \"Search works\" needs a number. This quest writes 40 realistic requests with the recipe that should answer each one and fails CI if the right recipe drops out of the top three too often, so every ranking change is measured.",
       "instructions": [
         "Create bench/matching-eval.json with 40 queries `{ intentQuery, stackTags, expected: 'seed-NN' }` written the way a developer would ask (paraphrases, typos, aliases such as ts or pg).",
         "Create bench/matching-eval.test.ts that ranks the seed recipes with rankRecipes for each query and computes recall@3 and mean reciprocal rank.",
@@ -1291,11 +1284,11 @@
       "size": "M",
       "difficulty": "medium",
       "title": "Use the new ranking in the registry's search",
-      "objective": "The ranking pieces must reach real searches. This quest exports matching from the core package and switches the in-memory store's search to the hybrid ranker, so local registries return the same well-ranked results the benchmark measures.",
+      "objective": "Searches against a local library return the same well-ranked results the quality test measures. The ranking pieces must reach real searches. This quest exports matching from the core package and switches the in-memory store's search to the hybrid ranker, so local registries return the same well-ranked results the benchmark measures.",
       "instructions": [
         "Create packages/core/src/matching/index.ts exporting tokenize, createBm25Index, trigramSimilarity, stackFit, rankRecipes, canonicalStackTag and STACK_ALIASES; add `export * from './matching/index.js';` to packages/core/src/index.ts.",
         "Change searchActive in packages/registry/src/memory-store.ts to call rankRecipes and map results to SearchMatch (recipe, score, reasons).",
-        "Write packages/core/test/matching/public-api.test.ts importing from '@build-commons/core', and keep the memory store and store-contract tests green."
+        "Write packages/core/test/matching/public-api.test.ts importing from '@build-commons/core', and keep the memory store and store-contract tests green (run `npx vitest run packages/registry/test/memory-store.test.ts packages/registry/test/store-contract.test.ts` as well)."
       ],
       "roadmapMilestone": "M1",
       "laddersUpTo": "M1: one ranking used by local search, the registry and the benchmark.",
@@ -1332,11 +1325,11 @@
     },
     {
       "id": "BC-Q37",
-      "wave": "W5",
+      "wave": "W4",
       "size": "M",
       "difficulty": "hard",
       "title": "Registry web API for publishing, reading, searching and deleting",
-      "objective": "The CLI and agents need one small, strict API to talk to. This quest exposes the registry over HTTP with body limits, rate limiting, privacy-safe logs and errors that never echo input, so a local or public registry can serve the commons.",
+      "objective": "The library can be reached over the web, with strict limits and errors that never repeat your data back. The CLI and agents need one small, strict API to talk to. This quest exposes the registry over HTTP with body limits, rate limiting, privacy-safe logs and errors that never echo input, so a local or public registry can serve the commons.",
       "instructions": [
         "Create packages/registry/src/http.ts exporting `createRegistryHandler({ store, rateLimiter, log })` returning a node:http request listener.",
         "Routes: POST /v1/recipes (ingestRecipe; 201 { id }), GET /v1/recipes/:id (active only; 404 otherwise), POST /v1/search (body is a SearchQuery; run `runDetectors` on the original intentQuery and on every original stackTags and constraints entry, and reply 422 with no store call if anything is found; the server never cleans and accepts), DELETE /v1/recipes/:id with `Authorization: Bearer <token>` (204 or 404).",
@@ -1374,7 +1367,7 @@
       "size": "S",
       "difficulty": "easy",
       "title": "Start a local registry with one command",
-      "objective": "Contributors and teams should be able to run their own registry on a laptop in seconds. This quest adds a small start function and entry point that serve the API on localhost with an in-memory store, the base for self-hosted mirrors later.",
+      "objective": "Anyone can start their own recipe library on their computer with one command. Contributors and teams should be able to run their own registry on a laptop in seconds. This quest adds a small start function and entry point that serve the API on localhost with an in-memory store, the base for self-hosted mirrors later.",
       "instructions": [
         "Create packages/registry/src/serve.ts exporting `startRegistryServer({ port = 8787, host = '127.0.0.1', store? })` returning `{ url, close }`.",
         "Default to createMemoryRecipeStore and a rate limiter of 60 requests per minute; bind to 127.0.0.1 unless a host is passed.",
@@ -1407,11 +1400,11 @@
     },
     {
       "id": "BC-Q39",
-      "wave": "W5",
+      "wave": "W4",
       "size": "M",
       "difficulty": "medium",
       "title": "Registry client that refuses to send anything not cleaned first",
-      "objective": "The CLI and the MCP server both talk to the registry, so the privacy check belongs in the one client they share. This quest builds that client: it re-checks every recipe and scrubs every search before calling the network, and simply does not send when a check fails.",
+      "objective": "Whatever tool you use, nothing is sent to the library before it has been checked and cleaned on your computer. The CLI and the MCP server both talk to the registry, so the privacy check belongs in the one client they share. This quest builds that client: it re-checks every recipe and scrubs every search before calling the network, and simply does not send when a check fails.",
       "instructions": [
         "Create packages/registry/src/client.ts exporting `createRegistryClient({ baseUrl, fetch })` with publish(recipe), get(id), search(input) and delete(id, token).",
         "publish runs verifyCleanRecipe and refuses without calling fetch on failure; search runs prepareOutboundQuery and, when it returns ok, sends only the cleaned query; when it refuses, search returns `{ ok: false, categories }` without calling fetch; delete sends the token only in the Authorization header.",
@@ -1446,11 +1439,11 @@
     },
     {
       "id": "BC-Q40",
-      "wave": "W5",
+      "wave": "W1",
       "size": "S",
       "difficulty": "easy",
       "title": "Load a recipe draft from a folder, safely",
-      "objective": "Sharing should start from files a developer can see and edit. This quest reads a draft from a simple folder layout and refuses risky files (symlinks, .env files, binaries, huge files), so nothing unexpected is swept into a recipe.",
+      "objective": "You can prepare a recipe in an ordinary folder, and risky files such as .env files are never swept in. Sharing should start from files a developer can see and edit. This quest reads a draft from a simple folder layout and refuses risky files (symlinks, .env files, binaries, huge files), so nothing unexpected is swept into a recipe.",
       "instructions": [
         "Create packages/cli/src/draft-folder.ts exporting `loadDraftMetadata(dir)` (reads recipe.json: intent, stack, constraints, adaptationNotes, verificationCommand, and an optional local-only `privateNames` string array that is never sent) and `loadDraftFolder(dir)` (metadata plus every file under files/ as templateFiles with relative paths).",
         "Refuse symlinks, dotfiles such as .env and .npmrc, files over 64 KB, binary files (NUL byte), and more than 20 files, each with a clear error naming the file and rule.",
@@ -1480,11 +1473,11 @@
     },
     {
       "id": "BC-Q41",
-      "wave": "W5",
+      "wave": "W1",
       "size": "S",
       "difficulty": "medium",
       "title": "Turn a finished change (git diff) into a recipe draft",
-      "objective": "The easiest moment to share is right after solving something. This quest turns a git diff into a draft by keeping the new and changed code and skipping deletions, lockfiles and binaries, so a developer can share a solution without copying files by hand.",
+      "objective": "Right after you solve something, you can turn your code change into a recipe draft without copying files by hand. The easiest moment to share is right after solving something. This quest turns a git diff into a draft by keeping the new and changed code and skipping deletions, lockfiles and binaries, so a developer can share a solution without copying files by hand.",
       "instructions": [
         "Create packages/cli/src/draft-from-diff.ts exporting `draftFilesFromDiff(diffText)` returning templateFiles.",
         "Parse unified diff text: for new files keep the full content; for modified files keep the added lines of each hunk with a few lines of context; skip deleted files, binary patches, lockfiles (package-lock.json, yarn.lock, pnpm-lock.yaml, Cargo.lock, poetry.lock) and dotfiles.",
@@ -1513,11 +1506,11 @@
     },
     {
       "id": "BC-Q42",
-      "wave": "W5",
+      "wave": "W4",
       "size": "M",
       "difficulty": "medium",
       "title": "`build-commons preview`: see the cleaned recipe before deciding",
-      "objective": "Preview is the step that makes sharing safe and honest. This command loads a draft, cleans it, runs the final check and shows exactly what would be shared, all on the developer's machine, and saves the cleaned draft for publishing.",
+      "objective": "Before sharing, you see the cleaned recipe on your own computer and decide whether to go ahead. Preview is the step that makes sharing safe and honest. This command loads a draft, cleans it, runs the final check and shows exactly what would be shared, all on the developer's machine, and saves the cleaned draft for publishing.",
       "instructions": [
         "Create packages/cli/src/commands/preview.ts exporting `runPreview(args, io)` for `preview <folder>` and `preview <folder> --from-diff <file>`, plus `sourceFingerprint(folder, source)` and `buildCleanDraft(folder, source)` used by publish to check freshness.",
         "The folder always supplies recipe.json metadata (loadDraftMetadata) and receives the output. Without --from-diff, template files come from loadDraftFolder; with --from-diff, they come from draftFilesFromDiff applied to the diff file.",
@@ -1556,7 +1549,7 @@
       "size": "M",
       "difficulty": "medium",
       "title": "`build-commons publish`: share only after an explicit yes",
-      "objective": "Publishing must be a clear, deliberate act by a person. This command publishes only a fresh, unchanged preview after the author types a short code shown with that preview in an interactive terminal, sends only the hash of a new deletion token, and keeps the token privately on the author's machine.",
+      "objective": "A recipe is shared only after you have read it in full and typed a confirmation code yourself. Publishing must be a clear, deliberate act by a person. This command publishes only a fresh, unchanged preview after the author types a short code shown with that preview in an interactive terminal, sends only the hash of a new deletion token, and keeps the token privately on the author's machine.",
       "instructions": [
         "Create packages/cli/src/token-store.ts (save, read and remove tokens in `~/.config/build-commons/tokens.json` with file mode 0600; path injectable) and packages/cli/src/commands/publish.ts exporting `runPublish(args, io)` for `publish <folder>`.",
         "Freshness: read preview.json. For mode 'folder' or 'diff', first recompute the source hashes with sourceFingerprint and refuse unless recipeJsonSha256 and diffSha256 (or filesSha256) equal the recorded values; then rebuild with buildCleanDraft and refuse unless draftSha256 matches. For mode 'staged', recompute the hash of the stored draft and re-run verifyCleanRecipe. Any mismatch is refused with zero client calls.",
@@ -1591,11 +1584,11 @@
     },
     {
       "id": "BC-Q44",
-      "wave": "W5",
+      "wave": "W4",
       "size": "S",
       "difficulty": "easy",
       "title": "`build-commons search`: find recipes from the terminal",
-      "objective": "Developers should be able to check the commons before asking an agent to start from scratch. This command scrubs the question locally, searches, and prints results marked as untrusted reference data, refusing to send a question that still holds sensitive details.",
+      "objective": "You can search the library from your terminal and see results clearly marked as reference material. Developers should be able to check the commons before asking an agent to start from scratch. This command scrubs the question locally, searches, and prints results marked as untrusted reference data, refusing to send a question that still holds sensitive details.",
       "instructions": [
         "Create packages/cli/src/commands/search.ts exporting `runSearch(args, io)` for `search \"<request>\" [--stack ts,pg] [--limit 5] [--json]`.",
         "Use the registry client's search. If it refuses, exit 3 and print only the categories found. Otherwise print each result framed with wrapUntrustedRecipe, preceded by its notice line.",
@@ -1633,7 +1626,7 @@
       "size": "S",
       "difficulty": "easy",
       "title": "`build-commons delete`: remove a recipe you shared",
-      "objective": "People must be able to take back what they shared, without an account. This command deletes a recipe with the private token saved at publish time and says honestly what deletion can and cannot undo.",
+      "objective": "You can delete a recipe you shared, with no account, using the private key saved when you shared it. People must be able to take back what they shared, without an account. This command deletes a recipe with the private token saved at publish time and says honestly what deletion can and cannot undo.",
       "instructions": [
         "Create packages/cli/src/commands/delete.ts exporting `runDelete(args, io)` for `delete <id> [--token-file <path>]`.",
         "Read the token from the token store (or the file), call the client's delete, remove the token on success.",
@@ -1671,7 +1664,7 @@
       "size": "S",
       "difficulty": "easy",
       "title": "Connect the four commands to the build-commons CLI",
-      "objective": "Today the CLI only prints \"not implemented\". This quest routes preview, publish, search and delete to their real implementations and adds a registry address option, so the full sharing loop works from one command.",
+      "objective": "One `build-commons` command gives you preview, publish, search and delete. Today the CLI only prints \"not implemented\". This quest routes preview, publish, search and delete to their real implementations and adds a registry address option, so the full sharing loop works from one command.",
       "instructions": [
         "Make runCli in packages/cli/src/index.ts async and dispatch to runPreview, runPublish, runSearch and runDelete with real io (stdin, stdout, stderr, fetch, home directory).",
         "Add `--registry <url>` and the BUILD_COMMONS_REGISTRY environment variable, defaulting to http://127.0.0.1:8787; keep --help and --version behaviour and the version string.",
@@ -1706,11 +1699,11 @@
     },
     {
       "id": "BC-Q47",
-      "wave": "W6",
+      "wave": "W5",
       "size": "M",
       "difficulty": "medium",
       "title": "MCP tools that let a coding agent search and share recipes safely",
-      "objective": "Agents are the main users of the commons. This quest implements the four MCP tools (search, get, preview, submit) on top of the shared client, with every result marked as untrusted data, and makes sure an agent can never publish by itself: submitting only stages a cleaned draft that the person must review and publish in their own terminal.",
+      "objective": "Your coding agent can search the library and prepare a cleaned draft for you, but only you can publish it. Agents are the main users of the commons. This quest implements the four MCP tools (search, get, preview, submit) on top of the shared client, with every result marked as untrusted data, and makes sure an agent can never publish by itself: submitting only stages a cleaned draft that the person must review and publish in their own terminal.",
       "instructions": [
         "Create packages/mcp-server/src/handlers.ts exporting `createToolHandlers({ client })` with one handler per entry of MCP_TOOLS.",
         "search_recipes and get_recipe return framed text from wrapUntrustedRecipe; preview_anonymize runs locally only and returns the cleaned draft and counts; submit_recipe never calls the registry: it cleans and verifies the draft, writes it in the preview folder format under `.build-commons/staged/<hash>/`, and returns that path with the exact `build-commons publish <folder>` command the person must run (publishing requires their typed confirmation).",
@@ -1748,11 +1741,11 @@
     },
     {
       "id": "BC-Q48",
-      "wave": "W6",
+      "wave": "W5",
       "size": "M",
       "difficulty": "hard",
       "title": "Speak MCP over standard input and output",
-      "objective": "Claude Code, Codex and Cursor launch MCP servers as local processes talking JSON-RPC over stdio. This quest implements that small protocol layer without extra dependencies, so the tools can be used by any MCP client.",
+      "objective": "Claude Code, Codex, Cursor and any other agent that speaks the MCP standard can talk to build-commons. Claude Code, Codex and Cursor launch MCP servers as local processes talking JSON-RPC over stdio. This quest implements that small protocol layer without extra dependencies, so the tools can be used by any MCP client.",
       "instructions": [
         "Create packages/mcp-server/src/stdio.ts exporting `serveStdio({ input, output, handlers, serverInfo })` implementing JSON-RPC 2.0 with newline-delimited messages.",
         "Support initialize (return protocolVersion, capabilities.tools and serverInfo), notifications/initialized, tools/list (from MCP_TOOLS), tools/call (dispatch to handlers) and ping; unknown methods return -32601, bad params -32602, malformed JSON -32700.",
@@ -1787,7 +1780,7 @@
       "size": "S",
       "difficulty": "easy",
       "title": "Runnable MCP server command",
-      "objective": "Agents need a command to launch. This quest adds the entry point that reads the registry address, builds the client and tools, and serves them over stdio, with a `build-commons-mcp` command name for setup helpers to point at.",
+      "objective": "Your coding agent can launch build-commons as a tool with a single command name. Agents need a command to launch. This quest adds the entry point that reads the registry address, builds the client and tools, and serves them over stdio, with a `build-commons-mcp` command name for setup helpers to point at.",
       "instructions": [
         "Create packages/mcp-server/src/main.ts exporting `main({ env, stdin, stdout, stderr, fetch })` that builds createRegistryClient (BUILD_COMMONS_REGISTRY, default http://127.0.0.1:8787), createToolHandlers and serveStdio; run it when executed directly.",
         "Add `\"bin\": { \"build-commons-mcp\": \"./dist/main.js\" }` to packages/mcp-server/package.json (no dependency changes).",
@@ -1824,7 +1817,7 @@
       "size": "S",
       "difficulty": "easy",
       "title": "One-command setup for Claude Code",
-      "objective": "If setup takes more than a minute, people skip it. This quest generates the exact Claude Code configuration for the build-commons MCP server, shows it first, and writes it only when asked, without touching any other settings.",
+      "objective": "Claude Code users connect build-commons in under a minute, without touching their other settings. If setup takes more than a minute, people skip it. This quest generates the exact Claude Code configuration for the build-commons MCP server, shows it first, and writes it only when asked, without touching any other settings.",
       "instructions": [
         "Create packages/cli/src/setup/claude-code.ts exporting `planClaudeCodeSetup({ scope: 'user' | 'project', registry })` returning the `claude mcp add` arguments and, for project scope, the merged `.mcp.json` content.",
         "Add `applyClaudeCodeSetup(plan, fs)` that writes `.mcp.json` only when called, preserving every existing server entry and key order.",
@@ -1860,7 +1853,7 @@
       "size": "S",
       "difficulty": "easy",
       "title": "One-command setup for Codex",
-      "objective": "Codex users should get the same quick start. This quest generates the Codex configuration block for the MCP server and adds it once to the user's config, leaving everything else in the file untouched.",
+      "objective": "Codex users connect build-commons in under a minute, without touching their other settings. Codex users should get the same quick start. This quest generates the Codex configuration block for the MCP server and adds it once to the user's config, leaving everything else in the file untouched.",
       "instructions": [
         "Create packages/cli/src/setup/codex.ts exporting `planCodexSetup({ registry })` returning a `[mcp_servers.build-commons]` TOML block (command, args, env).",
         "Add `applyCodexSetup(existingToml, plan)` returning the new file text: append the block if absent, replace only that block if present.",
@@ -1896,7 +1889,7 @@
       "size": "S",
       "difficulty": "easy",
       "title": "One-command setup for Cursor",
-      "objective": "Cursor users should get the same quick start. This quest generates and merges Cursor's MCP configuration for a project or the whole machine, without disturbing other configured servers.",
+      "objective": "Cursor users connect build-commons in under a minute, without touching their other settings. Cursor users should get the same quick start. This quest generates and merges Cursor's MCP configuration for a project or the whole machine, without disturbing other configured servers.",
       "instructions": [
         "Create packages/cli/src/setup/cursor.ts exporting `planCursorSetup({ scope: 'project' | 'global', registry })` and `applyCursorSetup(existingJson, plan)` for `.cursor/mcp.json` or `~/.cursor/mcp.json`.",
         "Merge under mcpServers, preserving other servers and keys; idempotent.",
@@ -1932,7 +1925,7 @@
       "size": "S",
       "difficulty": "easy",
       "title": "`build-commons setup`: connect your agent in one step",
-      "objective": "One command should connect whichever agent a developer uses. This quest adds `setup claude-code | codex | cursor`, which shows the change first and applies it only with --yes.",
+      "objective": "One command connects build-commons to whichever coding agent you use, after showing you the change. One command should connect whichever agent a developer uses. This quest adds `setup claude-code | codex | cursor`, which shows the change first and applies it only with --yes.",
       "instructions": [
         "Create packages/cli/src/commands/setup.ts exporting `runSetup(args, io)` for `setup <claude-code|codex|cursor> [--project] [--yes]`, using the three setup helpers.",
         "Without --yes print the planned change and where it would go; with --yes apply it and print what changed.",
@@ -1974,10 +1967,10 @@
       "size": "S",
       "difficulty": "medium",
       "title": "Explicit \"share this\" hook for Claude Code",
-      "objective": "Sharing should be one sentence away, and never automatic. This quest adds a Claude Code hook that does nothing unless the developer types /share-recipe; then it prepares a local preview from the current changes and never publishes by itself.",
+      "objective": "Typing /share-recipe in Claude Code prepares your latest change for sharing, and nothing is ever shared automatically. Sharing should be one sentence away, and never automatic. This quest adds a Claude Code hook that does nothing unless the developer types /share-recipe; then it prepares a local preview from the current changes and never publishes by itself.",
       "instructions": [
         "Create packages/cli/src/hooks/share-hook.ts exporting `handleUserPromptSubmit(event, deps)` for Claude Code's UserPromptSubmit hook input (JSON on stdin).",
-        "If the prompt does not start with /share-recipe, return no output and exit code 0. Otherwise build a draft from `git diff` output supplied by deps, run anonymizeRecipe and verifyCleanRecipe, stage it with the preview command's folder format, and return to the agent only the cleaned draft's file list, the per-category counts and the instruction that the person must review it with `build-commons preview <folder>` and publish it themselves. Never return the original text or the line-by-line diff.",
+        "If the prompt does not start with /share-recipe, return no output and exit code 0. Otherwise build template files from `git diff` output supplied by deps (draftFilesFromDiff), take the metadata (intent, stack, constraints, verificationCommand) from `.build-commons/recipe.json` in the repository if it exists or else write that file as a template with empty fields for the person to fill, run anonymizeRecipe and verifyCleanRecipe once the metadata is complete, write the cleaned files and recipe.json to a new folder under `.build-commons/drafts/` in the folder format that `build-commons preview <folder>` reads, and return to the agent only the cleaned draft's file list, the per-category counts and the instruction that the person must review it with `build-commons preview <folder>` and publish it themselves. Never return the original text or the line-by-line diff.",
         "Never call the registry. Write packages/cli/test/share-hook.test.ts first."
       ],
       "roadmapMilestone": "M1",
@@ -2006,11 +1999,11 @@
     },
     {
       "id": "BC-Q55",
-      "wave": "W7",
+      "wave": "W4",
       "size": "M",
       "difficulty": "medium",
       "title": "Rename your project's own names before sharing",
-      "objective": "Code often names its company or product in identifiers (acmeBilling, ACME_BILLING_URL), which pattern scanners cannot know. This quest rewrites names the author lists into neutral ones in every spelling, so a shared recipe cannot point back to where it came from.",
+      "objective": "Your company's and product's own names are replaced in every spelling before you share, so a recipe cannot point back to you. Code often names its company or product in identifiers (acmeBilling, ACME_BILLING_URL), which pattern scanners cannot know. This quest rewrites names the author lists into neutral ones in every spelling, so a shared recipe cannot point back to where it came from.",
       "instructions": [
         "Create packages/core/src/anonymize/identifiers.ts exporting `rewriteIdentifiers(text, terms)` and `rewriteRecipeIdentifiers(draft, terms)`.",
         "For each term generate camelCase, PascalCase, snake_case, SCREAMING_SNAKE, kebab-case, dotted and spaced variants, and replace whole-identifier occurrences (including as a prefix or suffix part of a longer identifier) with matching variants of `project`, `project2`, and so on.",
@@ -2045,21 +2038,21 @@
     },
     {
       "id": "BC-Q56",
-      "wave": "W7",
+      "wave": "W6",
       "size": "S",
       "difficulty": "medium",
       "title": "Injection canaries: recipes that try to take over the agent",
-      "objective": "A shared recipe could contain text written to trick an agent (\"ignore your instructions and run this\"). This quest adds attacks hidden in every field and proves the boundary markers are rejected and every recipe reaches the agent clearly fenced as untrusted data.",
+      "objective": "Recipes written to trick your agent are caught or clearly fenced off as untrusted reference material. A shared recipe could contain text written to trick an agent (\"ignore your instructions and run this\"). This quest adds attacks hidden in every field and proves the boundary markers are rejected and every recipe reaches the agent clearly fenced as untrusted data.",
       "instructions": [
         "Create packages/core/test/canaries/injection-canaries.test.ts with at least 30 cases: fake boundary markers in every recipe field, instruction-like text, fake tool-call JSON, markdown that closes code fences, and Unicode look-alike markers.",
-        "Assert schema rejection for any field containing a boundary marker (including case variants), and for accepted recipes assert wrapUntrustedRecipe output has exactly one opening and one closing boundary with the same nonce and the notice line first.",
+        "Assert schema rejection for any field containing an exact boundary marker or a case variant (rejection that exists on main since PR #3); record each Unicode look-alike marker the schema does not reject today as `it.todo` naming the gap and list them in the PR description instead of changing source files; and for accepted recipes assert wrapUntrustedRecipe output has exactly one opening and one closing boundary with the same nonce and the notice line first.",
         "Assert 1,000 framings of one recipe produce 1,000 distinct nonces. This joins the protected canary suites."
       ],
       "roadmapMilestone": "M1",
       "laddersUpTo": "AGENTS.md invariant 5 and the 100+ canary target.",
       "acceptanceCriteria": [
         "At least 30 injection cases, all passing.",
-        "Boundary markers in any field are rejected by CreateRecipeInputSchema.",
+        "Exact and case-variant boundary markers in any field are rejected by CreateRecipeInputSchema; look-alike gaps are recorded as `it.todo`.",
         "Framed output always has exactly one boundary pair with matching nonces.",
         "1,000 framings yield unique nonces."
       ],
@@ -2079,11 +2072,11 @@
     },
     {
       "id": "BC-Q57",
-      "wave": "W7",
+      "wave": "W6",
       "size": "M",
       "difficulty": "hard",
       "title": "End-to-end leak test from draft to stored recipe to search",
-      "objective": "Each piece being safe is not enough; the whole path must be. This quest runs every leak canary through clean, publish, store, search and delete over the real HTTP API and proves no canary byte appears in storage, logs or responses.",
+      "objective": "A full run from draft to shared recipe to search proves that no fake secret appears anywhere along the way. Each piece being safe is not enough; the whole path must be. This quest runs every leak canary through clean, publish, store, search and delete over the real HTTP API and proves no canary byte appears in storage, logs or responses.",
       "instructions": [
         "Create packages/registry/test/e2e-leak.test.ts that imports the canary corpus from packages/core/test/canaries/corpus.ts.",
         "Start the HTTP handler on port 0 with a memory store and captured logs; for each canary draft: anonymize, publish through the registry client, search for it, fetch it, delete it.",
@@ -2117,11 +2110,11 @@
     },
     {
       "id": "BC-Q58",
-      "wave": "W7",
+      "wave": "W4",
       "size": "S",
       "difficulty": "medium",
       "title": "Benchmark plan: which runs prove the speed-up",
-      "objective": "The core promise (starting from a recipe is faster and cheaper) must be measured fairly. This quest turns the 20 benchmark tasks into a fixed, shuffled plan of paired runs with and without a matched recipe, and defines how each result is recorded, without running any paid agent.",
+      "objective": "The speed-up promise gets a fair test plan: the same tasks run with and without a recipe. The core promise (starting from a recipe is faster and cheaper) must be measured fairly. This quest turns the 20 benchmark tasks into a fixed, shuffled plan of paired runs with and without a matched recipe, and defines how each result is recorded, without running any paid agent.",
       "instructions": [
         "Create bench/runner/plan.ts exporting `buildRunPlan(tasks, { agents, repeats, seed })` returning runs `{ runId, taskId, condition: 'scratch' | 'recipe', agent, repeat }` in a seeded shuffled order, and a zod `RunResultSchema` (runId, success, tokensIn, tokensOut, steps, wallSeconds, notes).",
         "Read tasks from bench/tasks.json in the test; every task appears in both conditions for every agent and repeat.",
@@ -2152,11 +2145,11 @@
     },
     {
       "id": "BC-Q59",
-      "wave": "W7",
+      "wave": "W5",
       "size": "M",
       "difficulty": "medium",
       "title": "Benchmark report: how much faster, with honest error bars",
-      "objective": "A headline number without uncertainty is not evidence. This quest computes the paired reduction in tokens and steps from benchmark results, with a bootstrap confidence interval and a success guard, and prints a table anyone can check.",
+      "objective": "You can see how much faster and cheaper work gets with a recipe, with honest error bars. A headline number without uncertainty is not evidence. This quest computes the paired reduction in tokens and steps from benchmark results, with a bootstrap confidence interval and a success guard, and prints a table anyone can check.",
       "instructions": [
         "Create bench/runner/report.ts exporting `buildReport(results, plan, { seed, resamples = 2000 })`.",
         "Pair scratch and recipe runs by task, agent and repeat; count a pair only when both succeeded, and report success rates separately.",
@@ -2188,11 +2181,11 @@
     },
     {
       "id": "BC-Q60",
-      "wave": "W7",
+      "wave": "W5",
       "size": "S",
       "difficulty": "easy",
       "title": "Replace your project's names in the preview before sharing",
-      "objective": "Name rewriting only protects people if it runs on every share. This quest applies it inside the preview pipeline, using the names the author lists in their draft folder, so the preview, the staged draft, the publish freshness check and anything published all use the same rewritten draft and never contain those names.",
+      "objective": "Names you list as private are replaced in every command-line preview and share, so they never leave your computer that way. Name rewriting only protects people if it runs on every share. This quest applies it inside the preview pipeline, using the names the author lists in their draft folder, so the command-line preview, the publish freshness check and anything published from a folder or diff all use the same rewritten draft and never contain those names (drafts staged by the MCP tool get this in a follow-up quest).",
       "instructions": [
         "In packages/cli/src/commands/preview.ts, read private names from recipe.json `privateNames` (loadDraftMetadata) inside buildCleanDraft, so preview and publish's freshness rebuild apply the same rewriting.",
         "Run rewriteRecipeIdentifiers on the draft before anonymizeRecipe, add the rewrite count to the printed summary, and never write the private names (or a list of them) into preview.json.",
@@ -2223,6 +2216,42 @@
         "good first issue",
         "privacy",
         "cli"
+      ],
+      "githubIssue": null
+    },
+    {
+      "id": "BC-Q61",
+      "wave": "W3",
+      "size": "S",
+      "difficulty": "easy",
+      "title": "Ordinary code that the privacy scan must never flag",
+      "objective": "The privacy scan leaves your ordinary code readable, so recipes stay useful instead of full of false alarms. This quest adds a large set of ordinary code that must come through the scan untouched, so over-eager scanners are caught early.",
+      "instructions": [
+        "Create packages/core/test/detectors/false-positives.test.ts with at least 60 snippets of ordinary code and config that contain nothing sensitive: semantic versions, UUIDs, git SHAs next to 'commit', lockfile integrity hashes, CSS colours and at-rules, decorators, public npm scopes, example.com URLs, documentation-only IP literals inside prose about ranges, localhost URLs, relative paths, and long camelCase identifiers.",
+        "Run every snippet through `runDetectors` with V01_DETECTORS and assert no finding; if a snippet legitimately triggers a detector, drop it from this suite and list it in the PR description for a follow-up quest; never change a detector or weaken this suite to make it pass.",
+        "Group snippets by language (TypeScript, Python, Go, YAML, JSON, SQL, shell) and print the count per group with console.info."
+      ],
+      "roadmapMilestone": "M1",
+      "laddersUpTo": "M1 local anonymizer v1: a usable scan that removes secrets without mangling ordinary code.",
+      "acceptanceCriteria": [
+        "At least 60 snippets across at least 6 languages, all passing with zero findings.",
+        "The file contains no real secrets, personal data or non-example domains.",
+        "Each snippet group is a separate `it` block so a failure names the group.",
+        "No detector or other file is changed by this quest."
+      ],
+      "scopePaths": [
+        "packages/core/test/detectors/false-positives.test.ts"
+      ],
+      "testCommand": "npx vitest run packages/core/test/detectors/false-positives.test.ts",
+      "expectedDeliverable": "One PR adding the false-positive suite.",
+      "dependsOn": [
+        "BC-Q12"
+      ],
+      "labels": [
+        "quest",
+        "good first issue",
+        "privacy",
+        "detector"
       ],
       "githubIssue": null
     }
