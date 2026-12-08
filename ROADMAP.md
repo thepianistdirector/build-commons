@@ -1,83 +1,87 @@
 # build-commons Roadmap
 
-## Purpose & 12-Month Vision
+![build-commons: solutions flow from developers' machines, through a privacy filter, into a shared library](docs/assets/cover.png)
 
-Every day, millions of developers and coding agents ask LLMs to solve the exact same engineering problems from scratch—idempotent webhooks, Postgres cursor pagination, OAuth PKCE flows, streaming MCP servers, zero-downtime migrations, RBAC guards, CI gates—burning billions of tokens and rediscovering the same subtle production bugs over and over.
+## What this project changes
 
-**What build-commons changes:** Software engineering stops starting from a blank page. Whenever a developer or agent solves a repeatable engineering problem and opts in to share it, **build-commons** strips secrets, PII, and identifying metadata *on their machine*, packages the solution as a parameterized, verifiable recipe, and adds it to an open MIT commons. The next time anyone asks Claude Code, Codex, or Cursor for a similar solution, their agent queries **build-commons** over MCP in under 200ms, starts from the highest-verified recipe, and adapts only the small delta unique to their repo.
+Every day, developers ask AI coding agents to solve problems that thousands of others already solved: webhooks that must not run twice, paging through a database, a sign-in flow, a CI cache, a safe database migration. Each time the agent starts from a blank page, spends minutes and tokens, and often repeats the same subtle bugs.
 
-**12-Month Target (Q4 2027):** **100,000+ verified, anonymized coding recipes** spanning the top 25 developer stacks, connected natively to **Claude Code, Codex, Cursor, and any MCP client**, cutting median task time and token burn by **60%+** on repeatable engineering work while holding a **0% secret/PII leak rate** across continuous automated adversarial red-teaming.
+build-commons is a shared, open library of solved coding problems ("recipes") that coding agents can search. When a developer solves something and chooses to share it, build-commons removes secrets, personal details and company names **on their own machine**, shows them exactly what will be shared, and only then adds it to the library. The next person who asks their agent for something similar starts from that proven solution and only adapts the small part that is unique to them.
 
-### What Must Be True to Hit This
+The outcome we chase: **routine coding work that costs half as much time and tokens or less, without anyone giving up their privacy.**
 
-1. **Verifiable, non-handwavy privacy:** Developers will only opt in from real engineering work if local-first scrubbing (prefixes, assignments, DSNs, high-entropy strings, hostnames, git remotes, org package scopes, author headers, local paths), AST identifier rewriting, mandatory local diff previews, fail-closed server re-checks, and SHA-256 deletion tokens make leaking secrets structurally hard and provably tested on every PR.
-2. **Sub-second, zero-friction agent workflow:** One-command setup for Claude Code, Codex, and Cursor; <200ms hybrid retrieval with zero paid API keys required; local scrubbing of outbound search queries so private prompts never leak on lookup; and nonce-delimited untrusted-data framing enforcing delimiter integrity (retrieving a recipe grants zero authority to execute commands or invoke tools).
-3. **Living recipes, not dead snippets:** Recipes carry client-runnable verification contracts (never executed server-side), versioned lineages (`supersedes`), compatibility metadata, and community pass-rate attestations so agents inherit today's bug-fixed solution instead of stale boilerplate.
-4. **Open and self-hostable from day one:** Any team can run a private mirror under MIT while selectively pulling from and contributing back to the public commons.
+## Who it is for
 
-### Settled Product Decisions
+- **Developers using Claude Code, Codex or Cursor** who want their agent to start from a proven answer instead of guessing.
+- **Contributors** who want to build the privacy scanners, search, command-line tool and agent integration that make this safe.
+- Later, **teams** who want the same benefit privately, on their own server, and choose what to share publicly.
 
-Recorded from owner alignment (`2026-12-08`):
+## Where we are today (2026-12-08)
 
-- **North star & core unit:** Shared commons of anonymized coding recipes (`prompt/intent -> verified solution template + adaptation hints`) accessible via MCP for coding agents (owner: `2026-12-08-build-commons-build-commons-north-star-850152`).
-- **First users & integration:** Developers using Claude Code, Codex, and Cursor via an open-source MCP server and CLI with explicit opt-in capture by command or hook (owner: `2026-12-08-build-commons-build-commons-first-users-inte-a7d14d`).
-- **v0.1 proof bar:** Complete verifiable privacy loop—local anonymization before upload (enforcing the v0.1 detector suite + mandatory human preview), explicit opt-in, hybrid/semantic matching, and a demonstrably faster start from a prior solution than building from scratch (owner: `2026-12-08-build-commons-build-commons-v01-proof-6db1a1`).
-- **Explicitly out of scope:** Passive unconsented capture, server-side execution of untrusted third-party code, monetization/tokens, and non-technical chat support (owner: `2026-12-08-build-commons-build-commons-out-of-scope-5f3c3a`).
-- **Ambition bar:** Maintain an aggressive, concrete, outcome-first 12-month vision and four-quarter roadmap with contributor quests laddering directly up to it (owner: `2026-12-08-build-commons-build-commons-ambition-directi-b5db2b`).
+- **Works today:** the foundations. The recipe format with strict checks, protection against recipes that try to take over an agent (every recipe is fenced as untrusted data), private deletion tokens, the first database schema, automated tests on every change, and the full plan below.
+- **Does not exist yet:** the privacy scanners themselves, the shared library server, search, the command-line tool and the agent integration. Nothing is published anywhere yet. Building these is the work of the next three months, as open quests.
 
----
+## The next 3 months, planned week by week (2026-12-08 to 2027-03-07)
 
-## 12-Month Arc: Four Quarters of Observable Outcomes
+Every quest below is small enough for one person or one agent run to finish, has its own test, and is published on [Tanduna](https://tanduna.com) and in [`tanduna/quests.json`](tanduna/quests.json).
 
-### M0: Launch Foundation & Approved Privacy Architecture (2026-12-08)
-- **What ships:** Charter, hardened privacy/architecture design note reviewed by two independent model families, TypeScript + PostgreSQL monorepo scaffold, GitHub Actions CI, and 11 scoped contributor quests in `tanduna/quests.json` + GitHub issues.
-- **What a contributor can do:** Clone, run `npm run typecheck && npm test`, pick any quest from Tanduna or GitHub, and land a verified PR with zero paid API keys.
-- **Observable outcomes:** Design note approved cross-family; CI green on `main`; 11 quests validated by `tanduna/quests.test.ts` (disjoint scope paths, runnable test commands, contract files present).
+**Month 1 (December): privacy first.** Before anything can be shared, we must be able to prove it is clean. The first wave builds one scanner per kind of sensitive detail; the second joins them into a single scan that cleans a recipe, shows the author every change, and refuses it on their machine if anything is left.
 
-### Q1 (Months 1–3) — M1 (v0.1 -> v0.2): The Verifiable Privacy Loop & First Living Hive Mind
-- **What ships:**
-  - Local anonymizer v1 (prefixes, `password=`/`DB_PASS`/DSN assignments, high-entropy strings, emails, IPs, internal hostnames/domains, git remotes, `@org/` package scopes, copyright/author headers, local paths) + fail-closed `verifyCleanRecipe()` locally and on ingest.
-  - PostgreSQL + in-memory registry with SHA-256 deletion capability tokens (immediate live hard-delete; documented backup/PITR erasure window) and non-correlating request logging.
-  - Hybrid matching engine (structured stack/constraint filtering + normalized BM25/trigram scoring + optional local open-weights `pgvector` reranking, zero paid APIs).
-  - Explicit opt-in CLI (`preview`, `publish`, `search`, `delete`) and MCP server (`search_recipes`, `get_recipe`, `preview_anonymize`, `submit_recipe`) with per-response random-nonce untrusted-data boundaries.
-  - Native opt-in setup helpers and hooks for Claude Code, Codex, and Cursor, plus AST-aware proprietary identifier rewriting.
-- **What a user can do:** Connect `build-commons` to Claude Code, Codex, or Cursor in under 60 seconds; ask their agent to build a common feature and start from an existing recipe instead of a blank file; inspect the redacted local diff (documented detector suite) before opting in to publish their own recipe; delete any submission in one command.
-- **Observable outcomes:**
-  - Reproducible benchmark across 20 real coding tasks proves **>=40% reduction in tokens and elapsed steps** when starting from a matched recipe vs. from scratch.
-  - **0 leaks** across 100+ synthetic adversarial secret, PII, identifier, and prompt-injection canary tests in CI.
+- *Wave 1, Privacy scanners (Dec 8 to Dec 20, 11 quests):* every kind of sensitive detail the project promises to remove has its own tested scanner, plus the stack-name map for search and the 20 benchmark tasks.
+- *Wave 2, One scan that stops every leak (Dec 21 to Jan 3, 8 quests):* a recipe draft is scanned by every scanner at once, cleaned, shown to its author, and refused on their own machine if anything sensitive is left.
 
-### Q2 (Months 4–6) — M2 (v0.3 -> v0.4): Living Recipe Lineages, Verification Attestations & Public Seed Corpus
-- **What ships:**
-  - Versioned recipe lineages (`supersedes`, compatibility ranges, deprecation markers) so fixes to a recipe automatically flow to future agents.
-  - Client-side verification attestation receipts (developers/CI optionally publish signed pass/fail telemetry for a recipe version without uploading repository code).
-  - Static prompt-injection sanitizer, unsafe-code lint checks (obfuscated `eval`, shell-pipe downloads, suspicious egress), abuse quarantine, and third-party leak takedown workflow.
-  - Self-hostable HTTP/MCP public registry with ephemeral memory/edge rate limiting (no IP-to-recipe log correlation) and an initial seed corpus of **1,000+ verified open-source recipes**.
-- **What a user can do:** Query 1,000+ community recipes ranked by compatibility with their exact stack and recent local pass rates; publish an upgraded v2 of an outdated recipe; flag or quarantine a broken/suspicious recipe.
-- **Observable outcomes:**
-  - **>=1,000 active verified recipes** across TypeScript, Python, Go, Rust, SQL, and DevOps.
-  - **<200ms p95** hybrid retrieval latency on the public registry.
-  - Independent cross-family privacy and prompt-injection red-team audit passed with zero P0/P1 findings.
+**Month 2 (January): a home for recipes and a way to find them.** Recipes get a store that keeps no author identity and cannot be read once hidden or deleted, and a search that finds the right recipe from a plain request, measured against a test set.
 
-### Q3 (Months 7–9) — M3 (v0.5 -> v0.7): Multi-File Blueprints, Diff Extraction & Private Team Mirrors
-- **What ships:**
-  - Multi-file parameterized blueprints (vertical slices with file graphs, migrations, and test scaffolds—not just single snippets).
-  - `build-commons extract --from-pr`: converts a finished git branch/diff into an AST-anonymized, parameterized recipe candidate in one command for explicit human review.
-  - Local-first private team mirrors: teams host internal recipes on their own Postgres instance while seamlessly querying and selectively contributing to the public commons.
-  - Continuous adversarial privacy fuzzing in CI.
-- **What a user can do:** Turn any solved PR into a reusable anonymized blueprint in 30 seconds; compose multiple blueprints into an existing codebase from their coding agent; share patterns privately across their engineering org and upstream generic ones to the commons.
-- **Observable outcomes:**
-  - **15,000+ verified recipes** including multi-file blueprints.
-  - **>=55% measured speedup / token reduction** on multi-file feature benchmarks across Claude Code, Codex, and Cursor.
-  - **50+ active external open-source contributors** shipping recipes, language anonymizers, and editor adapters.
+- *Wave 3, A home for shared recipes (Jan 4 to Jan 17, 9 quests):* recipes can be stored, fetched, hidden and deleted with a private token, in memory or in Postgres, and the registry refuses unsafe input without keeping any of it.
+- *Wave 4, Finding the right recipe (Jan 18 to Jan 31, 8 quests):* a plain-language request plus a tech stack returns the most relevant recipes with reasons, and a test set measures how often the right one is in the top three.
 
-### Q4 (Months 10–12) — M4 (v1.0): The 100,000-Recipe Open Hive Mind
-- **What ships:**
-  - Frozen v1.0 Recipe & MCP Protocol specification with backward-compatibility guarantees.
-  - Federated / mirrored open data snapshots of the public commons (resilient, zero vendor lock-in, MIT/permissive).
-  - Automated dependency-freshness and CVE-impact deprecation sweeps flagging recipes that rely on vulnerable libraries.
-  - Public multi-agent benchmark suite publishing reproducible collective time/token savings.
-- **What a user can do:** Treat `build-commons` as default infrastructure in every coding agent—solving the bulk of repeatable infrastructure, integration, and boilerplate work by adapting battle-tested collective recipes in seconds with auditable privacy.
-- **Observable outcomes:**
-  - **100,000+ verified recipes** across the top 25 developer stacks.
-  - **60%+ median token and time reduction** on repeatable engineering tasks across the open benchmark suite.
-  - Continuous **0% secret/PII leak rate** under automated red-teaming and public canary verification.
+**Month 3 (February to early March): in the hands of developers and their agents.** The command-line tool and the agent connection turn the pieces into something people use, and the quarter ends with proof.
+
+- *Wave 5, Share and search from the terminal (Feb 1 to Feb 14, 10 quests):* a developer can preview, publish, search and delete recipes from the command line against a local registry, and nothing is sent before they confirm.
+- *Wave 6, Your coding agent asks the commons (Feb 15 to Feb 28, 8 quests):* Claude Code, Codex and Cursor can search, read, preview and (after confirmation) submit recipes through the MCP server, set up with one command.
+- *Wave 7, Proof: faster and leak-free (Mar 1 to Mar 7, 5 quests):* over 100 leak and injection canaries pass end to end, project names can be rewritten before sharing, and the benchmark plan and report are ready to measure the speed-up.
+
+## The next 12 months
+
+**Quarter 1 (Dec 2026 to Feb 2027): the private sharing loop works.** At the end of it, a developer can connect build-commons to Claude Code, Codex or Cursor in under a minute, search a local registry from their agent, and share a solution after seeing exactly what was removed; they can delete it later with a private token. Today none of this exists. Proof: more than 100 fake secrets never leak in automated tests, and the benchmark is ready to measure the speed-up (target: at least 40% fewer tokens and steps).
+
+**Quarter 2 (Mar to May 2027): a public library worth searching.** At the end of it, anyone can search a public registry of more than 1,000 checked recipes across TypeScript, Python, Go, Rust, SQL and DevOps, ranked by how well they fit their exact stack, in under 200 ms. Recipes have versions, so a fixed recipe replaces the broken one for everyone; broken or suspicious recipes can be reported and hidden; developers can publish signed "this worked for me" results without uploading their code. An outside privacy and prompt-injection review finds no serious issue.
+
+**Quarter 3 (Jun to Aug 2027): whole features, and private team libraries.** At the end of it, a developer can turn a finished pull request into a cleaned, reusable multi-file blueprint (code, migration and tests together) with one command, and a team can run its own private library on its own Postgres that also searches the public one and shares back only what they choose. Target: 15,000 recipes, 55% measured savings on multi-file features, 50 regular outside contributors.
+
+**Quarter 4 (Sep to Nov 2027): default infrastructure for coding agents.** At the end of it, build-commons is a stable, documented protocol (v1.0) any agent can rely on; the public library is mirrored openly so nobody depends on one host; recipes that rely on a vulnerable or outdated library are flagged automatically. Target: 100,000 verified recipes across the top 25 stacks, a 60% median cut in time and tokens on repeatable work in an open benchmark anyone can rerun, and still zero leaks under continuous automated attack.
+
+## In 3 years (end of 2029)
+
+build-commons is the shared memory of software engineering. Most routine work (integrations, data access, sign-in, CI, migrations) starts from a proven recipe instead of a blank page, and costs 70% less than it did in 2026. Millions of recipes and blueprints cover more than 100 languages and frameworks; every major coding agent connects to it in one click; thousands of companies run private libraries that sync with the public one. Recipes stay alive: when a library ships a breaking change or a security flaw, affected recipes are flagged and fixed versions reach every agent within a day. The recipe format is an open standard with independent governance, and yearly independent privacy audits are published in full.
+
+## In 5 years (end of 2031)
+
+Rebuilding a solved problem becomes rare. The commons is a public good, like open package registries are today: any developer anywhere, including students and small teams running small local models offline, starts from the best known solution, and billions of agent runs a year begin from a shared recipe, saving millions of developer-hours and a large share of the computing power now spent rediscovering the same answers. It is also the largest open, consent-based record of how software is actually built, used to teach and to test coding tools, and it still captures nothing without the author's explicit consent.
+
+## What must be true to get there
+
+1. **Privacy people can verify.** Developers will only share from real work if cleaning happens on their machine, they see every change before anything is sent, the server checks again and keeps nothing it refuses, and the tests that try to break this run on every change.
+2. **Faster than starting from scratch, measured.** One-command setup, search under 200 ms without paid AI services, and a public benchmark showing real savings.
+3. **Living recipes, not dead snippets.** Versions, fit information and "worked for me" results so agents inherit today's fixed solution, not last year's bug.
+4. **Open and self-hostable from day one.** MIT license; any team can run its own library.
+
+## Settled product decisions
+
+Recorded from the owner (2026-12-08):
+
+- **North star and core unit:** a shared commons of anonymized coding recipes (request to verified solution template plus adaptation hints), reachable over MCP by coding agents (owner: `2026-12-08-build-commons-build-commons-north-star-850152`).
+- **First users and integration:** developers using Claude Code, Codex and Cursor, through an open-source MCP server and CLI, sharing only by explicit command or opt-in hook (owner: `2026-12-08-build-commons-build-commons-first-users-inte-a7d14d`).
+- **v0.1 proof bar:** local anonymization before upload (the v0.1 detector suite plus mandatory human preview), explicit opt-in, semantic or hybrid matching, and a measurably faster start from a prior solution (owner: `2026-12-08-build-commons-build-commons-v01-proof-6db1a1`).
+- **Out of scope:** passive capture without consent, running submitted code on the server, monetization or tokens, and non-technical chat support (owner: `2026-12-08-build-commons-build-commons-out-of-scope-5f3c3a`).
+- **Ambition:** an aggressive, concrete, outcome-first vision with quests that ladder up to it (owner: `2026-12-08-build-commons-build-commons-ambition-directi-b5db2b`, `2026-12-08-tanduna-tanduna-oss-roadmap-depth-1ce3a8`).
+
+## Milestones
+
+| Milestone | When | Release | Observable outcome |
+|---|---|---|---|
+| M0 | 2026-12-08 (done) | foundation | Charter, reviewed privacy design, monorepo, CI, first quests |
+| M1 | Quarter 1 | v0.1 to v0.2 | Private sharing loop in CLI and MCP; 100+ canaries; benchmark ready |
+| M2 | Quarter 2 | v0.3 to v0.4 | Public registry with 1,000+ recipes, versions, reports, outside audit |
+| M3 | Quarter 3 | v0.5 to v0.7 | Multi-file blueprints, extract from a PR, private team libraries |
+| M4 | Quarter 4 | v1.0 | Stable protocol, open mirrors, 100,000 recipes, 60% savings |

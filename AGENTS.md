@@ -27,8 +27,9 @@ Repository rules and project context for coding agents and maintainers working o
   - `packages/mcp-server`: MCP server for Claude Code, Codex, and Cursor
   - `migrations/`: Versioned PostgreSQL SQL migrations
   - `packages/core/src/detectors/`: v0.1 privacy detectors, one file each, against the `Detector` contract in `types.ts`
-  - `tanduna/quests.json`: Scoped contributor quests for Tanduna, validated by `tanduna/quests.test.ts` (disjoint scope paths; protected files are never quest scope)
-  - `bench/`: Faster-start benchmark task specs (M1 proof)
+  - `tanduna/quests.json`: The quarter's plan for Tanduna (waves of one to two weeks, quests with instructions, scope paths and dependencies), validated by `tanduna/quests.test.ts` (two quests share a path only when one depends on the other; protected files are never quest scope)
+  - `bench/`: Faster-start benchmark task specs, seed recipes and runner (M1 proof)
+  - `docs/assets/`: Project images (Codex-generated, no text or logos); prompts and tools in `docs/assets/IMAGES.md`
 
 ## Workflow Rules
 

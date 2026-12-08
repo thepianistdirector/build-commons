@@ -4,7 +4,7 @@ Thank you for helping build an open, privacy-first commons of anonymized coding 
 
 ## Ways to Contribute
 
-1. **Pick up a Tanduna quest:** Browse open quests on [tanduna.com](https://tanduna.com), in [`tanduna/quests.json`](tanduna/quests.json), or in GitHub issues labeled `quest` and `good first issue`. Stay inside the quest's `scopePaths`; maintainers wire new detectors into the suite.
+1. **Pick up a Tanduna quest:** Browse open quests on [tanduna.com](https://tanduna.com), in [`tanduna/quests.json`](tanduna/quests.json), or in GitHub issues labeled `quest` and `good first issue`. Stay inside the quest's `scopePaths`, and check its `dependsOn` list: a quest can start once the quests it depends on are merged. Quests are grouped in waves of one to two weeks (see [ROADMAP.md](ROADMAP.md)).
 2. **Open a GitHub PR directly:** Check [ROADMAP.md](ROADMAP.md) and open issues first so your work aligns with current milestones and out-of-scope boundaries.
 
 ## Development Workflow
