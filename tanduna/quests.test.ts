@@ -81,6 +81,23 @@ const CANARY_CREATORS: Record<string, string> = {
   'packages/core/test/canaries/injection-canaries.test.ts': 'BC-Q56'
 };
 
+/** A scope path must be canonical, so aliases such as `a/./b` cannot evade path checks. */
+function isCanonicalPath(p: string): boolean {
+  return (
+    /^[A-Za-z0-9._@-]+(?:\/[A-Za-z0-9._@-]+)*$/.test(p) &&
+    p.split('/').every((seg) => seg !== '.' && seg !== '..')
+  );
+}
+
+/** Why `questId` may not claim `p` as a canary path, or null when it may. */
+function canaryViolation(questId: string, p: string): string | null {
+  if (!isCanonicalPath(p)) return `${p} is not a canonical relative path`;
+  if (p.startsWith(CANARY_DIR) && CANARY_CREATORS[p] !== questId) {
+    return `${p} is a reserved canary path`;
+  }
+  return null;
+}
+
 /** Every quest that must be merged before `id`, directly or transitively. */
 function ancestors(id: string, seen = new Set<string>()): Set<string> {
   for (const dep of byId.get(id)?.dependsOn ?? []) {
@@ -148,14 +165,26 @@ describe('tanduna/quests.json', () => {
     }
   });
 
+  it('uses only canonical relative scope paths', () => {
+    for (const q of file.quests) {
+      for (const p of q.scopePaths) expect(isCanonicalPath(p), `${q.id}: ${p}`).toBe(true);
+    }
+  });
+
   it('lets only the creating quest touch each protected privacy canary suite', () => {
     for (const q of file.quests) {
-      for (const p of q.scopePaths) {
-        if (p.startsWith(CANARY_DIR)) {
-          expect(CANARY_CREATORS[p], `${q.id}: ${p} is a reserved canary path`).toBe(q.id);
-        }
-      }
+      for (const p of q.scopePaths) expect(canaryViolation(q.id, p), q.id).toBeNull();
     }
+  });
+
+  it('rejects canary claims through path aliases or by a dependent quest', () => {
+    expect(canaryViolation('BC-Q57', 'packages/core/test/./canaries/corpus.ts')).not.toBeNull();
+    expect(canaryViolation('BC-Q57', 'packages/core/test/canaries//corpus.ts')).not.toBeNull();
+    expect(canaryViolation('BC-Q57', 'packages/core/test/x/../canaries/corpus.ts')).not.toBeNull();
+    expect(canaryViolation('BC-Q57', 'packages\\core\\test\\canaries\\corpus.ts')).not.toBeNull();
+    expect(canaryViolation('BC-Q57', 'packages/core/test/canaries/corpus.ts')).not.toBeNull();
+    expect(canaryViolation('BC-Q57', 'packages/core/test/canaries/new-suite.test.ts')).not.toBeNull();
+    expect(canaryViolation('BC-Q17', 'packages/core/test/canaries/corpus.ts')).toBeNull();
   });
 
   it('lets two quests share a path only when one must merge before the other', () => {

@@ -1519,18 +1519,18 @@
       "title": "`build-commons preview`: see the cleaned recipe before deciding",
       "objective": "Preview is the step that makes sharing safe and honest. This command loads a draft, cleans it, runs the final check and shows exactly what would be shared, all on the developer's machine, and saves the cleaned draft for publishing.",
       "instructions": [
-        "Create packages/cli/src/commands/preview.ts exporting `runPreview(args, io)` for `preview <folder>` and `preview <folder> --from-diff <file>`.",
+        "Create packages/cli/src/commands/preview.ts exporting `runPreview(args, io)` for `preview <folder>` and `preview <folder> --from-diff <file>`, plus `buildCleanDraft(folder, source)` that rebuilds the cleaned draft from its recorded source.",
         "The folder always supplies recipe.json metadata (loadDraftMetadata) and receives the output. Without --from-diff, template files come from loadDraftFolder; with --from-diff, they come from draftFilesFromDiff applied to the diff file.",
-        "Run anonymizeRecipe, verifyCleanRecipe and renderPreview, print the preview, and write the cleaned draft plus a SHA-256 of it to `<folder>/.build-commons/preview.json` in both modes.",
+        "Run anonymizeRecipe, verifyCleanRecipe and renderPreview, print the preview, and write `<folder>/.build-commons/preview.json` holding the cleaned draft, its SHA-256, and a `source` record: `{ mode: 'folder' }` or `{ mode: 'diff', diffPath, diffSha256 }` (local only, never sent). The same format with `{ mode: 'staged' }` is used by drafts staged from the MCP server.",
         "Exit 0 when clean, 3 when the final check fails (print categories and fields only), 1 on input errors; never use the network. Write packages/cli/test/preview.test.ts first with injected io."
       ],
       "roadmapMilestone": "M1",
       "laddersUpTo": "v0.1 bar: mandatory local preview before publish.",
       "acceptanceCriteria": [
         "In folder mode and in diff mode, a draft with a synthetic secret prints a preview without the secret on the cleaned side and writes preview.json into the given folder.",
-        "A draft that stays unclean exits 3 and writes no preview.json.",
-        "The command makes no network calls (fetch is not provided in io and the test asserts it was never needed).",
-        "Output ends with the 'Nothing has been sent' notice."
+        "preview.json records the source mode, and in diff mode the diff path and its SHA-256.",
+        "`buildCleanDraft(folder, source)` reproduces the same draft hash from unchanged inputs and a different hash when the folder files or the diff change.",
+        "A draft that stays unclean exits 3 and writes no preview.json; the command makes no network calls and ends with the 'Nothing has been sent' notice."
       ],
       "scopePaths": [
         "packages/cli/src/commands/preview.ts",
@@ -1558,18 +1558,18 @@
       "title": "`build-commons publish`: share only after an explicit yes",
       "objective": "Publishing must be a clear, deliberate act by a person. This command publishes only a fresh, unchanged preview after the author types a short code shown with that preview in an interactive terminal, sends only the hash of a new deletion token, and keeps the token privately on the author's machine.",
       "instructions": [
-        "Create packages/cli/src/token-store.ts (save, read and remove tokens in `~/.config/build-commons/tokens.json` with file mode 0600; path injectable) and packages/cli/src/commands/publish.ts exporting `runPublish(args, io)`.",
-        "Require preview.json whose stored hash matches the current cleaned draft; otherwise ask the user to run preview again.",
-        "Show the preview summary and a short confirmation code (the first 8 hex characters of the preview hash) and require the person to type it in an interactive terminal (stdin is a TTY); refuse when stdin is not a TTY. There is no --yes flag. Then generate a token with generateDeletionToken, send only hashDeletionToken(token) with the recipe via the registry client, save the token, and print the id and where the token is stored.",
-        "Write packages/cli/test/publish.test.ts first with injected io, fake client and temp token path."
+        "Create packages/cli/src/token-store.ts (save, read and remove tokens in `~/.config/build-commons/tokens.json` with file mode 0600; path injectable) and packages/cli/src/commands/publish.ts exporting `runPublish(args, io)` for `publish <folder>`.",
+        "Freshness: read preview.json; for mode 'folder' or 'diff', rebuild the draft with buildCleanDraft from the recorded source (and the diff's current SHA-256) and refuse unless the hash equals the recorded one; for mode 'staged', recompute the hash of the stored draft and re-run verifyCleanRecipe. Any mismatch is refused with zero client calls.",
+        "Print the complete cleaned recipe that will be sent (every field and every file in full, no summary), then a short confirmation code (the first 8 hex characters of the draft hash), and require the person to type it in an interactive terminal (stdin is a TTY); refuse when stdin is not a TTY. There is no --yes flag.",
+        "After confirmation, generate a token with generateDeletionToken and send exactly the displayed draft bytes plus hashDeletionToken(token) via the registry client; save the token and print the id and where the token is stored. Write packages/cli/test/publish.test.ts first with injected io, a fake client and a temp token path."
       ],
       "roadmapMilestone": "M1",
       "laddersUpTo": "v0.1 bar: explicit opt-in publish with a local deletion capability token.",
       "acceptanceCriteria": [
         "Without the correct typed code, or when stdin is not a TTY, no client call is made.",
-        "A stale or edited preview is refused; a preview written by `preview <folder> --from-diff <file>` publishes correctly.",
-        "The request carries only the token hash; the raw token is saved locally with mode 0600 and never printed in full.",
-        "A refused publish (privacy) prints categories only and saves no token."
+        "Folder mode and diff mode: an edited file or a changed diff after preview is refused with zero client calls; an unchanged source publishes exactly the reviewed draft.",
+        "Staged mode (the folder format the MCP submit tool writes): the full cleaned recipe is printed before the code prompt, and the bytes sent equal the printed draft; a tampered staged draft is refused with zero client calls.",
+        "The request carries only the token hash; the raw token is saved locally with mode 0600 and never printed in full; a privacy refusal prints categories only and saves no token."
       ],
       "scopePaths": [
         "packages/cli/src/token-store.ts",
@@ -1723,7 +1723,7 @@
       "acceptanceCriteria": [
         "Every search and get result contains a fresh nonce boundary and the notice line.",
         "preview_anonymize and submit_recipe never call the registry client, including when called directly without a prior preview and when the draft differs from an earlier preview.",
-        "submit_recipe writes a staged folder whose preview.json is accepted by the publish command's freshness check, and refuses an unclean draft without writing anything.",
+        "submit_recipe writes a staged folder (`source: { mode: 'staged' }`) that the publish command accepts, prints in full and sends byte-for-byte after the person types the code (checked end to end with publish's injected io), and refuses an unclean draft without writing anything.",
         "Invalid inputs return errors that do not echo the input."
       ],
       "scopePaths": [
@@ -2192,19 +2192,19 @@
       "size": "S",
       "difficulty": "easy",
       "title": "Replace your project's names in the preview before sharing",
-      "objective": "Name rewriting only protects people if it runs on every share. This quest applies it inside `build-commons preview`, using the names the author lists in their draft folder or on the command line, so the preview, the staged draft and anything published never contain them.",
+      "objective": "Name rewriting only protects people if it runs on every share. This quest applies it inside the preview pipeline, using the names the author lists in their draft folder, so the preview, the staged draft, the publish freshness check and anything published all use the same rewritten draft and never contain those names.",
       "instructions": [
-        "In packages/cli/src/commands/preview.ts, collect private names from recipe.json `privateNames` (loadDraftMetadata) and from repeatable `--private-name <name>` flags.",
-        "Run rewriteRecipeIdentifiers on the draft before anonymizeRecipe, add the rewrite count to the printed summary, and never write the private names into preview.json.",
-        "Write packages/cli/test/preview-private-names.test.ts first; keep packages/cli/test/preview.test.ts green."
+        "In packages/cli/src/commands/preview.ts, read private names from recipe.json `privateNames` (loadDraftMetadata) inside buildCleanDraft, so preview and publish's freshness rebuild apply the same rewriting.",
+        "Run rewriteRecipeIdentifiers on the draft before anonymizeRecipe, add the rewrite count to the printed summary, and never write the private names (or a list of them) into preview.json.",
+        "Write packages/cli/test/preview-private-names.test.ts first; keep packages/cli/test/preview.test.ts and packages/cli/test/publish.test.ts green."
       ],
       "roadmapMilestone": "M1",
       "laddersUpTo": "Q1 roadmap: proprietary identifier rewriting applied before preview and confirmation.",
       "acceptanceCriteria": [
         "With privateNames ['acme billing'] in recipe.json, no spelling of the name appears in the printed preview's cleaned side or in preview.json.",
-        "--private-name works the same and can be repeated.",
-        "preview.json never contains the list of private names.",
-        "The existing preview tests still pass."
+        "Editing privateNames after preview makes buildCleanDraft produce a different hash, so publish refuses the stale preview.",
+        "preview.json never contains the private names.",
+        "The existing preview and publish tests still pass."
       ],
       "scopePaths": [
         "packages/cli/src/commands/preview.ts",
@@ -2215,6 +2215,7 @@
       "dependsOn": [
         "BC-Q40",
         "BC-Q42",
+        "BC-Q43",
         "BC-Q55"
       ],
       "labels": [
