@@ -12,7 +12,7 @@
         "packages/core/src/detectors/email.ts exports `emailDetector: Detector` with id \"email\" and category \"emailsRedacted\" (contract in packages/core/src/detectors/types.ts).",
         "Finds plain, plus-addressed, subdomain and quoted-in-code emails (e.g. inside a JS string or a YAML value).",
         "Does not flag npm scopes such as `@types/node`, decorators such as `@Injectable()`, or `user@host` git SSH remotes (those belong to the git-remote detector).",
-        "The test calls `expectDetectorContract` from packages/core/test/detectors/helpers.ts with at least 6 positive and 6 negative samples, all synthetic (use example.com / example.org only)."
+        "The test calls `expectDetectorContract` from packages/core/test/detectors/helpers.ts (positive samples declare exact expected spans; `spanOf` helps) with at least 6 positive and 6 negative samples, all synthetic (use example.com / example.org only)."
       ],
       "scopePaths": [
         "packages/core/src/detectors/email.ts",
@@ -34,8 +34,8 @@
         "packages/core/src/detectors/ip-address.ts exports `ipAddressDetector: Detector` with id \"ip-address\" and category \"ipAddressesRedacted\".",
         "Finds dotted IPv4 (with or without :port and /cidr) and full, compressed (`::`) and IPv4-mapped IPv6 addresses.",
         "Does not flag semantic versions (`1.2.3`, `10.0.0-beta`), dates, or octets above 255 such as `999.1.1.1`.",
-        "Loopback (`127.0.0.1`, `::1`) and unspecified (`0.0.0.0`) addresses are not flagged; document that choice in a one-line comment.",
-        "The test uses `expectDetectorContract` with at least 8 positive and 8 negative samples, using documentation ranges only (192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24, 2001:db8::/32)."
+        "Every IP address is flagged, including loopback (`127.0.0.1`, `::1`) and unspecified (`0.0.0.0`, `::`) addresses, as AGENTS.md invariant 2 lists IPv4/IPv6 addresses without exceptions; include them as positive cases.",
+        "The test uses `expectDetectorContract` with at least 8 positive samples (exact spans) and 8 negatives; fixtures use only documentation ranges (192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24, 2001:db8::/32) plus the loopback and unspecified literals."
       ],
       "scopePaths": [
         "packages/core/src/detectors/ip-address.ts",
@@ -121,7 +121,7 @@
       "laddersUpTo": "M1 local anonymizer v1 and the 0% secret-leak target: known-prefix secrets are the first line of the fail-closed suite.",
       "acceptanceCriteria": [
         "packages/core/src/detectors/secret-prefix.ts exports `secretPrefixDetector: Detector` with id \"secret-prefix\" and category \"secretsRedacted\".",
-        "Covers at least: AWS access key ids, GitHub classic and fine-grained tokens, GitLab PATs, Slack bot/user tokens, Stripe live/test secret keys, Google API keys, OpenAI/Anthropic-style `sk-` keys, npm tokens, and PEM `-----BEGIN ... PRIVATE KEY-----` blocks (whole block is one finding).",
+        "Covers at least: AWS access key ids, GitHub classic and fine-grained tokens, GitLab PATs, Slack bot/user tokens, Stripe live/test secret keys, Google API keys, OpenAI/Anthropic-style `sk-` keys, npm tokens, and PEM `-----BEGIN ... PRIVATE KEY-----` blocks (the whole block, BEGIN to END line, is exactly one finding; the test asserts that span).",
         "Canary tokens in the test are assembled at runtime from fragments (e.g. `'gh' + 'p_' + 'X'.repeat(36)`) so this repository never contains a string that real secret scanners or GitHub push protection would flag.",
         "Does not flag the bare prefixes in prose or docs (`set your ghp_ token`), UUIDs, or git SHAs.",
         "The test uses `expectDetectorContract` with at least one positive sample per covered provider and 8 negatives."
@@ -144,9 +144,10 @@
       "laddersUpTo": "M1 local anonymizer v1: `password=`/`secret=`/`DB_PASS`/DSN assignments are a named v0.1 detector category.",
       "acceptanceCriteria": [
         "packages/core/src/detectors/credential-assignment.ts exports `credentialAssignmentDetector: Detector` with id \"credential-assignment\" and category \"credentialAssignmentsRedacted\".",
-        "Finds assignments in .env, shell export, YAML, JSON, TOML, JS/TS and Python forms where the key contains password, passwd, pwd, secret, token, api_key, apikey, private_key, client_secret, db_pass or auth; the finding covers the value only, not the key.",
+        "Finds assignments in .env, shell export, YAML, JSON, TOML, JS/TS and Python forms where the key contains password, passwd, pwd, secret, token, api_key, apikey, private_key, client_secret, db_pass or auth; the finding covers exactly the value (without surrounding quotes), not the key; tests assert those exact spans.",
         "Finds DSNs such as `postgres://`, `mysql://`, `mongodb+srv://`, `redis://` and `amqp://` that carry a password, and JDBC/ADO.NET strings with `Password=`.",
-        "Does not flag placeholder values (`\"\"`, `changeme`, `<your-password>`, `${DB_PASSWORD}`, `process.env.DB_PASS`, `os.environ[\"X\"]`), or type annotations like `password: string`.",
+        "Literal values are always flagged, including weak defaults such as `changeme`, `admin` or `password123` (they can be live credentials).",
+        "Does not flag empty values (`\"\"`), angle-bracket placeholders (`<your-password>`), environment-variable references (`${DB_PASSWORD}`, `process.env.DB_PASS`, `os.environ[\"X\"]`), or type annotations like `password: string`.",
         "The test uses `expectDetectorContract` with at least 10 positive and 10 negative samples."
       ],
       "scopePaths": [
@@ -190,7 +191,8 @@
       "acceptanceCriteria": [
         "packages/core/src/detectors/network-identity.ts exports three detectors: `credentialedUrlDetector` (id \"credentialed-url\", category \"credentialedUrlsRedacted\"), `gitRemoteDetector` (id \"git-remote\", category \"gitRemotesRedacted\") and `internalHostDetector` (id \"internal-host\", category \"internalHostsRedacted\").",
         "credentialed-url finds `scheme://user:pass@host` and `?token=`/`?access_token=`/`?sig=` query secrets; git-remote finds `git@host:org/repo.git`, `ssh://git@...` and `https://<host>/<org>/<repo>.git`; internal-host finds hosts ending in .internal, .corp, .local, .lan, .intranet, .home.arpa and single-label hosts in URLs (`http://jenkins:8080`).",
-        "Does not flag `https://github.com/<public-docs-path>` without `.git`, `localhost`, `example.com`/`example.org`/`.test`/`.invalid` hosts, or package registry URLs.",
+        "credentialed-url flags credentials on any host, including example.com and package registry URLs (at least one positive case such as `https://user:pass@example.com/`); its negatives are URLs without userinfo or secret query parameters.",
+        "git-remote does not flag `https://github.com/<org>/<repo>` documentation links without `.git`; internal-host does not flag `localhost`, `example.com`/`example.org`, `.test`/`.invalid` hosts, or public package registry hosts.",
         "The test uses `expectDetectorContract` once per detector with at least 5 positive and 5 negative samples each."
       ],
       "scopePaths": [

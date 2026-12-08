@@ -93,7 +93,11 @@ describe('tanduna/quests.json', () => {
   });
 
   it('references only contract files that exist in the repo', () => {
-    for (const rel of ['packages/core/src/detectors/types.ts', 'packages/core/src/schema.ts']) {
+    for (const rel of [
+      'packages/core/src/detectors/types.ts',
+      'packages/core/src/schema.ts',
+      'packages/core/test/detectors/helpers.ts'
+    ]) {
       expect(existsSync(path.join(repoRoot, rel)), rel).toBe(true);
     }
   });
