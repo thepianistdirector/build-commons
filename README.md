@@ -18,7 +18,7 @@
 
 ## Roadmap at a glance
 
-- **Next 3 months (to 2027-03-07):** December, privacy first (one scanner per kind of sensitive detail, then one scan that refuses any leak); January, a store for recipes and a search that finds the right one; February, the command-line tool and one-command setup for Claude Code, Codex and Cursor, ending with end-to-end leak tests and the benchmark. Seven waves, 60 quests.
+- **Next 3 months (to 2027-03-01):** six two-week waves and 61 quests. December, privacy first (one scanner per kind of sensitive detail, then one scan that refuses any leak); January, a safe store for recipes and a search that finds the right one; February, the command-line tool and one-command setup for Claude Code, Codex and Cursor, ending with end-to-end leak tests.
 - **12 months:** a public library of 100,000 checked recipes across the top 25 stacks, cutting time and tokens on repeatable work by 60%, with zero leaks under continuous automated attack.
 - **3 and 5 years:** the shared memory of software engineering, where rebuilding a solved problem becomes rare.
 
