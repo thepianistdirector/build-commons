@@ -1,0 +1,81 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Typecheck, build & test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build
+      - run: npm rebuild @build-commons/cli && test "$(npx --no-install build-commons --version)" = "0.0.1"
+      - run: npm test
+
+  migrations:
+    name: PostgreSQL migration smoke test
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: commons
+          POSTGRES_PASSWORD: commons_test_password
+          POSTGRES_DB: build_commons_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply migrations and verify schema invariants
+        env:
+          PGPASSWORD: commons_test_password
+        run: |
+          psql -h 127.0.0.1 -U commons -d build_commons_test -v ON_ERROR_STOP=1 -f migrations/001_init.sql
+          psql -h 127.0.0.1 -U commons -d build_commons_test -v ON_ERROR_STOP=1 <<'SQL'
+          INSERT INTO recipes (
+            id, intent, stack, constraints, template_files, deletion_token_hash
+          ) VALUES (
+            '0193f1a2-7b3c-7000-8000-000000000001',
+            'Add cursor-based pagination to a PostgreSQL query helper',
+            ARRAY['typescript', 'node22', 'postgres'],
+            ARRAY['no-orm'],
+            '[{"path":"src/page.ts","content":"export const limit = 50;"}]'::jsonb,
+            repeat('a', 64)
+          );
+
+          DO $$
+          BEGIN
+            INSERT INTO recipes (
+              id, intent, stack, template_files, deletion_token_hash
+            ) VALUES (
+              '0193f1a2-7b3c-7000-8000-000000000002',
+              'Invalid hash should fail constraint check cleanly',
+              ARRAY['typescript'],
+              '[{"path":"a.ts","content":"x"}]'::jsonb,
+              'not-a-sha256'
+            );
+            RAISE EXCEPTION 'Expected invalid deletion_token_hash to be rejected';
+          EXCEPTION WHEN check_violation THEN
+            NULL;
+          END $$;
+
+          UPDATE recipes SET status = 'quarantined' WHERE id = '0193f1a2-7b3c-7000-8000-000000000001';
+          DELETE FROM recipes WHERE id = '0193f1a2-7b3c-7000-8000-000000000001';
+          SQL

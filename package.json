@@ -1,0 +1,27 @@
+{
+  "name": "build-commons",
+  "version": "0.0.1",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "tsc -b --force && node -e \"import('node:fs').then(f=>f.chmodSync('packages/cli/dist/index.js',0o755))\"",
+    "typecheck": "tsc -b --emitDeclarationOnly",
+    "test": "vitest run",
+    "test:core": "vitest run packages/core/test",
+    "test:registry": "vitest run packages/registry/test",
+    "test:cli": "vitest run packages/cli/test",
+    "test:mcp": "vitest run packages/mcp-server/test"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  }
+}
