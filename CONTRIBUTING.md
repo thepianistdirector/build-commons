@@ -4,16 +4,17 @@ Thank you for helping build an open, privacy-first commons of anonymized coding 
 
 ## Ways to Contribute
 
-1. **Pick up a Tanduna quest:** Browse open quests on [tanduna.com](https://tanduna.com), in `tanduna/quests.json` (once scaffolded), or in GitHub issues labeled `quest` and `good first issue`.
+1. **Pick up a Tanduna quest:** Browse open quests on [tanduna.com](https://tanduna.com), in [`tanduna/quests.json`](tanduna/quests.json), or in GitHub issues labeled `quest` and `good first issue`. Stay inside the quest's `scopePaths`; maintainers wire new detectors into the suite.
 2. **Open a GitHub PR directly:** Check [ROADMAP.md](ROADMAP.md) and open issues first so your work aligns with current milestones and out-of-scope boundaries.
 
 ## Development Workflow
 
 1. Fork or branch from `main` using a descriptive branch name (e.g., `feat/entropy-scanner` or `fix/path-redaction`).
 2. **Start with a failing test:** Add a test covering the intended behavior or bug fix, verify it fails before your change, and keep the smallest change that makes it pass.
-3. **Respect privacy invariants:** Review [AGENTS.md](AGENTS.md). Never commit real secrets, tokens, or personal data—use clearly fake, deterministic canary strings in privacy tests.
+3. **Respect privacy invariants:** Review [AGENTS.md](AGENTS.md). Never commit real secrets, tokens, or personal data—use clearly fake, deterministic canary strings in privacy tests (example.com, documentation IP ranges, and secret-shaped canaries assembled from fragments at runtime so scanners never see a real-looking token in the repo).
 4. **Run checks before opening your PR:**
-   - Typecheck and unit/integration tests (documented in `README.md` once the workspace scaffold lands).
+   - `npm ci && npm run typecheck && npm run build && npm test` (Node.js 22+), or the quest's own `testCommand`. CI runs the same on GitHub's free `ubuntu-latest` runners.
+   - Detector quests must pass `expectDetectorContract` from `packages/core/test/detectors/helpers.ts`.
    - Keep PRs focused and small (ideally under ~600 changed lines).
 5. **Describe proof in your PR body:** Include the problem, the solution, commands run, and before/after test output.
 

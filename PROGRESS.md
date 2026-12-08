@@ -1,14 +1,23 @@
 # Progress
 
-## Current State
+## Current State (2026-12-08)
 
-- **Active milestone:** M0 — Launch Foundation & Approved Privacy Architecture
-- **Tracking issue:** [#1 — Roadmap execution tracker: launch readiness & v0.1 foundation](https://github.com/thepianistdirector/build-commons/issues/1)
-- **Completed:**
-  - Owner product interview completed and decisions recorded (`2026-12-08`): north star, first users/integration, v0.1 proof bar, out-of-scope boundaries, and 12-month ambition directive.
-  - `T1` (PR #2, merged `b8776b8`): Project charter (`README.md`, `ROADMAP.md`, `AGENTS.md`, `CONTRIBUTING.md`, `PROGRESS.md`, `BLOCKERS.md`), hardened `review-bound` gate + `.github/review-models.json`, and cross-family approved One-Page Privacy & Architecture Design Note.
-- **In progress:**
-  - `T2`: TypeScript + PostgreSQL monorepo scaffold (`packages/core`, `packages/registry`, `packages/cli`, `packages/mcp-server`), canonical Recipe & SearchQuery Zod schemas, random-nonce untrusted-data framing, SHA-256 deletion token helpers, `migrations/001_init.sql`, and free `ubuntu-latest` GitHub Actions CI.
-- **Up next:**
-  - `T3`: Tanduna launch quests (`tanduna/quests.json`) and matching GitHub issues (`quest` / `good first issue`).
-  - `T4`–`T7`: Core v0.1 anonymizer, registry + deletion tokens, hybrid matcher, CLI, and MCP server.
+- **Active milestone:** M1 (v0.1) — the verifiable privacy loop. M0 (launch foundation) is done once T3 merges.
+- **Tracking issue:** [#1 — Roadmap execution tracker](https://github.com/thepianistdirector/build-commons/issues/1)
+
+### Done
+- Owner product interview and decisions recorded: north star, first users/integration, v0.1 proof bar, out-of-scope, ambition directive.
+- PR #2 (T1): charter, 12-month roadmap, `AGENTS.md`, `CONTRIBUTING.md`, hardened `review-bound` gate, privacy/architecture design note (approved by Opus 5.5 and GPT-6.2 Astra).
+- PR #3 (T2): TypeScript monorepo (`core`, `registry`, `cli`, `mcp-server`), strict recipe/search schemas (UUIDv7 ids, counts-only anonymization report, safe template paths, public recipe view without token hash), nonce-framed untrusted output, SHA-256 deletion tokens, `migrations/001_init.sql`, CI on `ubuntu-latest`.
+
+### In progress
+- T3 (sync, not a feature task): 11 Tanduna quests (`tanduna/quests.json` + GitHub issues), detector contract (`packages/core/src/detectors/types.ts`) and shared contract test helper, launch-ready README/CONTRIBUTING.
+
+### Stopped here (owner scope rule, 2026-12-08 ~14:30Z)
+Work pauses after T3 until Lucas sets the next scope. The items below are the planned next tasks, not in progress.
+
+### Up next
+- T4: fail-closed anonymizer pipeline (`redact()` + `verifyCleanRecipe()`) that runs every registered detector, plus the protected privacy canary suite; detectors land through quests.
+- T5: Postgres + in-memory registry store with fail-closed ingest gate and deletion.
+- T6: hybrid matching (structured filter + trigram/BM25), using the stack-alias map.
+- T7: live CLI (`preview`, `publish`, `search`, `delete`) and MCP stdio transport.
