@@ -1,7 +1,7 @@
 name: review-bound
 
 on:
-  pull_request:
+  pull_request_target:
     types: [opened, synchronize, reopened, edited]
   issue_comment:
     types: [created, edited, deleted]
@@ -14,7 +14,7 @@ permissions:
 jobs:
   verify:
     if: >-
-      github.event_name == 'pull_request' ||
+      github.event_name == 'pull_request_target' ||
       (github.event_name == 'issue_comment' && github.event.issue.pull_request != null)
     runs-on: ubuntu-latest
     steps:
@@ -23,7 +23,7 @@ jobs:
         with:
           script: |
             const { owner, repo } = context.repo;
-            const prNumber = context.eventName === 'pull_request'
+            const prNumber = context.eventName === 'pull_request_target'
               ? context.payload.pull_request.number
               : context.payload.issue.number;
 
@@ -35,24 +35,17 @@ jobs:
 
             const headSha = pr.head.sha;
             const baseRef = pr.base.ref;
-            const isFork = pr.head.repo && pr.head.repo.full_name !== `${owner}/${repo}`;
 
             async function report(state, description) {
               const trimmed = description.slice(0, 140);
-              if (!isFork) {
-                try {
-                  await github.rest.repos.createCommitStatus({
-                    owner,
-                    repo,
-                    sha: headSha,
-                    state,
-                    context: 'review-bound',
-                    description: trimmed,
-                  });
-                } catch (err) {
-                  core.warning(`Could not set commit status: ${err.message}`);
-                }
-              }
+              await github.rest.repos.createCommitStatus({
+                owner,
+                repo,
+                sha: headSha,
+                state,
+                context: 'review-bound',
+                description: trimmed,
+              });
               if (state !== 'success') {
                 core.setFailed(trimmed);
               } else {
@@ -61,6 +54,8 @@ jobs:
             }
 
             // Load model allowlist from the PR base branch so a PR cannot edit its own allowlist.
+            // Because this workflow triggers on pull_request_target/issue_comment without checking
+            // out PR code, both the gate logic and allowlist come strictly from the base branch.
             let allowlist;
             try {
               const { data: file } = await github.rest.repos.getContent({
