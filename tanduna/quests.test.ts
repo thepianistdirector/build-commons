@@ -22,7 +22,7 @@ const QuestSchema = z
   .object({
     id: z.string().regex(/^BC-Q\d{2}$/),
     wave: z.string().regex(/^W\d+$/),
-    size: z.enum(['S', 'M']),
+    size: z.enum(['S', 'M', 'L']),
     title: z.string().min(10).max(100),
     objective: z.string().min(40),
     instructions: z.array(z.string().min(20)).min(3).optional(),
@@ -68,9 +68,14 @@ const ALLOWED_SCOPE_PREFIXES = [
   'packages/cli/test/',
   'packages/mcp-server/src/',
   'packages/mcp-server/test/',
-  'packages/mcp-server/package.json',
   'bench/'
 ];
+// Single files a quest may edit, matched exactly (never as a prefix).
+const ALLOWED_SCOPE_FILES = ['packages/mcp-server/package.json', 'docs/quickstart.md'];
+
+function isAllowedScopePath(p: string): boolean {
+  return ALLOWED_SCOPE_FILES.includes(p) || ALLOWED_SCOPE_PREFIXES.some((prefix) => p.startsWith(prefix));
+}
 
 // Privacy canary suites are protected once added: only the quest that creates each file
 // may list it, and no other quest may claim anything under the canary directory.
@@ -78,7 +83,7 @@ const CANARY_DIR = 'packages/core/test/canaries/';
 const CANARY_CREATORS: Record<string, string> = {
   'packages/core/test/canaries/corpus.ts': 'BC-Q17',
   'packages/core/test/canaries/leak-canaries.test.ts': 'BC-Q17',
-  'packages/core/test/canaries/injection-canaries.test.ts': 'BC-Q56'
+  'packages/core/test/canaries/injection-canaries.test.ts': 'BC-Q83'
 };
 
 /** A scope path must be canonical, so aliases such as `a/./b` cannot evade path checks. */
@@ -157,12 +162,17 @@ describe('tanduna/quests.json', () => {
     for (const q of file.quests) {
       for (const p of q.scopePaths) {
         expect(p.includes('..'), `${q.id}: ${p}`).toBe(false);
-        expect(
-          ALLOWED_SCOPE_PREFIXES.some((prefix) => p.startsWith(prefix)),
-          `${q.id}: ${p} is outside allowed quest scope`
-        ).toBe(true);
+        expect(isAllowedScopePath(p), `${q.id}: ${p} is outside allowed quest scope`).toBe(true);
       }
     }
+  });
+
+  it('matches single-file scope entries exactly, not as prefixes', () => {
+    expect(isAllowedScopePath('docs/quickstart.md')).toBe(true);
+    expect(isAllowedScopePath('docs/quickstart.md.bak')).toBe(false);
+    expect(isAllowedScopePath('docs/quickstart.mdx')).toBe(false);
+    expect(isAllowedScopePath('packages/mcp-server/package.json.orig')).toBe(false);
+    expect(isAllowedScopePath('docs/other.md')).toBe(false);
   });
 
   it('uses only canonical relative scope paths', () => {
@@ -178,13 +188,14 @@ describe('tanduna/quests.json', () => {
   });
 
   it('rejects canary claims through path aliases or by a dependent quest', () => {
-    expect(canaryViolation('BC-Q57', 'packages/core/test/./canaries/corpus.ts')).not.toBeNull();
-    expect(canaryViolation('BC-Q57', 'packages/core/test/canaries//corpus.ts')).not.toBeNull();
-    expect(canaryViolation('BC-Q57', 'packages/core/test/x/../canaries/corpus.ts')).not.toBeNull();
-    expect(canaryViolation('BC-Q57', 'packages\\core\\test\\canaries\\corpus.ts')).not.toBeNull();
-    expect(canaryViolation('BC-Q57', 'packages/core/test/canaries/corpus.ts')).not.toBeNull();
-    expect(canaryViolation('BC-Q57', 'packages/core/test/canaries/new-suite.test.ts')).not.toBeNull();
+    expect(canaryViolation('BC-Q83', 'packages/core/test/./canaries/corpus.ts')).not.toBeNull();
+    expect(canaryViolation('BC-Q83', 'packages/core/test/canaries//corpus.ts')).not.toBeNull();
+    expect(canaryViolation('BC-Q83', 'packages/core/test/x/../canaries/corpus.ts')).not.toBeNull();
+    expect(canaryViolation('BC-Q83', 'packages\\core\\test\\canaries\\corpus.ts')).not.toBeNull();
+    expect(canaryViolation('BC-Q83', 'packages/core/test/canaries/corpus.ts')).not.toBeNull();
+    expect(canaryViolation('BC-Q83', 'packages/core/test/canaries/new-suite.test.ts')).not.toBeNull();
     expect(canaryViolation('BC-Q17', 'packages/core/test/canaries/corpus.ts')).toBeNull();
+    expect(canaryViolation('BC-Q83', 'packages/core/test/canaries/injection-canaries.test.ts')).toBeNull();
   });
 
   it('lets two quests share a path only when one must merge before the other', () => {
@@ -205,11 +216,15 @@ describe('tanduna/quests.json', () => {
     }
   });
 
-  it('points each test command at a test file inside the quest scope', () => {
+  it('points each test command only at test files inside the quest scope', () => {
     for (const q of file.quests) {
-      const target = q.testCommand.slice('npx vitest run '.length).trim();
-      expect(q.scopePaths, q.id).toContain(target);
-      expect(target.endsWith('.test.ts'), q.id).toBe(true);
+      const targets = q.testCommand.slice('npx vitest run '.length).trim().split(/\s+/);
+      expect(targets.length, q.id).toBeGreaterThan(0);
+      expect(new Set(targets).size, `${q.id} repeats a test file`).toBe(targets.length);
+      for (const target of targets) {
+        expect(q.scopePaths, q.id).toContain(target);
+        expect(target.endsWith('.test.ts'), `${q.id}: ${target}`).toBe(true);
+      }
     }
   });
 

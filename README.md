@@ -14,11 +14,11 @@
 
 **Works today:** the foundations. A strict recipe format, a helper that wraps each recipe in a random per-response fence labelled as untrusted data (it guarantees where a recipe starts and ends; it does not by itself make an agent ignore what is inside), private deletion tokens, the first database schema, automated tests on every change, and a three-month plan of open quests.
 
-**Not yet:** the privacy scanners and cleaning, the library server, sharing, search, the command-line tool and the agent connection. Nothing is published to a public library yet. These are being built now, in the open, as small quests.
+**Not yet:** the privacy scanners and cleaning, the library server, sharing, search, the command-line tool and the agent connection. Nothing is published to a public library yet. These are being built now, in the open, as quests.
 
 ## Roadmap at a glance
 
-- **Next 3 months (to 2027-03-01):** six two-week waves and 61 quests. December, privacy first (one scanner per kind of sensitive detail, then one scan that refuses any leak); January, a safe store for recipes and a search that finds the right one; February, the command-line tool and one-command setup for Claude Code, Codex and Cursor, ending with end-to-end leak tests.
+- **Next 3 months (to 2027-03-01):** six two-week waves and 31 substantial quests. December, privacy first (one scanner per kind of sensitive detail, then one scan that refuses any leak); January, a safe store for recipes and a search that finds the right one; February, the command-line tool and one-command setup for Claude Code, Codex and Cursor, ending with end-to-end leak tests.
 - **12 months:** a public library of 100,000 checked recipes across the top 25 stacks, cutting time and tokens on repeatable work by 60%, with zero leaks under continuous automated attack.
 - **3 and 5 years:** the shared memory of software engineering, where rebuilding a solved problem becomes rare.
 
@@ -33,7 +33,7 @@ The full plan, month by month and quarter by quarter, is in [ROADMAP.md](ROADMAP
 
 ## How to contribute
 
-Every quest lists its exact files (`scopePaths`), its own test command and its size (S: up to 300 changed lines, M: up to 600), is sized for one person or one agent run, and ladders up to the roadmap.
+Every quest lists its exact files (`scopePaths`), its own test command and its size (S: up to 300 changed lines, M: up to 600, L: a stated budget of 900 to 1,800; larger diffs need a "Size justification" in the PR), ships one useful piece in one pull request, and ladders up to the roadmap.
 
 - **Via Tanduna:** pick a quest on [tanduna.com](https://tanduna.com). The same quests, waves and dependencies live in [`tanduna/quests.json`](tanduna/quests.json).
 - **Via GitHub:** read [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md), branch from `main`, write a failing test first, and open a pull request.
