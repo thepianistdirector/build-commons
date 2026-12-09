@@ -68,10 +68,14 @@ const ALLOWED_SCOPE_PREFIXES = [
   'packages/cli/test/',
   'packages/mcp-server/src/',
   'packages/mcp-server/test/',
-  'packages/mcp-server/package.json',
-  'bench/',
-  'docs/quickstart.md'
+  'bench/'
 ];
+// Single files a quest may edit, matched exactly (never as a prefix).
+const ALLOWED_SCOPE_FILES = ['packages/mcp-server/package.json', 'docs/quickstart.md'];
+
+function isAllowedScopePath(p: string): boolean {
+  return ALLOWED_SCOPE_FILES.includes(p) || ALLOWED_SCOPE_PREFIXES.some((prefix) => p.startsWith(prefix));
+}
 
 // Privacy canary suites are protected once added: only the quest that creates each file
 // may list it, and no other quest may claim anything under the canary directory.
@@ -158,12 +162,17 @@ describe('tanduna/quests.json', () => {
     for (const q of file.quests) {
       for (const p of q.scopePaths) {
         expect(p.includes('..'), `${q.id}: ${p}`).toBe(false);
-        expect(
-          ALLOWED_SCOPE_PREFIXES.some((prefix) => p.startsWith(prefix)),
-          `${q.id}: ${p} is outside allowed quest scope`
-        ).toBe(true);
+        expect(isAllowedScopePath(p), `${q.id}: ${p} is outside allowed quest scope`).toBe(true);
       }
     }
+  });
+
+  it('matches single-file scope entries exactly, not as prefixes', () => {
+    expect(isAllowedScopePath('docs/quickstart.md')).toBe(true);
+    expect(isAllowedScopePath('docs/quickstart.md.bak')).toBe(false);
+    expect(isAllowedScopePath('docs/quickstart.mdx')).toBe(false);
+    expect(isAllowedScopePath('packages/mcp-server/package.json.orig')).toBe(false);
+    expect(isAllowedScopePath('docs/other.md')).toBe(false);
   });
 
   it('uses only canonical relative scope paths', () => {

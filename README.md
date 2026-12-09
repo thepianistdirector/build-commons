@@ -33,7 +33,7 @@ The full plan, month by month and quarter by quarter, is in [ROADMAP.md](ROADMAP
 
 ## How to contribute
 
-Every quest lists its exact files (`scopePaths`), its own test command and its size (S: up to 300 changed lines, M: up to 600), is sized for one person or one agent run, and ladders up to the roadmap.
+Every quest lists its exact files (`scopePaths`), its own test command and its size (S: up to 300 changed lines, M: up to 600, L: a stated budget of 900 to 1,800; larger diffs need a "Size justification" in the PR), ships one useful piece in one pull request, and ladders up to the roadmap.
 
 - **Via Tanduna:** pick a quest on [tanduna.com](https://tanduna.com). The same quests, waves and dependencies live in [`tanduna/quests.json`](tanduna/quests.json).
 - **Via GitHub:** read [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md), branch from `main`, write a failing test first, and open a pull request.
