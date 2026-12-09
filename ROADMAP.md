@@ -27,7 +27,7 @@ Each quest is a useful piece of work that one person or one agent can finish, re
 
 **December: privacy first.** Before anything can be shared, we must be able to prove it is clean.
 
-- *Wave 1 · Dec 8–21, Scanners and first building blocks (9 quests):* every kind of sensitive detail the project promises to remove has its own tested scanner; the library is designed to keep no trace of who you are (logs, rate limits, schema check); search understands code-style requests, typos and stack aliases; drafts load from a folder or a git diff; and the 20 benchmark tasks are written.
+- *Wave 1 · Dec 8–21, Scanners and first building blocks (9 quests):* tested scanners catch personal details, machine details, company identifiers and secrets; the library is designed to keep no trace of who you are (logs, rate limits, schema check); search understands code-style requests, typos and stack aliases; drafts load from a folder or a git diff; and the 20 benchmark tasks are written.
 - *Wave 2 · Dec 22–Jan 4, One scan that stops every leak (4 quests):* one scan runs every scanner and leaves ordinary code alone; a recipe draft is cleaned field by field, shown to its author change by change, and refused on their own machine if anything sensitive is left; searches are scrubbed the same way; a local recipe library with private IDs passes one shared store contract.
 
 **January: a home for recipes and a way to find them.**
@@ -38,7 +38,7 @@ Each quest is a useful piece of work that one person or one agent can finish, re
 **February: in the hands of developers and their agents.**
 
 - *Wave 5 · Feb 2–15, Share and search from the terminal (4 quests):* a developer can publish (only after typing a confirmation code) and delete recipes from one command; agents get safe MCP tools to search and stage drafts but can never publish by themselves; a runnable MCP server any agent can launch; your project's own names are replaced in every spelling before you share.
-- *Wave 6 · Feb 16–Mar 1, Your coding agent uses the library, proven leak-free (4 quests):* Claude Code, Codex and Cursor connect in one command, an explicit `/share-recipe` hook prepares a draft, end-to-end tests show no fake secret or trick recipe gets through, and a five-minute quickstart, checked by a smoke test in CI, takes a newcomer from install to a first shared and reused recipe.
+- *Wave 6 · Feb 16–Mar 1, Your coding agent uses the library, proven leak-free (4 quests):* Claude Code, Codex and Cursor connect in one command, an explicit `/share-recipe` hook prepares a draft, an end-to-end test shows no fake secret reaches storage, logs or responses, trick recipes are refused or delivered fenced off as untrusted, and a five-minute quickstart, checked by a smoke test in CI, takes a newcomer from install to a first shared and reused recipe.
 
 ## The next 12 months
 
