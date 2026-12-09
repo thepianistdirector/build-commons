@@ -23,22 +23,22 @@ The outcome we chase: **routine coding work that costs half as much time and tok
 
 ## The next 3 months, planned in two-week waves (2026-12-08 to 2027-03-01)
 
-Every quest below is small enough for one person or one agent run to finish and has its own test. All 61 quests live in [`tanduna/quests.json`](tanduna/quests.json) and are published on [Tanduna](https://tanduna.com/projects/build-commons/roadmap): the first 11 (nine privacy scanners, the stack-name map and the 20 benchmark tasks) as the wave 1 starter plan, the other 50 as the six-wave quarter plan.
+Each quest is a useful piece of work that one person or one agent can finish, review and ship as one pull request, with its own tests and a size budget. All 31 quests live in [`tanduna/quests.json`](tanduna/quests.json) and are published on [Tanduna](https://tanduna.com/projects/build-commons/roadmap): 30 in the six-wave quarter plan and BC-Q11 (the 20 benchmark tasks) in the wave 1 starter plan. A quality review on 2026-12-09 joined the earlier 61 small quests into these larger ones; the old quests show "Moved to" on Tanduna.
 
 **December: privacy first.** Before anything can be shared, we must be able to prove it is clean.
 
-- *Wave 1 · Dec 8–21, Scanners and first building blocks (20 quests):* every kind of sensitive detail the project promises to remove has its own tested scanner, and the first independent pieces of cleaning, storage, search and the command line exist (log lines that cannot identify anyone, rate limiting without stored addresses, code-aware word splitting, fuzzy matching, loading drafts from a folder or a git diff).
-- *Wave 2 · Dec 22–Jan 4, One scan that stops every leak (9 quests):* a recipe draft is scanned by every scanner at once, cleaned, shown to its author change by change, and refused on their own machine if anything sensitive is left; 55 fake secrets prove it.
+- *Wave 1 · Dec 8–21, Scanners and first building blocks (9 quests):* every kind of sensitive detail the project promises to remove has its own tested scanner, and the first independent pieces of cleaning, storage, search and the command line exist (log lines that cannot identify anyone, rate limiting without stored addresses, code-aware word splitting, fuzzy matching, loading drafts from a folder or a git diff).
+- *Wave 2 · Dec 22–Jan 4, One scan that stops every leak (4 quests):* a recipe draft is scanned by every scanner at once, cleaned, shown to its author change by change, and refused on their own machine if anything sensitive is left; 55 fake secrets prove it.
 
 **January: a home for recipes and a way to find them.**
 
-- *Wave 3 · Jan 5–18, A safe home for recipes (8 quests):* recipes can be stored, fetched, hidden and deleted with a private key, in memory or in Postgres; unsafe input is refused without a trace; ordinary code is proven to pass the scan untouched; 30 example recipes and the ranking pieces are ready.
-- *Wave 4 · Jan 19–Feb 1, Finding the right recipe (8 quests):* a plain request plus a tech stack returns the best recipes with reasons, a test set checks that the right one is in the top three, the registry speaks a small web API through one privacy-checking client, and you can preview a cleaned recipe and search from the terminal.
+- *Wave 3 · Jan 5–18, A safe home for recipes (4 quests):* recipes can be stored, fetched, hidden and deleted with a private key, in memory or in Postgres; unsafe input is refused without a trace; ordinary code is proven to pass the scan untouched; 30 example recipes and the ranking pieces are ready.
+- *Wave 4 · Jan 19–Feb 1, Finding the right recipe (6 quests):* a plain request plus a tech stack returns the best recipes with reasons, a test set checks that the right one is in the top three, the registry speaks a small web API through one privacy-checking client, and you can preview a cleaned recipe and search from the terminal.
 
 **February: in the hands of developers and their agents.**
 
-- *Wave 5 · Feb 2–15, Share and search from the terminal (8 quests):* a developer can preview, publish (only after typing a confirmation code), search and delete recipes from one command; agents get safe tools to search and stage drafts but can never publish by themselves; the benchmark report is ready.
-- *Wave 6 · Feb 16–Mar 1, Your coding agent uses the library, proven leak-free (8 quests):* Claude Code, Codex and Cursor connect in one command, an explicit `/share-recipe` hook prepares a draft, and end-to-end tests show no fake secret or trick recipe gets through.
+- *Wave 5 · Feb 2–15, Share and search from the terminal (4 quests):* a developer can preview, publish (only after typing a confirmation code), search and delete recipes from one command; agents get safe tools to search and stage drafts but can never publish by themselves; the benchmark report is ready.
+- *Wave 6 · Feb 16–Mar 1, Your coding agent uses the library, proven leak-free (4 quests):* Claude Code, Codex and Cursor connect in one command, an explicit `/share-recipe` hook prepares a draft, and end-to-end tests show no fake secret or trick recipe gets through; a five-minute quickstart, checked by a smoke test in CI, takes a newcomer from install to a first shared and reused recipe.
 
 ## The next 12 months
 

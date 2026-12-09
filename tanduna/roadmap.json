@@ -43,7 +43,7 @@
       "label": "Q1 · Dec 2026–Feb 2027",
       "status": "now",
       "theme": "The private sharing loop works end to end, on your own machine",
-      "summary": "Six two-week waves, 61 quests. December builds one scanner per kind of sensitive detail and joins them into one scan that cleans a recipe, shows the author every change and refuses anything left. January gives recipes a safe store with private deletion keys and a search that finds the right recipe from a plain request. February ships the command-line tool (preview, publish only after a typed confirmation, search, delete), safe MCP tools, one-command setup for Claude Code, Codex and Cursor, and end-to-end tests proving no fake secret or trick recipe gets through.",
+      "summary": "Six two-week waves, 31 quests. December builds one scanner per kind of sensitive detail and joins them into one scan that cleans a recipe, shows the author every change and refuses anything left. January gives recipes a safe store with private deletion keys and a search that finds the right recipe from a plain request. February ships the command-line tool (preview, publish only after a typed confirmation, search, delete), safe MCP tools, one-command setup for Claude Code, Codex and Cursor, and end-to-end tests proving no fake secret or trick recipe gets through.",
       "goals": [
         "Every promised kind of sensitive detail has its own tested scanner, joined into one fail-closed scan.",
         "100+ leak and injection canaries pass end to end with zero leaks.",
