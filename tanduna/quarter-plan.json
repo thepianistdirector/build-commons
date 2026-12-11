@@ -13,10 +13,10 @@
   "waves": [
     {
       "id": "W1",
-      "name": "Wave 1 · Dec 8–21: Scanners and first building blocks",
+      "name": "Wave 1 · Dec 8–21 · Find the detail that would identify the author",
       "start": "2026-12-08",
       "end": "2026-12-21",
-      "outcome": "Every kind of sensitive detail has its own tested scanner, and the first independent pieces of cleaning, storage, search and the command line exist.",
+      "outcome": "Show exact spans for a synthetic email and author line. Compare them with a public import. Load a synthetic draft, check log privacy and score a pagination request against a tiny corpus. Freeze 20 tasks for later comparison.",
       "quests": [
         {
           "questId": "BC-Q11",
@@ -58,10 +58,10 @@
     },
     {
       "id": "W2",
-      "name": "Wave 2 · Dec 22–Jan 4: One scan that stops every leak",
+      "name": "Wave 2 · Dec 22–Jan 4 · Reject a draft and recover locally",
       "start": "2026-12-22",
       "end": "2027-01-04",
-      "outcome": "A recipe draft is scanned by every scanner at once, cleaned, shown to its author change by change, and refused on their own machine if anything sensitive is left.",
+      "outcome": "Run all eleven categories. Reject the raw draft, inspect a cleaned copy and block a secret-only search. Separately hide and delete an in-memory fixture and check both read paths.",
       "quests": [
         {
           "questId": "BC-Q70",
@@ -83,10 +83,10 @@
     },
     {
       "id": "W3",
-      "name": "Wave 3 · Jan 5–18: A safe home for recipes",
+      "name": "Wave 3 · Jan 5–18 · Keep rejected data out of storage",
       "start": "2027-01-05",
       "end": "2027-01-18",
-      "outcome": "Recipes can be stored, fetched, hidden and deleted with a private key in memory or Postgres, unsafe input is refused without a trace, and ranking pieces are ready.",
+      "outcome": "Send a canary directly to ingest and show an empty store. Rank clean fixtures with reasons. Check the Postgres adapter against recorded queries and the migration against Postgres in CI.",
       "quests": [
         {
           "questId": "BC-Q17",
@@ -108,10 +108,10 @@
     },
     {
       "id": "W4",
-      "name": "Wave 4 · Jan 19–Feb 1: Finding the right recipe",
+      "name": "Wave 4 · Jan 19–Feb 1 · Find the right fix for a different request",
       "start": "2027-01-19",
       "end": "2027-02-01",
-      "outcome": "A plain request plus a tech stack returns the best recipes with reasons, a test set measures it, and the registry speaks a small web API through one privacy-checking client.",
+      "outcome": "Ask for stable paging with a stack alias. Inspect a framed match through the search handler, score 40 requests and compare a refused request with a clean loopback API call. Rehearse paired reporting with fixtures.",
       "quests": [
         {
           "questId": "BC-Q39",
@@ -141,10 +141,10 @@
     },
     {
       "id": "W5",
-      "name": "Wave 5 · Feb 2–15: Share and search from the terminal",
+      "name": "Wave 5 · Feb 2–15 · Let a person choose what to share",
       "start": "2027-02-02",
       "end": "2027-02-15",
-      "outcome": "A developer can preview, publish (after typing a confirmation code), search and delete recipes from the command line, and agents get safe tools to search and stage drafts.",
+      "outcome": "Change a file after preview and observe zero sends. Preview again, confirm the exact draft, retrieve it from another client and delete it. Check that an agent can only stage a contribution.",
       "quests": [
         {
           "questId": "BC-Q79",
@@ -166,10 +166,10 @@
     },
     {
       "id": "W6",
-      "name": "Wave 6 · Feb 16–Mar 1: Your coding agent uses the library, proven leak-free",
+      "name": "Wave 6 · Feb 16–Mar 1 · Repeat the journey from a clean checkout",
       "start": "2027-02-16",
       "end": "2027-03-01",
-      "outcome": "Claude Code, Codex and Cursor connect in one command, and end-to-end tests show no fake secret or trick recipe gets through.",
+      "outcome": "Set up a client, opt in to a draft, inspect a match and verify deletion. Repeat with synthetic leaks and forged boundaries. Publish the gaps alongside the smoke test.",
       "quests": [
         {
           "questId": "BC-Q82",

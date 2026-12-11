@@ -1,40 +1,28 @@
 {
-  "vision": "Coding agents should never start from a blank page. build-commons is an open, shared library of solved coding problems (recipes) that Claude Code, Codex, Cursor and any MCP-speaking agent can search. When a developer solves something and chooses to share it, secrets, personal details and their project's own names are removed on their own machine, they see exactly what will be shared, and only then does it join the library. The next person who asks for something similar starts from that proven solution and adapts only what is unique to them. We chase routine coding work that costs at least 60% less time and tokens, with zero leaks under continuous attack, no paid AI services, and nothing captured without explicit consent.",
+  "vision": "A developer fixing pagination should inherit the edge case the last developer caught. Share the rule, the assumptions and a check for missing rows. Keep the original diff local. Let the next developer inspect the match and decide whether it fits.",
   "horizons": [
     {
       "label": "5 years",
-      "summary": "Rebuilding a solved problem becomes rare. The commons is a public good like today's open package registries: any developer anywhere, including students and small teams running small local models offline, starts from the best known solution. Billions of agent runs a year begin from a shared recipe, saving millions of developer-hours and a large share of the computing power now spent rediscovering the same answers. It is the largest open, consent-based record of how software is built, and it still captures nothing without the author's explicit consent.",
+      "summary": "Make a useful reference library available even to a student working offline.",
       "goals": [
-        "Billions of agent runs a year start from a shared recipe instead of a blank page.",
-        "Small local models running offline reach routine-task quality by starting from commons recipes.",
-        "The recipe format is an open standard maintained by independent, multi-organization governance.",
-        "The public library is mirrored by several independent hosts, so no single company can switch it off.",
-        "Zero confirmed leaks of secrets or personal data, verified by yearly published independent audits."
+        "Reach billions of annual starts from shared recipes and test offline quality against the same tasks.",
+        "Sustain independent governance, multiple hosts and annual public privacy audits. Target zero confirmed disclosures and report any incidents."
       ]
     },
     {
       "label": "3 years",
-      "summary": "build-commons is the shared memory of software engineering. Most routine work (integrations, data access, sign-in, CI, migrations) starts from a proven recipe and costs 70% less than in 2026. Millions of recipes and multi-file blueprints cover more than 100 languages and frameworks, every major coding agent connects in one click, and thousands of companies run private libraries that sync with the public one. Recipes stay alive: when a dependency ships a breaking change or a security flaw, affected recipes are flagged and fixed versions reach every agent within a day.",
+      "summary": "Keep recipes useful when stacks change.",
       "goals": [
-        "Millions of recipes and multi-file blueprints across more than 100 languages and frameworks.",
-        "Routine work measured at 70% less time and tokens than starting from scratch, in an open benchmark.",
-        "Every major coding agent connects to the commons in one click.",
-        "Thousands of companies run private libraries that search the public one and share back by choice.",
-        "Recipes hit by a breaking change or security advisory are flagged and fixed for every agent within 24 hours."
+        "Cover over 100 languages and frameworks with millions of recipes. Offer one-step setup in major agents and support thousands of private libraries.",
+        "Flag affected recipes and distribute corrections within 24 hours of an advisory. Test for 70% median reductions in time and tokens."
       ]
     },
     {
       "label": "12 months",
-      "summary": "By November 2027 a developer connects build-commons to their agent in under a minute and searches a public library of 100,000 checked recipes across the top 25 stacks, ranked by fit to their exact stack in under 200 ms, without paid AI services. Sharing is one command after a local preview; whole pull requests become reusable blueprints; teams run private libraries on their own Postgres; the protocol is stable at v1.0 and openly mirrored. An open benchmark anyone can rerun shows a 60% median cut in time and tokens, with zero leaks under continuous automated attack.",
+      "summary": "By November 2027, a developer should be able to find a checked recipe, inspect its limits and measure the difference on their own task.",
       "goals": [
-        "100,000 verified recipes across the top 25 stacks in the public library.",
-        "60% median reduction in time and tokens on repeatable work, in an open benchmark anyone can rerun.",
-        "Zero leaks across 100+ canaries and continuous automated attack, plus one outside privacy and injection audit.",
-        "One-command setup for Claude Code, Codex and Cursor; search answers in under 200 ms with no paid AI services.",
-        "Turn a finished pull request into a cleaned multi-file blueprint with one command.",
-        "Teams run private libraries on their own Postgres that search the public one and share back only by choice.",
-        "Stable v1.0 protocol with open mirrors and automatic flags on recipes that use vulnerable dependencies.",
-        "50 regular outside contributors."
+        "Target 100,000 verified recipes across 25 stacks and 60% median reductions in both elapsed time and tokens.",
+        "Keep setup under a minute and p95 search under 200 ms without paid AI services. Require privacy and correctness evidence before expansion."
       ]
     }
   ],
@@ -42,57 +30,44 @@
     {
       "label": "Q1 · Dec 2026–Feb 2027",
       "status": "now",
-      "theme": "The private sharing loop works end to end, on your own machine",
-      "summary": "Six two-week waves, 31 quests. December builds one scanner per kind of sensitive detail and joins them into one scan that cleans a recipe, shows the author every change and refuses anything left. January gives recipes a safe store with private deletion keys and a search that finds the right recipe from a plain request. February ships the command-line tool (preview, publish only after a typed confirmation, search, delete), safe MCP tools, one-command setup for Claude Code, Codex and Cursor, and end-to-end tests proving no fake secret or trick recipe gets through.",
+      "theme": "M1 · Share one fix locally and take it back",
+      "summary": "Two developers use the CLI and MCP against a local registry. One rejects a dirty draft, previews the cleaned version and confirms. The other finds the rule and checks every row. Deletion hides both reads.",
       "goals": [
-        "Every promised kind of sensitive detail has its own tested scanner, joined into one fail-closed scan.",
-        "100+ leak and injection canaries pass end to end with zero leaks.",
-        "Search puts the right recipe in the top three for at least 80% of a 40-request test set.",
-        "Preview, publish, search and delete work from the CLI; publishing needs a typed confirmation.",
-        "Claude Code, Codex and Cursor connect in one command; agents can search and stage drafts but never publish.",
-        "Benchmark plan and report ready to measure the speed-up (target: at least 40% fewer tokens and steps)."
+        "Connect Claude Code, Codex and Cursor in one command each. Agents can stage only. Run the five-minute guide in CI.",
+        "Cover eleven categories and 100+ synthetic leak and injection cases. Report unresolved cases separately. Require zero canary disclosures.",
+        "Find the intended recipe in the top three for at least 32 of 40 paraphrases across 30 fixtures. Prepare 20 paired benchmark tasks."
       ]
     },
     {
       "label": "Q2 · Mar–May 2027",
       "status": "next",
-      "theme": "A public library worth searching",
-      "summary": "A public registry opens with more than 1,000 checked recipes across TypeScript, Python, Go, Rust, SQL and DevOps, ranked by fit to the exact stack in under 200 ms. Recipes get versions, so a fixed recipe replaces the broken one for everyone. Broken or suspicious recipes can be reported and hidden, developers can publish signed 'this worked for me' results without uploading code, and an outside privacy and prompt-injection review finds no serious issue. The first benchmark run publishes the measured speed-up.",
+      "theme": "M2 · Choose a maintained version",
+      "summary": "A developer can inspect evidence, report a broken recipe and find its replacement. Gate any public registry on independent privacy and injection review.",
       "goals": [
-        "Public registry live with 1,000+ checked recipes across six stack families.",
-        "Search answers in under 200 ms at the 95th percentile.",
-        "Recipe versions: a fixed recipe supersedes the broken one for every agent.",
-        "Report and hide flow for broken or suspicious recipes.",
-        "Signed 'worked for me' results without uploading code.",
-        "Outside privacy and prompt-injection review with no serious finding open.",
-        "First published benchmark run: at least 40% fewer tokens and steps."
+        "Exceed 1,000 checked recipes across TypeScript, Python, Go, Rust, SQL and DevOps. Measure p95 below 200 ms with corpus size and load disclosed.",
+        "Demonstrate version replacement, report and quarantine, and signed checks without source or identity. Close serious audit findings before launch.",
+        "Publish the first paired study with success rates. Target 40% fewer tokens and steps. Report wall time even if it increases."
       ]
     },
     {
       "label": "Q3 · Jun–Aug 2027",
       "status": "later",
-      "theme": "Whole features, and private team libraries",
-      "summary": "A developer turns a finished pull request into a cleaned, reusable multi-file blueprint (code, migration and tests together) with one command, and names that identify their project are rewritten in every spelling first. A team can run its own private library on its own Postgres that also searches the public one and shares back only what it chooses. The library grows to 15,000 recipes, multi-file features show 55% measured savings, and 50 outside contributors take part regularly.",
+      "theme": "M3 · Reuse a feature across a private boundary",
+      "summary": "A team extracts a multi-file blueprint from a finished PR, previews renamed terms and shares only selected material from a private Postgres library.",
       "goals": [
-        "Extract a cleaned multi-file blueprint from a pull request with one command.",
-        "Private team libraries on their own Postgres that also search the public library.",
-        "15,000 recipes in the public library.",
-        "55% measured savings on multi-file features.",
-        "50 regular outside contributors."
+        "Prove a private-only fixture stays local during federated search. Check code, migration and tests together on an independent example.",
+        "Reach 15,000 recipes and 50 regular outside contributors. Target 55% lower median time and token use for multi-file tasks."
       ]
     },
     {
       "label": "Q4 · Sep–Nov 2027",
       "status": "later",
-      "theme": "Default infrastructure for coding agents",
-      "summary": "build-commons becomes a stable, documented v1.0 protocol any agent can rely on. The public library is mirrored openly so nobody depends on one host, and recipes that rely on a vulnerable or outdated dependency are flagged automatically. The library reaches 100,000 verified recipes across the top 25 stacks, an open benchmark anyone can rerun shows a 60% median cut in time and tokens on repeatable work, and continuous automated attack still finds zero leaks.",
+      "theme": "M4 · Check the same recipe across hosts",
+      "summary": "A developer can move between independent mirrors, recognize stale dependencies and compare a corrected version with the original evidence.",
       "goals": [
-        "Stable v1.0 protocol and recipe format, documented for any MCP client.",
-        "Open mirrors of the public library run by independent hosts.",
-        "Automatic flags on recipes that depend on vulnerable or outdated libraries.",
-        "100,000 verified recipes across the top 25 stacks.",
-        "60% median cut in time and tokens in an open, rerunnable benchmark.",
-        "Zero leaks under continuous automated attack."
+        "Publish v1.0 with compatibility fixtures. Show an advisory flag and propagate a withdrawal across two mirrors. Document copies beyond recall.",
+        "Reach 100,000 verified recipes across the top 25 stacks. Rerun the open benchmark for 60% median reductions in both time and tokens.",
+        "Continue automated privacy testing with zero observed disclosures as the target. Publish failures and coverage limits."
       ]
     }
   ]

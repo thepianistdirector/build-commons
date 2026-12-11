@@ -124,3 +124,29 @@ describe('docs/assets/tanduna/images.json', () => {
     expect(total).toBeLessThanOrEqual(8 * 1024 * 1024);
   });
 });
+
+describe('reader-facing plan', () => {
+  const roadmap = RoadmapSchema.parse(readJson('tanduna/roadmap.json'));
+  const plan = QuarterPlanSchema.parse(readJson('tanduna/quarter-plan.json'));
+  const page = readFileSync(path.join(repoRoot, 'ROADMAP.md'), 'utf8');
+
+  it('shows the same demo, membership, dates and outcomes in both plans and the guide', () => {
+    const { waves } = readJson('tanduna/quests.json') as { waves: Array<{ name: string; outcome: string }> };
+    plan.waves.forEach((wave, i) => {
+      expect(wave.name.endsWith(waves[i]!.name)).toBe(true);
+      expect(wave.outcome).toEqual(waves[i]!.outcome);
+      for (const part of [wave.name, wave.start, wave.end, wave.outcome, ...wave.quests.map(q => q.questId)]) {
+        expect(page.includes(part), part).toBe(true);
+      }
+    });
+  });
+
+  it('keeps the vision, time horizons and observable targets in sync', () => {
+    expect(page.includes(roadmap.vision)).toBe(true);
+    for (const period of [...roadmap.quarters, ...roadmap.horizons]) {
+      for (const text of [period.label, period.summary, ...period.goals]) {
+        expect(page.includes(text), text).toBe(true);
+      }
+    }
+  });
+});

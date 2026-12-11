@@ -247,3 +247,10 @@ describe('tanduna/quests.json', () => {
     }
   });
 });
+
+it('gives each unclaimed brief a starting check and a scope boundary', () => {
+  for (const quest of file.quests.filter(q => q.id !== 'BC-Q11')) {
+    expect(quest.instructions?.[0], quest.id).toMatch(/^Start by /);
+    expect(quest.instructions?.some(step => step.startsWith('Exclude ')), quest.id).toBe(true);
+  }
+});

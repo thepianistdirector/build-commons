@@ -8,43 +8,43 @@
   "waves": [
     {
       "id": "W1",
-      "name": "Scanners and first building blocks",
-      "outcome": "Every kind of sensitive detail has its own tested scanner, and the first independent pieces of cleaning, storage, search and the command line exist.",
+      "name": "Find the detail that would identify the author",
+      "outcome": "Show exact spans for a synthetic email and author line. Compare them with a public import. Load a synthetic draft, check log privacy and score a pagination request against a tiny corpus. Freeze 20 tasks for later comparison.",
       "start": "2026-12-08",
       "end": "2026-12-21"
     },
     {
       "id": "W2",
-      "name": "One scan that stops every leak",
-      "outcome": "A recipe draft is scanned by every scanner at once, cleaned, shown to its author change by change, and refused on their own machine if anything sensitive is left.",
+      "name": "Reject a draft and recover locally",
+      "outcome": "Run all eleven categories. Reject the raw draft, inspect a cleaned copy and block a secret-only search. Separately hide and delete an in-memory fixture and check both read paths.",
       "start": "2026-12-22",
       "end": "2027-01-04"
     },
     {
       "id": "W3",
-      "name": "A safe home for recipes",
-      "outcome": "Recipes can be stored, fetched, hidden and deleted with a private key in memory or Postgres, unsafe input is refused without a trace, and ranking pieces are ready.",
+      "name": "Keep rejected data out of storage",
+      "outcome": "Send a canary directly to ingest and show an empty store. Rank clean fixtures with reasons. Check the Postgres adapter against recorded queries and the migration against Postgres in CI.",
       "start": "2027-01-05",
       "end": "2027-01-18"
     },
     {
       "id": "W4",
-      "name": "Finding the right recipe",
-      "outcome": "A plain request plus a tech stack returns the best recipes with reasons, a test set measures it, and the registry speaks a small web API through one privacy-checking client.",
+      "name": "Find the right fix for a different request",
+      "outcome": "Ask for stable paging with a stack alias. Inspect a framed match through the search handler, score 40 requests and compare a refused request with a clean loopback API call. Rehearse paired reporting with fixtures.",
       "start": "2027-01-19",
       "end": "2027-02-01"
     },
     {
       "id": "W5",
-      "name": "Share and search from the terminal",
-      "outcome": "A developer can preview, publish (after typing a confirmation code), search and delete recipes from the command line, and agents get safe tools to search and stage drafts.",
+      "name": "Let a person choose what to share",
+      "outcome": "Change a file after preview and observe zero sends. Preview again, confirm the exact draft, retrieve it from another client and delete it. Check that an agent can only stage a contribution.",
       "start": "2027-02-02",
       "end": "2027-02-15"
     },
     {
       "id": "W6",
-      "name": "Your coding agent uses the library, proven leak-free",
-      "outcome": "Claude Code, Codex and Cursor connect in one command, and end-to-end tests show no fake secret or trick recipe gets through.",
+      "name": "Repeat the journey from a clean checkout",
+      "outcome": "Set up a client, opt in to a draft, inspect a match and verify deletion. Repeat with synthetic leaks and forged boundaries. Publish the gaps alongside the smoke test.",
       "start": "2027-02-16",
       "end": "2027-03-01"
     }
@@ -83,12 +83,14 @@
       "wave": "W1",
       "size": "M",
       "difficulty": "easy",
-      "title": "Scan catches personal details: email addresses and author headers",
-      "objective": "Your shared recipe never carries anyone's email address or the name in a copyright or author header. It covers: email address detector for the local privacy scan; copyright and author header detector.",
+      "title": "Flag email addresses and ownership headers",
+      "objective": "Mark exact spans in a draft so a reviewer can remove identifying details before sharing.",
       "instructions": [
+        "Start by checking a plus address next to an emoji and a bare license line.",
         "Part 1 (Email address detector for the local privacy scan, was BC-Q01): Add a pure detector that finds email addresses in recipe text so they are redacted on the contributor's machine before anything is published or searched.",
         "Part 2 (Copyright and author header detector, was BC-Q04): Add a pure detector that finds copyright notices, @author tags and similar ownership headers so a shared recipe never names the company or person it came from.",
-        "Deliver all parts in one PR. If it goes over the line budget, add a \"Size justification\" section to the PR description."
+        "Deliver all parts in one PR. If it goes over the line budget, add a \"Size justification\" section to the PR description.",
+        "Exclude redaction, SSH remotes and changes to the shared suite."
       ],
       "roadmapMilestone": "M1",
       "laddersUpTo": "M1 local anonymizer v1: copyright/author headers are a v0.1 detector category and the most common way a snippet identifies its origin.",
@@ -124,12 +126,14 @@
       "wave": "W1",
       "size": "M",
       "difficulty": "medium",
-      "title": "Scan catches machine details: IP addresses and local file paths",
-      "objective": "Your shared recipe never reveals your machine: IP addresses and home or local file paths are caught before anything leaves your computer. It covers: IPv4 and IPv6 address detector; local and home filesystem path detector.",
+      "title": "Locate IP addresses and workstation paths",
+      "objective": "Find machine details in snippets while leaving relative paths and version numbers intact.",
       "instructions": [
+        "Start by pairing a mapped IPv6 address with an invalid IPv4 octet.",
         "Part 1 (IPv4 and IPv6 address detector, was BC-Q02): Add a pure detector that finds IPv4 and IPv6 addresses so internal network layout never leaves the contributor's machine inside a recipe or a search query.",
         "Part 2 (Local and home filesystem path detector, was BC-Q03): Add a pure detector that finds absolute local paths that reveal a username, machine layout or employer (home directories, user profile folders, mounted volumes).",
-        "Deliver all parts in one PR. If it goes over the line budget, add a \"Size justification\" section to the PR description."
+        "Deliver all parts in one PR. If it goes over the line budget, add a \"Size justification\" section to the PR description.",
+        "Exclude DNS resolution, file access and exemptions for documentation IPs."
       ],
       "roadmapMilestone": "M1",
       "laddersUpTo": "M1 local anonymizer v1: local/home filesystem paths are a v0.1 detector category; stack traces and config snippets leak them constantly.",
@@ -166,12 +170,14 @@
       "wave": "W1",
       "size": "L",
       "difficulty": "medium",
-      "title": "Scan catches company identity: org scopes, internal hosts and git remotes",
-      "objective": "Your shared recipe never points back to your company: private package scopes, internal hostnames, git remotes and credentialed URLs are caught locally. It covers: org package scope detector (@org/... imports); credentialed URL, git remote and internal hostname detector.",
+      "title": "Separate private package and network names from public imports",
+      "objective": "Identify private scopes, hosts, credentialed URLs and remotes without hiding a public package.",
       "instructions": [
+        "Start by comparing a private dependency with an allowlisted import.",
         "Part 1 (Org package scope detector (@org/... imports), was BC-Q05): Add a pure detector that finds private organisation package scopes in imports and manifests, so `@acme-internal/billing` never reveals who wrote a recipe, while public scopes stay readable.",
         "Part 2 (Credentialed URL, git remote and internal hostname detector, was BC-Q09): Add pure detectors for URLs that carry credentials, git remotes that name an organisation's repositories, and internal hostnames, the three ways a snippet most often points back at private infrastructure.",
-        "Deliver all parts in one PR. If it goes over the line budget, add a \"Size justification\" section to the PR description."
+        "Deliver all parts in one PR. If it goes over the line budget, add a \"Size justification\" section to the PR description.",
+        "Exclude network calls and changes to the email detector."
       ],
       "roadmapMilestone": "M1",
       "laddersUpTo": "M1 local anonymizer v1: credentialed URLs, git remote URLs and internal hostnames/domains are three v0.1 detector categories.",
@@ -208,13 +214,15 @@
       "wave": "W1",
       "size": "L",
       "difficulty": "medium",
-      "title": "Scan catches secrets: token prefixes, credential assignments and high-entropy strings",
-      "objective": "Your shared recipe never carries a secret: known token formats, password and DSN assignments, and random-looking keys are all caught locally. It covers: known secret and token prefix detector; credential assignment and DSN detector; high-entropy secret string detector.",
+      "title": "Locate token, assignment and entropy spans",
+      "objective": "Catch sensitive values in code and config, including an entire multiline key block.",
       "instructions": [
+        "Start by assembling a synthetic key block and asserting one complete span.",
         "Part 1 (Known secret and token prefix detector, was BC-Q06): Add a pure detector for credentials with well-known shapes (cloud keys, VCS tokens, chat tokens, private key blocks) so the most damaging leaks are caught with near-zero false positives.",
         "Part 2 (Credential assignment and DSN detector, was BC-Q07): Add a pure detector for secrets assigned by name (password=, secret:, DB_PASS, API_KEY in env files and code) and database connection strings, whatever the value looks like.",
         "Part 3 (High-entropy secret string detector, was BC-Q08): Add a pure detector that catches unknown-format secrets by measuring the Shannon entropy of long tokens, tuned so ordinary code, hashes in lockfiles and UUIDs stay readable.",
-        "Deliver all parts in one PR. If it goes over the line budget, add a \"Size justification\" section to the PR description."
+        "Deliver all parts in one PR. If it goes over the line budget, add a \"Size justification\" section to the PR description.",
+        "Exclude provider calls, real credentials and edits to other detectors."
       ],
       "roadmapMilestone": "M1",
       "laddersUpTo": "M1 local anonymizer v1: high-entropy strings are the catch-all v0.1 category behind the 0% secret-leak target.",
@@ -260,9 +268,10 @@
       "wave": "W1",
       "size": "L",
       "difficulty": "medium",
-      "title": "The library keeps no trace of who you are: logs, rate limits and schema",
-      "objective": "Nothing the library writes down (request logs, rate-limit state or database columns) can ever say who shared or searched for what. It covers: request logs that can never link a person to a recipe; short-lived rate limiting without storing anyone's address; automatic check that database changes never add personal data columns.",
+      "title": "Limit requests without keeping an identity trail",
+      "objective": "Prove that request summaries, temporary limits and database columns cannot join a caller to a recipe.",
       "instructions": [
+        "Start by passing a synthetic request with a path ID through the log formatter.",
         "Part 1 (Request logs that can never link a person to a recipe, was BC-Q25): Create packages/registry/src/request-log.ts exporting `formatRequestLog(event)` returning a single JSON line.",
         "Part 1 (Request logs that can never link a person to a recipe, was BC-Q25): Keep only an allowlist: ts rounded down to the minute, method, route template (for example `/v1/recipes/:id`, never the real path), status, durationMs rounded to 10 ms.",
         "Part 1 (Request logs that can never link a person to a recipe, was BC-Q25): Ignore every other field of the input event, whatever its name.",
@@ -274,7 +283,8 @@
         "Part 3 (Automatic check that database changes never add personal data columns, was BC-Q27): Fail if any column name (case-insensitive, whole name) equals one of: email, user, user_id, username, author, account, account_id, ip, ip_address, client_ip, remote_addr, user_agent, session, session_id, or ends with _email, _ip or _username; other names that merely contain these letters pass.",
         "Part 3 (Automatic check that database changes never add personal data columns, was BC-Q27): Assert the recipes table keeps its status CHECK of 'active' and 'quarantined' and a deletion_token_hash column.",
         "Part 3 (Automatic check that database changes never add personal data columns, was BC-Q27): Include a self-test that runs the checker on an inline bad SQL string and expects a failure. Write that self-test first; the suite as a whole must pass on the current migrations.",
-        "Deliver all parts in one PR. If it goes over the line budget, add a \"Size justification\" section to the PR description."
+        "Deliver all parts in one PR. If it goes over the line budget, add a \"Size justification\" section to the PR description.",
+        "Exclude persistent IPs, raw request logging and migration edits."
       ],
       "roadmapMilestone": "M1",
       "laddersUpTo": "AGENTS.md invariant 3: never store author identity next to recipes.",
@@ -315,9 +325,10 @@
       "wave": "W1",
       "size": "M",
       "difficulty": "medium",
-      "title": "Keyword search that understands how developers write requests",
-      "objective": "Search understands code-style requests such as \"addCursorPagination\" and ranks recipes by how well their words match, with no paid AI service. It covers: split coding requests into words the matcher understands; keyword ranking (BM25) for recipe intents.",
+      "title": "Match a code identifier to a plain request",
+      "objective": "Rank a small corpus for a developer who describes a function in words.",
       "instructions": [
+        "Start by comparing camel case, dashed and spaced forms of one request.",
         "Part 1 (Split coding requests into words the matcher understands, was BC-Q29): Create packages/core/src/matching/tokenize.ts exporting `tokenize(text): string[]`.",
         "Part 1 (Split coding requests into words the matcher understands, was BC-Q29): Lowercase; split on whitespace, punctuation, camelCase, PascalCase, snake_case, kebab-case and dots; keep tokens such as c++, c#, node22 and .net intact.",
         "Part 1 (Split coding requests into words the matcher understands, was BC-Q29): Remove an exported English stopword list and apply a small suffix rule (ing, ed, es, s) that never shortens a token below 3 characters.",
@@ -326,7 +337,8 @@
         "Part 2 (Keyword ranking (BM25) for recipe intents, was BC-Q30): Use `tokenize` for documents and queries; use the Lucene-style IDF `ln(1 + (N - n + 0.5) / (n + 0.5))`.",
         "Part 2 (Keyword ranking (BM25) for recipe intents, was BC-Q30): Sort by score descending, then id ascending; omit zero scores.",
         "Part 2 (Keyword ranking (BM25) for recipe intents, was BC-Q30): Write packages/core/test/matching/bm25.test.ts first, with at least one score checked against a value computed by hand in a comment.",
-        "Deliver all parts in one PR. If it goes over the line budget, add a \"Size justification\" section to the PR description."
+        "Deliver all parts in one PR. If it goes over the line budget, add a \"Size justification\" section to the PR description.",
+        "Exclude stack aliases, typo scoring and hosted search."
       ],
       "roadmapMilestone": "M1",
       "laddersUpTo": "M1 hybrid matching: normalized BM25 lexical scoring with zero paid APIs.",
@@ -361,9 +373,10 @@
       "wave": "W1",
       "size": "L",
       "difficulty": "medium",
-      "title": "Search tolerates typos and favours recipes for your tech stack",
-      "objective": "Search still finds the right recipe when your request has typos or different wording, and ranks recipes for your stack (with its usual aliases) above others. It covers: stack tag alias map for recipe matching; fuzzy text similarity that matches what Postgres computes; score how well a recipe fits the developer's tech stack.",
+      "title": "Explain a fuzzy stack match and honor hard constraints",
+      "objective": "Recognize a stack alias or typo and exclude a candidate missing a required tag.",
       "instructions": [
+        "Start by matching ts and pg against their long forms, then removing one required tag.",
         "Part 1 (Stack tag alias map for recipe matching, was BC-Q10): Add a canonical alias map so `ts`, `TypeScript` and `typescript5` all match the same recipes, and `pg`, `postgresql` and `postgres` do too; matching quality is what turns a stored recipe into a faster start.",
         "Part 2 (Fuzzy text similarity that matches what Postgres computes, was BC-Q31): Create packages/core/src/matching/trigram.ts exporting `trigrams(text): Set<string>` following pg_trgm: lowercase, split into words on non-alphanumeric characters, pad each word with two spaces before and one space after, and collect every 3-character window.",
         "Part 2 (Fuzzy text similarity that matches what Postgres computes, was BC-Q31): Export `trigramSimilarity(a, b): number` as the number of shared trigrams divided by the number of distinct trigrams in either string (0 when both sets are empty).",
@@ -372,7 +385,8 @@
         "Part 3 (Score how well a recipe fits the developer's tech stack, was BC-Q32): Canonicalize both sides with canonicalStackTag from packages/core/src/matching/stack-aliases.ts.",
         "Part 3 (Score how well a recipe fits the developer's tech stack, was BC-Q32): Return `{ score, matched, missing, excluded }`: score is matched / query tags (1 when the query has no tags); excluded is true when a required tag is missing.",
         "Part 3 (Score how well a recipe fits the developer's tech stack, was BC-Q32): Write packages/core/test/matching/stack-fit.test.ts first.",
-        "Deliver all parts in one PR. If it goes over the line budget, add a \"Size justification\" section to the PR description."
+        "Deliver all parts in one PR. If it goes over the line budget, add a \"Size justification\" section to the PR description.",
+        "Exclude keyword ranking and registry changes."
       ],
       "roadmapMilestone": "M1",
       "laddersUpTo": "M1 hybrid matching: structured stack and constraint filtering.",
@@ -413,16 +427,18 @@
       "wave": "W1",
       "size": "M",
       "difficulty": "medium",
-      "title": "Start a recipe draft from a folder or from the change you just made",
-      "objective": "Right after you solve something, you can turn a folder or your git diff into a recipe draft, and risky files such as .env are never swept in. It covers: load a recipe draft from a folder, safely; turn a finished change (git diff) into a recipe draft.",
+      "title": "Read a local folder or diff without following links",
+      "objective": "Prepare a bounded draft with relative paths and refuse unsafe sources before preview.",
       "instructions": [
+        "Start by testing a symlink to a synthetic file outside a temporary folder.",
         "Part 1 (Load a recipe draft from a folder, safely, was BC-Q40): Create packages/cli/src/draft-folder.ts exporting `loadDraftMetadata(dir)` (reads recipe.json: intent, stack, constraints, adaptationNotes, verificationCommand, and an optional local-only `privateNames` string array that is never sent) and `loadDraftFolder(dir)` (metadata plus every file under files/ as templateFiles with relative paths).",
         "Part 1 (Load a recipe draft from a folder, safely, was BC-Q40): Refuse symlinks, dotfiles such as .env and .npmrc, files over 64 KB, binary files (NUL byte), and more than 20 files, each with a clear error naming the file and rule.",
         "Part 1 (Load a recipe draft from a folder, safely, was BC-Q40): Write packages/cli/test/draft-folder.test.ts first using a temporary directory.",
         "Part 2 (Turn a finished change (git diff) into a recipe draft, was BC-Q41): Create packages/cli/src/draft-from-diff.ts exporting `draftFilesFromDiff(diffText)` returning templateFiles.",
         "Part 2 (Turn a finished change (git diff) into a recipe draft, was BC-Q41): Parse unified diff text: for new files keep the full content; for modified files keep the added lines of each hunk with a few lines of context; skip deleted files, binary patches, lockfiles (package-lock.json, yarn.lock, pnpm-lock.yaml, Cargo.lock, poetry.lock) and dotfiles.",
         "Part 2 (Turn a finished change (git diff) into a recipe draft, was BC-Q41): Pure function on text input; no git or file system calls. Write packages/cli/test/draft-from-diff.test.ts first with inline diff fixtures.",
-        "Deliver all parts in one PR. If it goes over the line budget, add a \"Size justification\" section to the PR description."
+        "Deliver all parts in one PR. If it goes over the line budget, add a \"Size justification\" section to the PR description.",
+        "Exclude publishing, following symlinks and automatic capture."
       ],
       "roadmapMilestone": "M1",
       "laddersUpTo": "M1 explicit opt-in capture by command or hook; Q3 extract-from-PR.",
@@ -457,17 +473,19 @@
       "wave": "W2",
       "size": "L",
       "difficulty": "medium",
-      "title": "One privacy scan that runs every scanner and leaves ordinary code alone",
-      "objective": "Every recipe is checked by every scanner at once, and ordinary code comes through untouched, so recipes stay safe and useful. It covers: run every privacy scanner together as one suite; ordinary code that the privacy scan must never flag.",
+      "title": "Run all eleven detectors and challenge false positives",
+      "objective": "Return ordered findings across all categories and check ordinary snippets for unexpected matches.",
       "instructions": [
+        "Start by comparing the registered categories to REDACTION_CATEGORIES.",
         "Part 1 (Run every privacy scanner together as one suite, was BC-Q12): Create packages/core/src/detectors/index.ts that imports the detectors added in wave 1 (email, ip-address, local-path, copyright-header, org-scope, secret-prefix, credential-assignment, high-entropy, and the three in network-identity).",
         "Part 1 (Run every privacy scanner together as one suite, was BC-Q12): Export `V01_DETECTORS: readonly Detector[]` (frozen) and `runDetectors(text: string, detectors = V01_DETECTORS): DetectorFinding[]`, which returns every finding from every detector sorted by start, then end, then category. Findings from different detectors may overlap; do not merge them here.",
         "Part 1 (Run every privacy scanner together as one suite, was BC-Q12): Write packages/core/test/detectors/suite.test.ts first: it must fail until the suite exists.",
         "Part 1 (Run every privacy scanner together as one suite, was BC-Q12): Run the test command and the full `npm test` before opening the PR.",
-        "Part 2 (Ordinary code that the privacy scan must never flag, was BC-Q61): Create packages/core/test/detectors/false-positives.test.ts with at least 60 snippets of ordinary code and config that contain nothing sensitive: semantic versions, UUIDs, git SHAs next to 'commit', lockfile integrity hashes, CSS colours and at-rules, decorators, public npm scopes, example.com URLs, documentation-only IP literals inside prose about ranges, localhost URLs, relative paths, and long camelCase identifiers.",
+        "Part 2 (Ordinary code that the privacy scan must never flag, was BC-Q61): Create packages/core/test/detectors/false-positives.test.ts with at least 60 snippets of ordinary code and config that contain nothing sensitive: semantic versions, UUIDs, git SHAs next to 'commit', lockfile integrity hashes, CSS colours and at-rules, decorators, public npm scopes, example.com URLs, prose about ranges without IP literals, localhost URLs, relative paths, and long camelCase identifiers.",
         "Part 2 (Ordinary code that the privacy scan must never flag, was BC-Q61): Run every snippet through `runDetectors` with V01_DETECTORS and assert no finding; if a snippet legitimately triggers a detector, drop it from this suite and list it in the PR description for a follow-up quest; never change a detector or weaken this suite to make it pass.",
         "Part 2 (Ordinary code that the privacy scan must never flag, was BC-Q61): Group snippets by language (TypeScript, Python, Go, YAML, JSON, SQL, shell) and print the count per group with console.info.",
-        "Deliver all parts in one PR. If it goes over the line budget, add a \"Size justification\" section to the PR description."
+        "Deliver all parts in one PR. If it goes over the line budget, add a \"Size justification\" section to the PR description.",
+        "Exclude detector edits, merging spans and IP exemptions."
       ],
       "roadmapMilestone": "M1",
       "laddersUpTo": "M1 local anonymizer v1: a usable scan that removes secrets without mangling ordinary code.",
@@ -508,9 +526,10 @@
       "wave": "W2",
       "size": "L",
       "difficulty": "medium",
-      "title": "Clean every field of a recipe draft and show the author every change",
-      "objective": "Every part of a recipe you share is cleaned on your computer, each removal is replaced by a clear label, and you see exactly what changed before anything is sent. It covers: merge overlapping findings and replace them with placeholders; clean every field of a recipe draft before it can be shared; show the author exactly what will be shared before anything is sent.",
+      "title": "Show exactly which draft fields changed",
+      "objective": "Replace overlapping spans once, count them and make the changes visible for local review.",
       "instructions": [
+        "Start by overlapping an email with an author header next to an emoji.",
         "Part 1 (Merge overlapping findings and replace them with placeholders, was BC-Q13): Create packages/core/src/anonymize/redact.ts with `mergeFindings(findings)` and `redactText(text, findings)`.",
         "Part 1 (Merge overlapping findings and replace them with placeholders, was BC-Q13): `mergeFindings` joins overlapping or touching spans into one; when categories differ, keep the one that comes first in an exported `CATEGORY_PRIORITY` list (secrets and credentials first, paths last).",
         "Part 1 (Merge overlapping findings and replace them with placeholders, was BC-Q13): `redactText` replaces each merged span with `[REDACTED:<category>]` and returns `{ text, report }`, where report counts redactions per category (AnonymizationReport shape from packages/core/src/schema.ts).",
@@ -523,7 +542,9 @@
         "Part 3 (Show the author exactly what will be shared before anything is sent, was BC-Q18): For each changed field, print the field name and changed lines as `- original` / `+ cleaned`; unchanged fields are listed once as unchanged.",
         "Part 3 (Show the author exactly what will be shared before anything is sent, was BC-Q18): End with the per-category counts and the line `Nothing has been sent. Review the changes above before publishing.`",
         "Part 3 (Show the author exactly what will be shared before anything is sent, was BC-Q18): No colours by default; `options.color: true` adds ANSI colours. Write packages/core/test/anonymize/preview.test.ts first.",
-        "Deliver all parts in one PR. If it goes over the line budget, add a \"Size justification\" section to the PR description."
+        "Deliver all parts in one PR. If it goes over the line budget, add a \"Size justification\" section to the PR description.",
+        "Exclude sending previews, persisting raw diffs and changing detectors.",
+        "Treat removal as replacement of the full source span. Shared characters in a placeholder are not a leak."
       ],
       "roadmapMilestone": "M1",
       "laddersUpTo": "v0.1 bar: mandatory human preview before any publish.",
@@ -568,9 +589,10 @@
       "wave": "W2",
       "size": "L",
       "difficulty": "medium",
-      "title": "Fail-closed final check for drafts and searches, shared by every tool",
-      "objective": "If anything sensitive survives cleaning, your recipe is refused on your own computer, your searches are scrubbed the same way, and the CLI, registry and agent tools all use this one pipeline. It covers: final fail-closed check that refuses any draft still holding sensitive data; scrub search requests before they leave the machine; make the privacy pipeline available to the CLI, registry and MCP server.",
+      "title": "Stop unsafe drafts and empty searches at the local boundary",
+      "objective": "Reject residual findings without echoing values and retain only meaningful cleaned queries.",
       "instructions": [
+        "Start by checking a secret-only request and a mixed request side by side.",
         "Part 1 (Final fail-closed check that refuses any draft still holding sensitive data, was BC-Q15): Create packages/core/src/anonymize/verify.ts with `verifyCleanText(text)` and `verifyCleanRecipe(recipe)`.",
         "Part 1 (Final fail-closed check that refuses any draft still holding sensitive data, was BC-Q15): Re-run `runDetectors` on every field (same fields as the anonymizer) and also reject untrusted-boundary markers (`containsBoundaryMarker`).",
         "Part 1 (Final fail-closed check that refuses any draft still holding sensitive data, was BC-Q15): Return `{ ok: true }` or `{ ok: false, categories, fields }`, where fields are names such as `templateFiles[2].content` and never contain field values.",
@@ -583,7 +605,8 @@
         "Part 3 (Make the privacy pipeline available to the CLI, registry and MCP server, was BC-Q19): Add `export * from './anonymize/index.js';` to packages/core/src/index.ts without removing existing exports.",
         "Part 3 (Make the privacy pipeline available to the CLI, registry and MCP server, was BC-Q19): Write packages/core/test/anonymize/public-api.test.ts importing only from '@build-commons/core' and running one synthetic draft through anonymizeRecipe, verifyCleanRecipe and renderPreview.",
         "Part 3 (Make the privacy pipeline available to the CLI, registry and MCP server, was BC-Q19): Run `npm run typecheck` and `npm test` before opening the PR.",
-        "Deliver all parts in one PR. If it goes over the line budget, add a \"Size justification\" section to the PR description."
+        "Deliver all parts in one PR. If it goes over the line budget, add a \"Size justification\" section to the PR description.",
+        "Exclude transport, automatic consent and logging field values."
       ],
       "roadmapMilestone": "M1",
       "laddersUpTo": "M1: the same local pipeline is shared by CLI, MCP server and registry ingest.",
@@ -630,9 +653,10 @@
       "wave": "W2",
       "size": "L",
       "difficulty": "medium",
-      "title": "A local recipe library with private IDs and one contract every store passes",
-      "objective": "Anyone can run a complete recipe library on their laptop with nothing to install; recipe IDs reveal nothing about the author, and hidden or deleted recipes are never served by any store. It covers: time-ordered recipe IDs that reveal nothing about the author; in-memory recipe store for local use and tests; one shared test suite every recipe store must pass.",
+      "title": "Retrieve an active recipe and prove it disappears",
+      "objective": "Store a checked fixture in memory, find it by intent and stack, then hide or delete it and check both read paths.",
       "instructions": [
+        "Start by writing a contract case for a wrong key followed by a valid deletion.",
         "Part 1 (Time-ordered recipe IDs that reveal nothing about the author, was BC-Q20): Create packages/registry/src/uuidv7.ts exporting `uuidv7(now = Date.now, random = randomBytes)` following RFC 9562 (48-bit millisecond timestamp, version 7, variant 10).",
         "Part 1 (Time-ordered recipe IDs that reveal nothing about the author, was BC-Q20): Keep IDs strictly increasing within the same millisecond (monotonic counter in the random bits).",
         "Part 1 (Time-ordered recipe IDs that reveal nothing about the author, was BC-Q20): Write packages/registry/test/uuidv7.test.ts first with an injected clock and random source.",
@@ -643,7 +667,8 @@
         "Part 3 (One shared test suite every recipe store must pass, was BC-Q22): Create packages/registry/test/store-contract.ts exporting `describeRecipeStoreContract(name, makeStore)` built on vitest's describe/it.",
         "Part 3 (One shared test suite every recipe store must pass, was BC-Q22): Cover: active-only reads (get and search), quarantine hides, wrong-token delete keeps the row, right-token delete removes it, no deletionTokenHash in any result, ids are UUIDv7, search limit respected.",
         "Part 3 (One shared test suite every recipe store must pass, was BC-Q22): Create packages/registry/test/store-contract.test.ts that runs the contract against createMemoryRecipeStore.",
-        "Deliver all parts in one PR. If it goes over the line budget, add a \"Size justification\" section to the PR description."
+        "Deliver all parts in one PR. If it goes over the line budget, add a \"Size justification\" section to the PR description.",
+        "Exclude HTTP, durable storage, ingestion policy and hybrid ranking."
       ],
       "roadmapMilestone": "M1",
       "laddersUpTo": "AGENTS.md invariant 4: every public read path serves only active recipes, in every backend.",
@@ -684,13 +709,15 @@
       "wave": "W3",
       "size": "M",
       "difficulty": "medium",
-      "title": "Leak canary set: 55 fake secrets that must never get through",
-      "objective": "Fifty-five fake secrets hidden in realistic places prove, on every change, that the cleaning really removes them. A privacy promise is only as good as the tests that try to break it. This quest builds a set of fake secrets and personal details hidden in realistic places (env files, stack traces, YAML, comments) and proves the cleaning plus final check removes every one, so any future change that weakens privacy fails CI.",
+      "title": "Challenge every category with five synthetic leaks",
+      "objective": "Show that each raw canary fails verification and its cleaned draft passes.",
       "instructions": [
+        "Start by building five distinct email fixtures and checking the coverage assertion.",
         "Create packages/core/test/canaries/corpus.ts exporting at least 55 canaries, at least 5 per redaction category, each `{ category, secret, context }` where context embeds the secret in realistic text.",
         "Assemble token-like canaries at runtime from fragments (for example 'gh' + 'p_' + 'X'.repeat(36)) so no real secret scanner flags this repository; use example.com, documentation IP ranges and the user name jdoe-canary only.",
         "Create packages/core/test/canaries/leak-canaries.test.ts: for each canary, put the context into a draft field, run `anonymizeRecipe` then `verifyCleanRecipe`, and assert ok and that the secret text appears nowhere in the output; also assert that `verifyCleanRecipe` rejects the raw draft.",
-        "This becomes a protected privacy canary suite: later changes may add canaries but never remove or weaken them."
+        "This becomes a protected privacy canary suite: later changes may add canaries but never remove or weaken them.",
+        "Exclude real data, production changes and loosening verification."
       ],
       "roadmapMilestone": "M1",
       "laddersUpTo": "M1 observable outcome: 0 leaks across 100+ synthetic adversarial canaries in CI.",
@@ -722,13 +749,15 @@
       "wave": "W3",
       "size": "M",
       "difficulty": "medium",
-      "title": "Postgres recipe store with safe, parameterized queries",
-      "objective": "The public library can store recipes in Postgres safely, serving only recipes that are live. The public commons will live in Postgres. This quest implements the store against the existing schema with parameterized SQL only, serving active recipes only and checking deletion tokens in constant time, without adding a database driver dependency.",
+      "title": "Keep inactive recipes out of Postgres reads",
+      "objective": "Capture parameterized operations and prove that direct lookup and search filter out hidden rows.",
       "instructions": [
+        "Start by recording both SELECT statements with a fake database.",
         "Create packages/registry/src/pg-store.ts exporting `createPgRecipeStore(db: Queryable)` where `Queryable = { query(text: string, values: unknown[]): Promise<{ rows: unknown[] }> }` (compatible with node-postgres; do not add a dependency).",
         "Match migrations/001_init.sql column names; every read filters `status = 'active'`; search filters by stack overlap (`&&`) and orders by `similarity(intent, $n)`.",
         "deleteByToken selects the stored hash, compares with verifyDeletionTokenHash, then deletes by id.",
-        "Write packages/registry/test/pg-store.test.ts first with a fake Queryable that records SQL text and values."
+        "Write packages/registry/test/pg-store.test.ts first with a fake Queryable that records SQL text and values.",
+        "Exclude new drivers, migration changes and real credentials."
       ],
       "roadmapMilestone": "M1",
       "laddersUpTo": "M1 registry: PostgreSQL storage with immediate live hard-delete.",
@@ -759,9 +788,10 @@
       "wave": "W3",
       "size": "L",
       "difficulty": "hard",
-      "title": "Hybrid ranking that returns the best recipes with reasons, used by the registry",
-      "objective": "A plain request plus your tech stack returns the best few recipes, each with a short reason, and the registry's search uses exactly this ranking. It covers: rank recipes by combining keywords, fuzzy match and stack fit; use the new ranking in the registry's search.",
+      "title": "Rank eligible recipes and explain each match",
+      "objective": "Combine keyword, typo and stack evidence in memory while excluding inactive or incompatible candidates.",
       "instructions": [
+        "Start by ranking a close but incompatible recipe against a weaker eligible one.",
         "Part 1 (Rank recipes by combining keywords, fuzzy match and stack fit, was BC-Q33): Create packages/core/src/matching/hybrid.ts exporting `rankRecipes(query: SearchQuery, recipes: PublicRecipe[], weights = DEFAULT_WEIGHTS)`.",
         "Part 1 (Rank recipes by combining keywords, fuzzy match and stack fit, was BC-Q33): Use BM25 over intent plus adaptationNotes (normalized to 0..1 by the top score), trigram similarity on intent, and stackFit on stack plus constraints; skip non-active recipes and recipes excluded by required constraints.",
         "Part 1 (Rank recipes by combining keywords, fuzzy match and stack fit, was BC-Q33): Return the top `query.limit` as `{ id, score, reasons }`; reasons are short fixed templates such as 'stack: 2/2 matched' and never quote recipe text.",
@@ -769,7 +799,9 @@
         "Part 2 (Use the new ranking in the registry's search, was BC-Q36): Create packages/core/src/matching/index.ts exporting tokenize, createBm25Index, trigramSimilarity, stackFit, rankRecipes, canonicalStackTag and STACK_ALIASES; add `export * from './matching/index.js';` to packages/core/src/index.ts.",
         "Part 2 (Use the new ranking in the registry's search, was BC-Q36): Change searchActive in packages/registry/src/memory-store.ts to call rankRecipes and map results to SearchMatch (recipe, score, reasons).",
         "Part 2 (Use the new ranking in the registry's search, was BC-Q36): Write packages/core/test/matching/public-api.test.ts importing from '@build-commons/core', and keep the memory store and store-contract tests green (run `npx vitest run packages/registry/test/memory-store.test.ts packages/registry/test/store-contract.test.ts` as well).",
-        "Deliver all parts in one PR. If it goes over the line budget, add a \"Size justification\" section to the PR description."
+        "Deliver all parts in one PR. If it goes over the line budget, add a \"Size justification\" section to the PR description.",
+        "Exclude database ranking changes and quoting user text in reasons.",
+        "Also run `npx vitest run packages/registry/test/memory-store.test.ts packages/registry/test/store-contract.test.ts` before review."
       ],
       "roadmapMilestone": "M1",
       "laddersUpTo": "M1: one ranking used by local search, the registry and the benchmark.",
@@ -812,9 +844,10 @@
       "wave": "W3",
       "size": "M",
       "difficulty": "medium",
-      "title": "Registry intake that refuses unsafe recipes and keeps nothing of them",
-      "objective": "The library refuses any recipe that still holds sensitive data and keeps nothing of it, even if a buggy tool sends one, and the server, CLI and agent tools get the registry building blocks in one place. It covers: registry intake that refuses unsafe recipes and keeps nothing of them; make the registry building blocks available to the server, CLI and MCP.",
+      "title": "Refuse an unsafe recipe before the first write",
+      "objective": "Check the server boundary with a recording store and inspect sanitized error responses.",
       "instructions": [
+        "Start by sending a canary through ingest and asserting zero writes.",
         "Part 1 (Registry intake that refuses unsafe recipes and keeps nothing of them, was BC-Q24): Create packages/registry/src/ingest.ts exporting `ingestRecipe(raw: unknown, store)`.",
         "Part 1 (Registry intake that refuses unsafe recipes and keeps nothing of them, was BC-Q24): Parse with CreateRecipeInputSchema; on failure return `{ ok: false, code: 'invalid', issues }` where issues hold only field paths and issue codes (no messages that quote input).",
         "Part 1 (Registry intake that refuses unsafe recipes and keeps nothing of them, was BC-Q24): Run verifyCleanRecipe from @build-commons/core; on failure return `{ ok: false, code: 'privacy', categories }` without storing.",
@@ -822,7 +855,8 @@
         "Part 2 (Make the registry building blocks available to the server, CLI and MCP, was BC-Q28): Add exports to packages/registry/src/index.ts for createMemoryRecipeStore, createPgRecipeStore, uuidv7, ingestRecipe, formatRequestLog and createRateLimiter (and their types), keeping existing exports.",
         "Part 2 (Make the registry building blocks available to the server, CLI and MCP, was BC-Q28): Write packages/registry/test/public-api.test.ts importing only from '@build-commons/registry': ingest one clean synthetic recipe into a memory store, fetch it, delete it with its token.",
         "Part 2 (Make the registry building blocks available to the server, CLI and MCP, was BC-Q28): Run `npm run typecheck` and `npm test`.",
-        "Deliver all parts in one PR. If it goes over the line budget, add a \"Size justification\" section to the PR description."
+        "Deliver all parts in one PR. If it goes over the line budget, add a \"Size justification\" section to the PR description.",
+        "Exclude HTTP routing, payload logging and automatic server cleanup."
       ],
       "roadmapMilestone": "M1",
       "laddersUpTo": "M1 registry assembled for the HTTP API, CLI and MCP server.",
@@ -863,13 +897,15 @@
       "wave": "W4",
       "size": "M",
       "difficulty": "medium",
-      "title": "Registry client that refuses to send anything not cleaned first",
-      "objective": "Whatever tool you use, nothing is sent to the library before it has been checked and cleaned on your computer. The CLI and the MCP server both talk to the registry, so the privacy check belongs in the one client they share. This quest builds that client: it re-checks every recipe and scrubs every search before calling the network, and simply does not send when a check fails.",
+      "title": "Prove what leaves the registry client",
+      "objective": "Capture outbound requests and verify that only clean data and correctly scoped credentials cross the boundary.",
       "instructions": [
+        "Start by recording fetch calls for a clean request and a rejected draft.",
         "Create packages/registry/src/client.ts exporting `createRegistryClient({ baseUrl, fetch })` with publish(recipe), get(id), search(input) and delete(id, token).",
         "publish runs verifyCleanRecipe and refuses without calling fetch on failure; search runs prepareOutboundQuery and, when it returns ok, sends only the cleaned query; when it refuses, search returns `{ ok: false, categories }` without calling fetch; delete sends the token only in the Authorization header.",
         "Export the client from packages/registry/src/index.ts.",
-        "Write packages/registry/test/client.test.ts first with a fake fetch that records every request."
+        "Write packages/registry/test/client.test.ts first with a fake fetch that records every request.",
+        "Exclude server edits and deletion keys in URLs."
       ],
       "roadmapMilestone": "M1",
       "laddersUpTo": "AGENTS.md invariant 1, enforced in the single client used by CLI and MCP.",
@@ -902,9 +938,10 @@
       "wave": "W4",
       "size": "L",
       "difficulty": "hard",
-      "title": "A registry web API you can start on your own machine with one command",
-      "objective": "Anyone can start their own recipe library with one command and reach it over a small web API with strict limits and errors that never repeat your data back. It covers: registry web API for publishing, reading, searching and deleting; start a local registry with one command.",
+      "title": "Reject an unsafe loopback request without retaining it",
+      "objective": "Serve a clean fixture locally and return a bounded error before storage for a dirty request.",
       "instructions": [
+        "Start by posting an unsafe mixed query to a temporary server on port zero.",
         "Part 1 (Registry web API for publishing, reading, searching and deleting, was BC-Q37): Create packages/registry/src/http.ts exporting `createRegistryHandler({ store, rateLimiter, log })` returning a node:http request listener.",
         "Part 1 (Registry web API for publishing, reading, searching and deleting, was BC-Q37): Routes: POST /v1/recipes (ingestRecipe; 201 { id }), GET /v1/recipes/:id (active only; 404 otherwise), POST /v1/search (body is a SearchQuery; run `runDetectors` on the original intentQuery and on every original stackTags and constraints entry, and reply 422 with no store call if anything is found; the server never cleans and accepts), DELETE /v1/recipes/:id with `Authorization: Bearer <token>` (204 or 404).",
         "Part 1 (Registry web API for publishing, reading, searching and deleting, was BC-Q37): JSON only, 256 KB body limit (413), 429 from the rate limiter, one formatRequestLog line per request; error bodies are `{ error: <code> }` only.",
@@ -913,7 +950,8 @@
         "Part 2 (Start a local registry with one command, was BC-Q38): Default to createMemoryRecipeStore and a rate limiter of 60 requests per minute; bind to 127.0.0.1 unless a host is passed.",
         "Part 2 (Start a local registry with one command, was BC-Q38): When the file is run directly, start the server, print only the URL, and stop cleanly on SIGINT.",
         "Part 2 (Start a local registry with one command, was BC-Q38): Write packages/registry/test/serve.test.ts first (port 0).",
-        "Deliver all parts in one PR. If it goes over the line budget, add a \"Size justification\" section to the PR description."
+        "Deliver all parts in one PR. If it goes over the line budget, add a \"Size justification\" section to the PR description.",
+        "Exclude deployment, public binding by default and request body logs."
       ],
       "roadmapMilestone": "M1",
       "laddersUpTo": "M1 local registry; Q2 self-hostable public registry.",
@@ -952,13 +990,15 @@
       "wave": "W4",
       "size": "M",
       "difficulty": "medium",
-      "title": "`build-commons preview`: see the cleaned recipe before deciding",
-      "objective": "Before sharing, you see the cleaned recipe on your own computer and decide whether to go ahead. Preview is the step that makes sharing safe and honest. This command loads a draft, cleans it, runs the final check and shows exactly what would be shared, all on the developer's machine, and saves the cleaned draft for publishing.",
+      "title": "Review a draft and detect a changed source",
+      "objective": "Bind a local preview to the original folder or diff so a later edit invalidates consent.",
       "instructions": [
+        "Start by changing a source while keeping the same redacted text.",
         "Create packages/cli/src/commands/preview.ts exporting `runPreview(args, io)` for `preview <folder>` and `preview <folder> --from-diff <file>`, plus `sourceFingerprint(folder, source)` and `buildCleanDraft(folder, source)` used by publish to check freshness.",
         "The folder always supplies recipe.json metadata (loadDraftMetadata) and receives the output. Without --from-diff, template files come from loadDraftFolder; with --from-diff, they come from draftFilesFromDiff applied to the diff file.",
         "Run anonymizeRecipe, verifyCleanRecipe and renderPreview, print the preview, and write `<folder>/.build-commons/preview.json` holding the cleaned draft, its SHA-256 (`draftSha256`), and a local-only `source` record (never sent): `{ mode: 'folder', recipeJsonSha256, filesSha256 }` or `{ mode: 'diff', recipeJsonSha256, diffPath, diffSha256 }`, where recipeJsonSha256 hashes the raw recipe.json bytes (so any metadata or settings edit changes it) and filesSha256 hashes the sorted list of file paths and contents. Drafts staged from the MCP server use `{ mode: 'staged' }`.",
-        "Exit 0 when clean, 3 when the final check fails (print categories and fields only), 1 on input errors; never use the network. Write packages/cli/test/preview.test.ts first with injected io."
+        "Exit 0 when clean, 3 when the final check fails (print categories and fields only), 1 on input errors; never use the network. Write packages/cli/test/preview.test.ts first with injected io.",
+        "Exclude network requests, publishing and top-level CLI dispatch."
       ],
       "roadmapMilestone": "M1",
       "laddersUpTo": "v0.1 bar: mandatory local preview before publish.",
@@ -990,13 +1030,15 @@
       "wave": "W4",
       "size": "S",
       "difficulty": "easy",
-      "title": "`build-commons search`: find recipes from the terminal",
-      "objective": "You can search the library from your terminal and see results clearly marked as reference material. Developers should be able to check the commons before asking an agent to start from scratch. This command scrubs the question locally, searches, and prints results marked as untrusted reference data, refusing to send a question that still holds sensitive details.",
+      "title": "Inspect a search match inside a fresh boundary",
+      "objective": "Give terminal users framed results in text and JSON without transmitting a secret-only query.",
       "instructions": [
+        "Start by stripping frames and checking that no recipe text remains.",
         "Create packages/cli/src/commands/search.ts exporting `runSearch(args, io)` for `search \"<request>\" [--stack ts,pg] [--limit 5] [--json]`.",
         "Use the registry client's search. If it refuses, exit 3 and print only the categories found. Otherwise print each result framed with wrapUntrustedRecipe, preceded by its notice line.",
         "With --json, print a JSON array of `{ id, score, notice, framedText }` objects where framedText is the nonce-framed recipe; never print raw recipe fields outside a frame.",
-        "Write packages/cli/test/search.test.ts first using createRegistryClient with a fake fetch (not a fake client), so the cleaning path is exercised."
+        "Write packages/cli/test/search.test.ts first using createRegistryClient with a fake fetch (not a fake client), so the cleaning path is exercised.",
+        "Exclude execution, automatic publication and top-level CLI dispatch."
       ],
       "roadmapMilestone": "M1",
       "laddersUpTo": "M1 CLI search with local query scrubbing.",
@@ -1028,9 +1070,10 @@
       "wave": "W4",
       "size": "L",
       "difficulty": "medium",
-      "title": "Search quality as a number: the right recipe in the top three",
-      "objective": "Search quality becomes a measured number on thirty realistic example recipes, and a test fails if the right recipe drops out of the top three too often. It covers: thirty example recipes to test matching against; measure search quality: is the right recipe in the top three?",
+      "title": "Measure how often the right recipe appears in the first three",
+      "objective": "Score 40 paraphrases against 30 checked fixtures and report recall and reciprocal rank.",
       "instructions": [
+        "Start by writing a typo query with a known seed ID and testing an invalid ID.",
         "Part 1 (Thirty example recipes to test matching against, was BC-Q34): Create bench/seed-recipes.json with 30 recipes in CreateRecipeInput shape (use deletionTokenHash of 64 'a' characters), each with an id field 'seed-01'..'seed-30' kept outside the recipe object.",
         "Part 1 (Thirty example recipes to test matching against, was BC-Q34): Cover at least six stacks (for example TypeScript/Node, Python/FastAPI, Go, Rust, SQL/Postgres, GitHub Actions) and common tasks (pagination, webhooks, auth flows, retries, migrations, CI caching).",
         "Part 1 (Thirty example recipes to test matching against, was BC-Q34): Create bench/seed-recipes.test.ts that validates each recipe with CreateRecipeInputSchema and verifyCleanRecipe from @build-commons/core.",
@@ -1038,7 +1081,8 @@
         "Part 2 (Measure search quality: is the right recipe in the top three?, was BC-Q35): Create bench/matching-eval.json with 40 queries `{ intentQuery, stackTags, expected: 'seed-NN' }` written the way a developer would ask (paraphrases, typos, aliases such as ts or pg).",
         "Part 2 (Measure search quality: is the right recipe in the top three?, was BC-Q35): Create bench/matching-eval.test.ts that ranks the seed recipes with rankRecipes for each query and computes recall@3 and mean reciprocal rank.",
         "Part 2 (Measure search quality: is the right recipe in the top three?, was BC-Q35): Fail when recall@3 is below 0.8; print both numbers with console.info.",
-        "Deliver all parts in one PR. If it goes over the line budget, add a \"Size justification\" section to the PR description."
+        "Deliver all parts in one PR. If it goes over the line budget, add a \"Size justification\" section to the PR description.",
+        "Exclude ranking changes and tuning on the evaluation answers."
       ],
       "roadmapMilestone": "M1",
       "laddersUpTo": "M1 hybrid matching quality, the precondition for the >=40% faster-start benchmark.",
@@ -1077,9 +1121,10 @@
       "wave": "W4",
       "size": "L",
       "difficulty": "medium",
-      "title": "Benchmark runner: a fair plan and an honest report of the speed-up",
-      "objective": "You can see how much faster and cheaper work gets with a recipe, from a fair with-and-without plan to a report with honest error bars. It covers: benchmark plan: which runs prove the speed-up; benchmark report: how much faster, with honest error bars.",
+      "title": "Compare paired attempts with failures visible",
+      "objective": "Build reproducible scratch and reuse pairs, report success separately and quantify uncertainty.",
       "instructions": [
+        "Start by waiting for merged BC-Q11, then testing a pair with one failed attempt.",
         "Part 1 (Benchmark plan: which runs prove the speed-up, was BC-Q58): Create bench/runner/plan.ts exporting `buildRunPlan(tasks, { agents, repeats, seed })` returning runs `{ runId, taskId, condition: 'scratch' | 'recipe', agent, repeat }` in a seeded shuffled order, and a zod `RunResultSchema` (runId, success, tokensIn, tokensOut, steps, wallSeconds, notes).",
         "Part 1 (Benchmark plan: which runs prove the speed-up, was BC-Q58): Read tasks from bench/tasks.json in the test; every task appears in both conditions for every agent and repeat.",
         "Part 1 (Benchmark plan: which runs prove the speed-up, was BC-Q58): Write bench/runner/plan.test.ts first. Do not invoke any agent or paid service.",
@@ -1087,7 +1132,9 @@
         "Part 2 (Benchmark report: how much faster, with honest error bars, was BC-Q59): Pair scratch and recipe runs by task, agent and repeat; count a pair only when both succeeded, and report success rates separately.",
         "Part 2 (Benchmark report: how much faster, with honest error bars, was BC-Q59): Compute median relative reduction in total tokens and in steps, each with a seeded percentile bootstrap 95% interval, and render a markdown table.",
         "Part 2 (Benchmark report: how much faster, with honest error bars, was BC-Q59): Write bench/runner/report.test.ts first with small fixtures whose answers are computed by hand.",
-        "Deliver all parts in one PR. If it goes over the line budget, add a \"Size justification\" section to the PR description."
+        "Deliver all parts in one PR. If it goes over the line budget, add a \"Size justification\" section to the PR description.",
+        "Exclude agent invocation, paid services and changes to task specifications.",
+        "Also report paired wallSeconds and absolute seconds saved, with zero baselines and missing timings counted separately. Keep slower runs."
       ],
       "roadmapMilestone": "M1",
       "laddersUpTo": "M1 observable outcome: the measured faster-start claim, later the 60% v1.0 target.",
@@ -1124,9 +1171,10 @@
       "wave": "W5",
       "size": "L",
       "difficulty": "hard",
-      "title": "Publish and delete from one build-commons command, only after an explicit yes",
-      "objective": "One `build-commons` command lets you publish a recipe only after reading it and typing a confirmation code, and delete it later with the private key saved when you shared it. It covers: `build-commons publish`: share only after an explicit yes; `build-commons delete`: remove a recipe you shared; connect the four commands to the build-commons CLI.",
+      "title": "Confirm reviewed bytes and delete with a private key",
+      "objective": "Refuse stale previews and noninteractive consent, then test publication and deletion through CLI dispatch.",
       "instructions": [
+        "Start by simulating an edited diff and asserting zero client calls.",
         "Part 1 (`build-commons publish`: share only after an explicit yes, was BC-Q43): Create packages/cli/src/token-store.ts (save, read and remove tokens in `~/.config/build-commons/tokens.json` with file mode 0600; path injectable) and packages/cli/src/commands/publish.ts exporting `runPublish(args, io)` for `publish <folder>`.",
         "Part 1 (`build-commons publish`: share only after an explicit yes, was BC-Q43): Freshness: read preview.json. For mode 'folder' or 'diff', first recompute the source hashes with sourceFingerprint and refuse unless recipeJsonSha256 and diffSha256 (or filesSha256) equal the recorded values; then rebuild with buildCleanDraft and refuse unless draftSha256 matches. For mode 'staged', recompute the hash of the stored draft and re-run verifyCleanRecipe. Any mismatch is refused with zero client calls.",
         "Part 1 (`build-commons publish`: share only after an explicit yes, was BC-Q43): Print the complete cleaned recipe that will be sent (every field and every file in full, no summary), then a short confirmation code (the first 8 hex characters of the draft hash), and require the person to type it in an interactive terminal (stdin is a TTY); refuse when stdin is not a TTY. There is no --yes flag.",
@@ -1138,7 +1186,10 @@
         "Part 3 (Connect the four commands to the build-commons CLI, was BC-Q46): Make runCli in packages/cli/src/index.ts async and dispatch to runPreview, runPublish, runSearch and runDelete with real io (stdin, stdout, stderr, fetch, home directory).",
         "Part 3 (Connect the four commands to the build-commons CLI, was BC-Q46): Add `--registry <url>` and the BUILD_COMMONS_REGISTRY environment variable, defaulting to http://127.0.0.1:8787; keep --help and --version behaviour and the version string.",
         "Part 3 (Connect the four commands to the build-commons CLI, was BC-Q46): Update packages/cli/test/cli.test.ts first to expect dispatch instead of the 'tracked for v0.1' message.",
-        "Deliver all parts in one PR. If it goes over the line budget, add a \"Size justification\" section to the PR description."
+        "Deliver all parts in one PR. If it goes over the line budget, add a \"Size justification\" section to the PR description.",
+        "Exclude implicit approval, remote token storage and agent publication.",
+        "Also run `npm run build` before review.",
+        "Keep the raw deletion key local except for the authenticated DELETE header. Persist only its digest at the registry."
       ],
       "roadmapMilestone": "M1",
       "laddersUpTo": "M1 explicit opt-in CLI (preview, publish, search, delete).",
@@ -1185,14 +1236,17 @@
       "wave": "W5",
       "size": "M",
       "difficulty": "medium",
-      "title": "MCP tools that let a coding agent search and share recipes safely",
-      "objective": "Your coding agent can search the library and prepare a cleaned draft for you, but only you can publish it. Agents are the main users of the commons. This quest implements the four MCP tools (search, get, preview, submit) on top of the shared client, with every result marked as untrusted data, and makes sure an agent can never publish by itself: submitting only stages a cleaned draft that the person must review and publish in their own terminal.",
+      "title": "Let an agent retrieve and stage without publishing",
+      "objective": "Frame each read and leave every proposed contribution in a local folder for human review.",
       "instructions": [
+        "Start by calling submit_recipe directly with a recording client and asserting zero sends.",
         "Create packages/mcp-server/src/handlers.ts exporting `createToolHandlers({ client })` with one handler per entry of MCP_TOOLS.",
         "search_recipes and get_recipe return framed text from wrapUntrustedRecipe; preview_anonymize runs locally only and returns the cleaned draft and counts; submit_recipe never calls the registry: it cleans and verifies the draft, writes it in the preview folder format under `.build-commons/staged/<hash>/`, and returns that path with the exact `build-commons publish <folder>` command the person must run (publishing requires their typed confirmation).",
         "Update the submit_recipe description and input schema in packages/mcp-server/src/index.ts to say it stages a draft for human review and never publishes; drop the confirmedPreview flag.",
         "Validate inputs against each tool's inputSchema and return MCP-style error results for bad input.",
-        "Write packages/mcp-server/test/handlers.test.ts first with a fake client."
+        "Write packages/mcp-server/test/handlers.test.ts first with a fake client.",
+        "Exclude publishing, executing recipe text and stdio transport.",
+        "Treat the existing submit_recipe descriptor as a placeholder. Test refusal if staging cannot safely create a fresh folder."
       ],
       "roadmapMilestone": "M1",
       "laddersUpTo": "M1 MCP server for Claude Code, Codex and Cursor with nonce-framed untrusted output.",
@@ -1227,16 +1281,19 @@
       "wave": "W5",
       "size": "L",
       "difficulty": "medium",
-      "title": "A runnable MCP server any coding agent can launch",
-      "objective": "Claude Code, Codex, Cursor and any other MCP client can launch build-commons with one command name and talk to it over standard input and output. It covers: speak MCP over standard input and output; runnable MCP server command.",
+      "title": "Connect a local MCP client over standard streams",
+      "objective": "Complete initialization, list tools and dispatch calls without mixing logs into protocol messages.",
       "instructions": [
+        "Start by sending a malformed message followed by a valid ping over test streams.",
         "Part 1 (Speak MCP over standard input and output, was BC-Q48): Create packages/mcp-server/src/stdio.ts exporting `serveStdio({ input, output, handlers, serverInfo })` implementing JSON-RPC 2.0 with newline-delimited messages.",
         "Part 1 (Speak MCP over standard input and output, was BC-Q48): Support initialize (return protocolVersion, capabilities.tools and serverInfo), notifications/initialized, tools/list (from MCP_TOOLS), tools/call (dispatch to handlers) and ping; unknown methods return -32601, bad params -32602, malformed JSON -32700.",
         "Part 1 (Speak MCP over standard input and output, was BC-Q48): Write only protocol messages to output; anything else goes to stderr. Write packages/mcp-server/test/stdio.test.ts first using PassThrough streams.",
         "Part 2 (Runnable MCP server command, was BC-Q49): Create packages/mcp-server/src/main.ts exporting `main({ env, stdin, stdout, stderr, fetch })` that builds createRegistryClient (BUILD_COMMONS_REGISTRY, default http://127.0.0.1:8787), createToolHandlers and serveStdio; run it when executed directly.",
         "Part 2 (Runnable MCP server command, was BC-Q49): Add `\"bin\": { \"build-commons-mcp\": \"./dist/main.js\" }` to packages/mcp-server/package.json (no dependency changes).",
         "Part 2 (Runnable MCP server command, was BC-Q49): Write packages/mcp-server/test/main.test.ts first: drive main with PassThrough streams through initialize and tools/list.",
-        "Deliver all parts in one PR. If it goes over the line budget, add a \"Size justification\" section to the PR description."
+        "Deliver all parts in one PR. If it goes over the line budget, add a \"Size justification\" section to the PR description.",
+        "Exclude new dependencies, setup file edits and network listeners.",
+        "Also run `npm run build` before review."
       ],
       "roadmapMilestone": "M1",
       "laddersUpTo": "M1: one-command MCP setup for Claude Code, Codex and Cursor.",
@@ -1274,9 +1331,10 @@
       "wave": "W5",
       "size": "L",
       "difficulty": "medium",
-      "title": "Your project's own names are replaced before you share",
-      "objective": "Your company's and product's names, and any names you list as private, are replaced in every spelling in the preview and in what you publish, so a recipe cannot point back to you. It covers: rename your project's own names before sharing; replace your project's names in the preview before sharing.",
+      "title": "Remove project names across spelling variants",
+      "objective": "Rewrite private terms consistently in draft fields before preview and recheck the reviewed bytes.",
       "instructions": [
+        "Start by comparing a compound identifier with an unrelated substring.",
         "Part 1 (Rename your project's own names before sharing, was BC-Q55): Create packages/core/src/anonymize/identifiers.ts exporting `rewriteIdentifiers(text, terms)` and `rewriteRecipeIdentifiers(draft, terms)`.",
         "Part 1 (Rename your project's own names before sharing, was BC-Q55): For each term generate camelCase, PascalCase, snake_case, SCREAMING_SNAKE, kebab-case, dotted and spaced variants, and replace whole-identifier occurrences (including as a prefix or suffix part of a longer identifier) with matching variants of `project`, `project2`, and so on.",
         "Part 1 (Rename your project's own names before sharing, was BC-Q55): Return the rewritten text or draft and a count; replacements are consistent across all fields. Write packages/core/test/anonymize/identifiers.test.ts first.",
@@ -1284,7 +1342,9 @@
         "Part 2 (Replace your project's names in the preview before sharing, was BC-Q60): In packages/cli/src/commands/preview.ts, read private names from recipe.json `privateNames` (loadDraftMetadata) inside buildCleanDraft, so preview and publish's freshness rebuild apply the same rewriting.",
         "Part 2 (Replace your project's names in the preview before sharing, was BC-Q60): Run rewriteRecipeIdentifiers on the draft before anonymizeRecipe, add the rewrite count to the printed summary, and never write the private names (or a list of them) into preview.json.",
         "Part 2 (Replace your project's names in the preview before sharing, was BC-Q60): Write packages/cli/test/preview-private-names.test.ts first; keep packages/cli/test/preview.test.ts and packages/cli/test/publish.test.ts green.",
-        "Deliver all parts in one PR. If it goes over the line budget, add a \"Size justification\" section to the PR description."
+        "Deliver all parts in one PR. If it goes over the line budget, add a \"Size justification\" section to the PR description.",
+        "Exclude capturing names automatically and widening CLI permissions.",
+        "Also run `npx vitest run packages/cli/test/preview.test.ts packages/cli/test/publish.test.ts` before review."
       ],
       "roadmapMilestone": "M1",
       "laddersUpTo": "Q1 roadmap: proprietary identifier rewriting applied before preview and confirmation.",
@@ -1328,9 +1388,10 @@
       "wave": "W6",
       "size": "L",
       "difficulty": "medium",
-      "title": "`build-commons setup` connects Claude Code, Codex or Cursor in one step",
-      "objective": "One command connects build-commons to Claude Code, Codex or Cursor in under a minute, after showing you the change and without touching your other settings. It covers: one-command setup for Claude Code; one-command setup for Codex; one-command setup for Cursor; `build-commons setup`: connect your agent in one step.",
+      "title": "Preview and apply a reversible client setup",
+      "objective": "Plan setup for three clients, preserve unrelated settings and make a second application harmless.",
       "instructions": [
+        "Start by applying a plan twice to a fixture with an existing server.",
         "Part 1 (One-command setup for Claude Code, was BC-Q50): Create packages/cli/src/setup/claude-code.ts exporting `planClaudeCodeSetup({ scope: 'user' | 'project', registry })` returning the `claude mcp add` arguments and, for project scope, the merged `.mcp.json` content.",
         "Part 1 (One-command setup for Claude Code, was BC-Q50): Add `applyClaudeCodeSetup(plan, fs)` that writes `.mcp.json` only when called, preserving every existing server entry and key order.",
         "Part 1 (One-command setup for Claude Code, was BC-Q50): Write packages/cli/test/setup-claude-code.test.ts first.",
@@ -1343,7 +1404,8 @@
         "Part 4 (`build-commons setup`: connect your agent in one step, was BC-Q53): Create packages/cli/src/commands/setup.ts exporting `runSetup(args, io)` for `setup <claude-code|codex|cursor> [--project] [--yes]`, using the three setup helpers.",
         "Part 4 (`build-commons setup`: connect your agent in one step, was BC-Q53): Without --yes print the planned change and where it would go; with --yes apply it and print what changed.",
         "Part 4 (`build-commons setup`: connect your agent in one step, was BC-Q53): Route `setup` from runCli in packages/cli/src/index.ts and extend packages/cli/test/cli.test.ts; write packages/cli/test/setup.test.ts first.",
-        "Deliver all parts in one PR. If it goes over the line budget, add a \"Size justification\" section to the PR description."
+        "Deliver all parts in one PR. If it goes over the line budget, add a \"Size justification\" section to the PR description.",
+        "Exclude editing real user settings in tests and writes without confirmation."
       ],
       "roadmapMilestone": "M1",
       "laddersUpTo": "M1 user outcome: connect any of the three agents in under 60 seconds.",
@@ -1396,12 +1458,14 @@
       "wave": "W6",
       "size": "S",
       "difficulty": "medium",
-      "title": "Explicit \"share this\" hook for Claude Code",
-      "objective": "Typing /share-recipe in Claude Code prepares your latest change for sharing, and nothing is ever shared automatically. Sharing should be one sentence away, and never automatic. This quest adds a Claude Code hook that does nothing unless the developer types /share-recipe; then it prepares a local preview from the current changes and never publishes by itself.",
+      "title": "Prepare a draft only on an explicit share request",
+      "objective": "Give the agent a cleaned file list and counts only after a deliberate share command.",
       "instructions": [
+        "Start by checking that an ordinary prompt produces no output or git call.",
         "Create packages/cli/src/hooks/share-hook.ts exporting `handleUserPromptSubmit(event, deps)` for Claude Code's UserPromptSubmit hook input (JSON on stdin).",
         "If the prompt does not start with /share-recipe, return no output and exit code 0. Otherwise build template files from `git diff` output supplied by deps (draftFilesFromDiff), take the metadata (intent, stack, constraints, verificationCommand) from `.build-commons/recipe.json` in the repository if it exists or else write that file as a template with empty fields for the person to fill, run anonymizeRecipe and verifyCleanRecipe once the metadata is complete, write the cleaned files and recipe.json to a new folder under `.build-commons/drafts/` in the folder format that `build-commons preview <folder>` reads, and return to the agent only the cleaned draft's file list, the per-category counts and the instruction that the person must review it with `build-commons preview <folder>` and publish it themselves. Never return the original text or the line-by-line diff.",
-        "Never call the registry. Write packages/cli/test/share-hook.test.ts first."
+        "Never call the registry. Write packages/cli/test/share-hook.test.ts first.",
+        "Exclude automatic capture, raw diff output and registry calls."
       ],
       "roadmapMilestone": "M1",
       "laddersUpTo": "M1 explicit opt-in capture by command or hook; no passive capture.",
@@ -1418,7 +1482,8 @@
       "testCommand": "npx vitest run packages/cli/test/share-hook.test.ts",
       "expectedDeliverable": "One PR adding the share hook and its test.",
       "dependsOn": [
-        "BC-Q42"
+        "BC-Q42",
+        "BC-Q81"
       ],
       "labels": [
         "quest",
@@ -1432,9 +1497,10 @@
       "wave": "W6",
       "size": "L",
       "difficulty": "hard",
-      "title": "Proof that nothing leaks and no recipe can take over your agent",
-      "objective": "A full run from draft to stored recipe to search proves no fake secret appears anywhere, and recipes written to trick your agent are caught or fenced off as untrusted. It covers: injection canaries: recipes that try to take over the agent; end-to-end leak test from draft to stored recipe to search.",
+      "title": "Trace synthetic leaks and forged boundaries through the loop",
+      "objective": "Follow canaries across local checks, API, storage, responses and logs. Record unresolved look-alike cases.",
       "instructions": [
+        "Start by sending one raw canary directly to the test handler and checking for an empty store.",
         "Part 1 (Injection canaries: recipes that try to take over the agent, was BC-Q56): Create packages/core/test/canaries/injection-canaries.test.ts with at least 30 cases: fake boundary markers in every recipe field, instruction-like text, fake tool-call JSON, markdown that closes code fences, and Unicode look-alike markers.",
         "Part 1 (Injection canaries: recipes that try to take over the agent, was BC-Q56): Assert schema rejection for any field containing an exact boundary marker or a case variant (rejection that exists on main since PR #3); record each Unicode look-alike marker the schema does not reject today as `it.todo` naming the gap and list them in the PR description instead of changing source files; and for accepted recipes assert wrapUntrustedRecipe output has exactly one opening and one closing boundary with the same nonce and the notice line first.",
         "Part 1 (Injection canaries: recipes that try to take over the agent, was BC-Q56): Assert 1,000 framings of one recipe produce 1,000 distinct nonces. This joins the protected canary suites.",
@@ -1442,7 +1508,9 @@
         "Part 2 (End-to-end leak test from draft to stored recipe to search, was BC-Q57): Start the HTTP handler on port 0 with a memory store and captured logs; for each canary draft: anonymize, publish through the registry client, search for it, fetch it, delete it.",
         "Part 2 (End-to-end leak test from draft to stored recipe to search, was BC-Q57): Also send canary-laden search requests and raw canary recipes directly to the API (bypassing the client) and assert they are refused.",
         "Part 2 (End-to-end leak test from draft to stored recipe to search, was BC-Q57): Assert no canary text appears in stored rows, log lines, or any HTTP response body.",
-        "Deliver all parts in one PR. If it goes over the line budget, add a \"Size justification\" section to the PR description."
+        "Deliver all parts in one PR. If it goes over the line budget, add a \"Size justification\" section to the PR description.",
+        "Exclude production edits, execution and treating a delimiter as instruction protection.",
+        "Use at least 45 injection cases alongside the 55 leak cases to meet the 100-case milestone. List unresolved cases separately."
       ],
       "roadmapMilestone": "M1",
       "laddersUpTo": "M1 observable outcome: 0 leaks across 100+ canaries, end to end.",
@@ -1481,13 +1549,15 @@
       "wave": "W6",
       "size": "M",
       "difficulty": "medium",
-      "title": "Five-minute quickstart, proven by an end-to-end smoke test",
-      "objective": "A developer goes from install to sharing and reusing their first recipe in five minutes by following one page, and CI proves the page still works. Until now every piece works alone; this quest writes the one guide newcomers follow and a smoke test that runs exactly its steps against a local registry, so the guide cannot silently rot.",
+      "title": "Prove the five-minute guide from a clean directory",
+      "objective": "Walk through a synthetic contribution and retrieval with an assertion for each documented command.",
       "instructions": [
+        "Start by adding a guide command without a handler and observing a failing smoke test.",
         "Write docs/quickstart.md: install, `build-commons setup` for your agent, start a local registry, draft a recipe from a git diff, preview, publish with the confirmation code, search for it from the CLI and from the agent, and delete it. Every command is copy-pasteable and every expected output is shown.",
         "Write packages/cli/test/quickstart.e2e.test.ts first: it parses the fenced shell blocks in docs/quickstart.md in order and runs the equivalent CLI functions against an in-process registry on a temporary directory, with a synthetic repository and synthetic data only.",
         "Assert each step's documented output (draft created, preview shows redactions, publish returns an id and saves a deletion key, search returns the recipe first, delete hides it).",
-        "Fail the test if the guide gains a command the test does not cover, so the page and the test move together."
+        "Fail the test if the guide gains a command the test does not cover, so the page and the test move together.",
+        "Exclude arbitrary shell evaluation, live accounts and real source files."
       ],
       "roadmapMilestone": "M3",
       "laddersUpTo": "M3 agent integration: a newcomer reaches a first shared and reused recipe in five minutes.",
@@ -1507,7 +1577,9 @@
         "BC-Q76",
         "BC-Q79",
         "BC-Q80",
-        "BC-Q82"
+        "BC-Q82",
+        "BC-Q81",
+        "BC-Q83"
       ],
       "labels": [
         "quest",

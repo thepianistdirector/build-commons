@@ -1,69 +1,108 @@
-# build-commons Roadmap
+# Build Commons roadmap
 
-![build-commons: solutions flow from developers' machines, through a privacy filter, into a shared library](docs/assets/cover.png)
+A developer fixing pagination should inherit the edge case the last developer caught. Share the rule, the assumptions and a check for missing rows. Keep the original diff local. Let the next developer inspect the match and decide whether it fits.
 
-## What this project changes
+[Try the current checks](README.md) · [Inspect the example](docs/reuse.md) · [Find a quest](https://tanduna.com/projects/build-commons)
 
-Every day, developers ask AI coding agents to solve problems that thousands of others already solved: webhooks that must not run twice, paging through a database, a sign-in flow, a CI cache, a safe database migration. Each time the agent starts from a blank page, spends minutes and tokens, and often repeats the same subtle bugs.
+## Six demos for the first quarter
 
-build-commons is building a shared, open library of solved coding problems ("recipes") that coding agents will search. When a developer solves something and chooses to share it, build-commons will remove secrets, personal details and their project's names **on their own machine**, show them exactly what will be shared, and only then add it to the library. The next person who asks their agent for something similar starts from that proven solution and only adapts the small part that is unique to them.
+These are proposed outcomes. The [progress record](PROGRESS.md) lists merged work. The [briefs](tanduna/quests.json) hold the file lists, dependencies, tests and exclusions. Dates are planning windows. Start only after prerequisites merge.
 
-The outcome we chase: **routine coding work that costs half as much time and tokens or less, without anyone giving up their privacy.**
+The [publication map](tanduna/quarter-plan.json) keeps 31 active task IDs. Tanduna counts seven groups because BC-Q11 remains in the original starter publication alongside six v3 waves. Count it once in W1. The 60 replaced records remain historical.
 
-## Who it is for
+### Wave 1 · Dec 8–21 · Find the detail that would identify the author
 
-- **Developers using Claude Code, Codex or Cursor** who want their agent to start from a proven answer instead of guessing.
-- **Contributors** who want to build the privacy scanners, search, command-line tool and agent integration that make this safe.
-- Later, **teams** who want the same benefit privately, on their own server, and choose what to share publicly.
+2026-12-08 to 2026-12-21 · BC-Q11, BC-Q62, BC-Q63, BC-Q64, BC-Q65, BC-Q66, BC-Q67, BC-Q68, BC-Q69
 
-## Where we are today (2026-12-08)
+Show exact spans for a synthetic email and author line. Compare them with a public import. Load a synthetic draft, check log privacy and score a pagination request against a tiny corpus. Freeze 20 tasks for later comparison.
 
-- **Works today:** the foundations. The recipe format with strict checks, a helper that wraps each recipe in a random per-response fence labelled as untrusted data (it guarantees the boundary of a recipe, not that an agent ignores its contents), private deletion tokens, the first database schema, automated tests on every change, and the full plan below.
-- **Does not exist yet:** the privacy scanners and cleaning, the shared library server, sharing, search, the command-line tool and the agent integration. Nothing is published anywhere yet. Building these is the work of the next three months, as open quests.
+### Wave 2 · Dec 22–Jan 4 · Reject a draft and recover locally
 
-## The next 3 months, planned in two-week waves (2026-12-08 to 2027-03-01)
+2026-12-22 to 2027-01-04 · BC-Q70, BC-Q71, BC-Q72, BC-Q73
 
-Each quest is a useful piece of work that one person or one agent can finish, review and ship as one pull request, with its own tests and a size budget. All 31 quests live in [`tanduna/quests.json`](tanduna/quests.json) and are published on [Tanduna](https://tanduna.com/projects/build-commons/roadmap): 30 in the six-wave quarter plan and BC-Q11 (the 20 benchmark tasks) in the wave 1 starter plan. A quality review on 2026-12-09 joined the earlier 61 small quests into these larger ones; the old quests show "Moved to" on Tanduna.
+Run all eleven categories. Reject the raw draft, inspect a cleaned copy and block a secret-only search. Separately hide and delete an in-memory fixture and check both read paths.
 
-**December: privacy first.** Before anything can be shared, we must be able to prove it is clean.
+### Wave 3 · Jan 5–18 · Keep rejected data out of storage
 
-- *Wave 1 · Dec 8–21, Scanners and first building blocks (9 quests):* tested scanners catch personal details, machine details, company identifiers and secrets; the library is designed to keep no trace of who you are (logs, rate limits, schema check); search understands code-style requests, typos and stack aliases; drafts load from a folder or a git diff; and the 20 benchmark tasks are written.
-- *Wave 2 · Dec 22–Jan 4, One scan that stops every leak (4 quests):* one scan runs every scanner and leaves ordinary code alone; a recipe draft is cleaned field by field, shown to its author change by change, and refused on their own machine if anything sensitive is left; searches are scrubbed the same way; a local recipe library with private IDs passes one shared store contract.
+2027-01-05 to 2027-01-18 · BC-Q17, BC-Q23, BC-Q74, BC-Q75
 
-**January: a home for recipes and a way to find them.**
+Send a canary directly to ingest and show an empty store. Rank clean fixtures with reasons. Check the Postgres adapter against recorded queries and the migration against Postgres in CI.
 
-- *Wave 3 · Jan 5–18, A safe home for recipes (4 quests):* 55 fake secrets prove the cleaning works; recipes can be stored in Postgres with safe queries; the registry refuses unsafe recipes without a trace; one hybrid ranking returns the best recipes with reasons.
-- *Wave 4 · Jan 19–Feb 1, Finding the right recipe (6 quests):* the registry speaks a small web API you can start with one command, through one client that refuses to send anything not cleaned; you can preview a cleaned recipe and search from the terminal; search quality is measured on 30 example recipes (right recipe in the top three); the benchmark runner plans fair runs and reports the speed-up with honest error bars.
+### Wave 4 · Jan 19–Feb 1 · Find the right fix for a different request
 
-**February: in the hands of developers and their agents.**
+2027-01-19 to 2027-02-01 · BC-Q39, BC-Q76, BC-Q42, BC-Q44, BC-Q77, BC-Q78
 
-- *Wave 5 · Feb 2–15, Share and search from the terminal (4 quests):* a developer can publish (only after typing a confirmation code) and delete recipes from one command; agents get safe MCP tools to search and stage drafts but can never publish by themselves; a runnable MCP server any agent can launch; your project's own names are replaced in every spelling before you share.
-- *Wave 6 · Feb 16–Mar 1, Your coding agent uses the library, proven leak-free (4 quests):* Claude Code, Codex and Cursor connect in one command, an explicit `/share-recipe` hook prepares a draft, an end-to-end test shows no fake secret reaches storage, logs or responses, trick recipes are refused or delivered fenced off as untrusted, and a five-minute quickstart, checked by a smoke test in CI, takes a newcomer from install to a first shared and reused recipe.
+Ask for stable paging with a stack alias. Inspect a framed match through the search handler, score 40 requests and compare a refused request with a clean loopback API call. Rehearse paired reporting with fixtures.
 
-## The next 12 months
+### Wave 5 · Feb 2–15 · Let a person choose what to share
 
-**Quarter 1 (Dec 2026 to Feb 2027): the private sharing loop works.** At the end of it, a developer can connect build-commons to Claude Code, Codex or Cursor in under a minute, search a local registry from their agent, and share a solution after seeing exactly what was removed; they can delete it later with a private token. Today none of this exists. Proof: more than 100 fake secrets never leak in automated tests, and the benchmark is ready to measure the speed-up (target: at least 40% fewer tokens and steps).
+2027-02-02 to 2027-02-15 · BC-Q79, BC-Q47, BC-Q80, BC-Q81
 
-**Quarter 2 (Mar to May 2027): a public library worth searching.** At the end of it, anyone can search a public registry of more than 1,000 checked recipes across TypeScript, Python, Go, Rust, SQL and DevOps, ranked by how well they fit their exact stack, in under 200 ms. Recipes have versions, so a fixed recipe replaces the broken one for everyone; broken or suspicious recipes can be reported and hidden; developers can publish signed "this worked for me" results without uploading their code. An outside privacy and prompt-injection review finds no serious issue.
+Change a file after preview and observe zero sends. Preview again, confirm the exact draft, retrieve it from another client and delete it. Check that an agent can only stage a contribution.
 
-**Quarter 3 (Jun to Aug 2027): whole features, and private team libraries.** At the end of it, a developer can turn a finished pull request into a cleaned, reusable multi-file blueprint (code, migration and tests together) with one command, and a team can run its own private library on its own Postgres that also searches the public one and shares back only what they choose. Target: 15,000 recipes, 55% measured savings on multi-file features, 50 regular outside contributors.
+### Wave 6 · Feb 16–Mar 1 · Repeat the journey from a clean checkout
 
-**Quarter 4 (Sep to Nov 2027): default infrastructure for coding agents.** At the end of it, build-commons is a stable, documented protocol (v1.0) any agent can rely on; the public library is mirrored openly so nobody depends on one host; recipes that rely on a vulnerable or outdated library are flagged automatically. Target: 100,000 verified recipes across the top 25 stacks, a 60% median cut in time and tokens on repeatable work in an open benchmark anyone can rerun, and still zero leaks under continuous automated attack.
+2027-02-16 to 2027-03-01 · BC-Q82, BC-Q54, BC-Q83, BC-Q84
 
-## In 3 years (end of 2029)
+Set up a client, opt in to a draft, inspect a match and verify deletion. Repeat with synthetic leaks and forged boundaries. Publish the gaps alongside the smoke test.
 
-build-commons is the shared memory of software engineering. Most routine work (integrations, data access, sign-in, CI, migrations) starts from a proven recipe instead of a blank page, and costs 70% less than it did in 2026. Millions of recipes and blueprints cover more than 100 languages and frameworks; every major coding agent connects to it in one click; thousands of companies run private libraries that sync with the public one. Recipes stay alive: when a library ships a breaking change or a security flaw, affected recipes are flagged and fixed versions reach every agent within a day. The recipe format is an open standard with independent governance, and yearly independent privacy audits are published in full.
+## Twelve months of targets
 
-## In 5 years (end of 2031)
+These are release criteria and ambitions. No savings have been measured here. A verified recipe needs a version, documented assumptions, passing privacy checks and independent correctness evidence on a synthetic task. A match or submission alone never counts. [Measurement protocol](docs/reuse.md#measure-reuse).
 
-Rebuilding a solved problem becomes rare. The commons is a public good, like open package registries are today: any developer anywhere, including students and small teams running small local models offline, starts from the best known solution, and billions of agent runs a year begin from a shared recipe, saving millions of developer-hours and a large share of the computing power now spent rediscovering the same answers. It is also the largest open, consent-based record of how software is actually built, used to teach and to test coding tools, and it still captures nothing without the author's explicit consent.
+### Q1 · Dec 2026–Feb 2027 · M1 · Share one fix locally and take it back
 
-## What must be true to get there
+Two developers use the CLI and MCP against a local registry. One rejects a dirty draft, previews the cleaned version and confirms. The other finds the rule and checks every row. Deletion hides both reads.
 
-1. **Privacy people can verify.** Developers will only share from real work if cleaning happens on their machine, they see every change before anything is sent, the server checks again and keeps nothing it refuses, and the tests that try to break this run on every change.
-2. **Faster than starting from scratch, measured.** One-command setup, search under 200 ms without paid AI services, and a public benchmark showing real savings.
-3. **Living recipes, not dead snippets.** Versions, fit information and "worked for me" results so agents inherit today's fixed solution, not last year's bug.
-4. **Open and self-hostable from day one.** MIT license; any team can run its own library.
+- Connect Claude Code, Codex and Cursor in one command each. Agents can stage only. Run the five-minute guide in CI.
+- Cover eleven categories and 100+ synthetic leak and injection cases. Report unresolved cases separately. Require zero canary disclosures.
+- Find the intended recipe in the top three for at least 32 of 40 paraphrases across 30 fixtures. Prepare 20 paired benchmark tasks.
+
+### Q2 · Mar–May 2027 · M2 · Choose a maintained version
+
+A developer can inspect evidence, report a broken recipe and find its replacement. Gate any public registry on independent privacy and injection review.
+
+- Exceed 1,000 checked recipes across TypeScript, Python, Go, Rust, SQL and DevOps. Measure p95 below 200 ms with corpus size and load disclosed.
+- Demonstrate version replacement, report and quarantine, and signed checks without source or identity. Close serious audit findings before launch.
+- Publish the first paired study with success rates. Target 40% fewer tokens and steps. Report wall time even if it increases.
+
+### Q3 · Jun–Aug 2027 · M3 · Reuse a feature across a private boundary
+
+A team extracts a multi-file blueprint from a finished PR, previews renamed terms and shares only selected material from a private Postgres library.
+
+- Prove a private-only fixture stays local during federated search. Check code, migration and tests together on an independent example.
+- Reach 15,000 recipes and 50 regular outside contributors. Target 55% lower median time and token use for multi-file tasks.
+
+### Q4 · Sep–Nov 2027 · M4 · Check the same recipe across hosts
+
+A developer can move between independent mirrors, recognize stale dependencies and compare a corrected version with the original evidence.
+
+- Publish v1.0 with compatibility fixtures. Show an advisory flag and propagate a withdrawal across two mirrors. Document copies beyond recall.
+- Reach 100,000 verified recipes across the top 25 stacks. Rerun the open benchmark for 60% median reductions in both time and tokens.
+- Continue automated privacy testing with zero observed disclosures as the target. Publish failures and coverage limits.
+
+## Longer view and annual checkpoint
+
+### 12 months
+
+By November 2027, a developer should be able to find a checked recipe, inspect its limits and measure the difference on their own task.
+
+- Target 100,000 verified recipes across 25 stacks and 60% median reductions in both elapsed time and tokens.
+- Keep setup under a minute and p95 search under 200 ms without paid AI services. Require privacy and correctness evidence before expansion.
+
+### 3 years
+
+Keep recipes useful when stacks change.
+
+- Cover over 100 languages and frameworks with millions of recipes. Offer one-step setup in major agents and support thousands of private libraries.
+- Flag affected recipes and distribute corrections within 24 hours of an advisory. Test for 70% median reductions in time and tokens.
+
+### 5 years
+
+Make a useful reference library available even to a student working offline.
+
+- Reach billions of annual starts from shared recipes and test offline quality against the same tasks.
+- Sustain independent governance, multiple hosts and annual public privacy audits. Target zero confirmed disclosures and report any incidents.
 
 ## Settled product decisions
 
@@ -74,13 +113,3 @@ Recorded from the owner (2026-12-08):
 - **v0.1 proof bar:** local anonymization before upload (the v0.1 detector suite plus mandatory human preview), explicit opt-in, semantic or hybrid matching, and a measurably faster start from a prior solution (owner: `2026-12-08-build-commons-build-commons-v01-proof-6db1a1`).
 - **Out of scope:** passive capture without consent, running submitted code on the server, monetization or tokens, and non-technical chat support (owner: `2026-12-08-build-commons-build-commons-out-of-scope-5f3c3a`).
 - **Ambition:** an aggressive, concrete, outcome-first vision with quests that ladder up to it (owner: `2026-12-08-build-commons-build-commons-ambition-directi-b5db2b`, `2026-12-08-tanduna-tanduna-oss-roadmap-depth-1ce3a8`).
-
-## Milestones
-
-| Milestone | When | Release | Observable outcome |
-|---|---|---|---|
-| M0 | 2026-12-08 (done) | foundation | Charter, reviewed privacy design, monorepo, CI, first quests |
-| M1 | Quarter 1 | v0.1 to v0.2 | Private sharing loop in CLI and MCP; 100+ canaries; benchmark ready |
-| M2 | Quarter 2 | v0.3 to v0.4 | Public registry with 1,000+ recipes, versions, reports, outside audit |
-| M3 | Quarter 3 | v0.5 to v0.7 | Multi-file blueprints, extract from a PR, private team libraries |
-| M4 | Quarter 4 | v1.0 | Stable protocol, open mirrors, 100,000 recipes, 60% savings |
