@@ -6,7 +6,7 @@ Thank you for helping build an open, privacy-first commons of anonymized coding 
 
 Start with the [project board](https://tanduna.com/projects/build-commons) and [open PRs](https://github.com/thepianistdirector/build-commons/pulls). Match the full task ID in the [publication map](tanduna/quarter-plan.json) before using a [brief](tanduna/quests.json). Old issue numbers can describe superseded work. If a claim, revision or scope conflicts, leave it alone. Check merged dependencies even across publications.
 
-For a first detector test, put a synthetic address after an emoji. Check the exact UTF-16 offsets with `expectDetectorContract`. Then check that a public import is left alone. Keep fixtures synthetic and findings free of matched text.
+For a first detector test, put a documentation IP address after an emoji. Check the exact UTF-16 offsets with `expectDetectorContract`. Then check that a semantic version is left alone. Keep fixtures synthetic and findings free of matched text.
 
 ### Scope and review
 

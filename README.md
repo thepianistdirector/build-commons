@@ -4,7 +4,9 @@
 
 Build Commons is an open project for developers using Claude Code, Codex or Cursor. The goal is to share a small, inspectable recipe after local privacy checks and human consent. Your source and identity stay out of the recipe.
 
-**Try today** · Run a local rejection test and inspect how a recipe is marked as untrusted. **First contribution** · [Test a synthetic email beside a public package import](https://tanduna.com/projects/build-commons/quests/tsk_9197cf4af0973aecd4fbb37ac8df0bb7) after checking the current claim and open PRs.
+**Try today** · [Run the interactive demo in draft PR #23](https://github.com/thepianistdirector/build-commons/pull/23). See an author field rejected, review a synthetic fix and decide whether the second developer can retrieve it. It runs in one terminal using memory only. The commands below work independently on the foundation.
+
+**First contribution** · [Test a machine detail beside a harmless version number](https://tanduna.com/projects/build-commons/quests/tsk_1ef4e358d44fe2a0e27ce19095946fd4). Check the claim and open PRs first.
 
 ## Try the foundation
 

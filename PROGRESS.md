@@ -15,6 +15,12 @@
 - Quality review (2026-12-09): the 61 small quests were joined into 30 substantial ones (BC-Q62..Q84 plus BC-Q17, Q23, Q39, Q42, Q44, Q47, Q54 re-planned) and published as quarter plan v3; the 60 replaced quests are superseded on Tanduna and show "Moved to". Added BC-Q84, a five-minute quickstart proven by a smoke test.
 - Earlier depth pass (superseded by v3): plain-language README and ROADMAP (3 months, 12 months, 3 and 5 years), waves 2 to 7 (49 more quests with instructions and dependencies), project images in `docs/assets/`.
 
+### Submitted separately on December 11
+
+- [#21](https://github.com/thepianistdirector/build-commons/pull/21) adds the two BC-Q62 detectors.
+- [#22](https://github.com/thepianistdirector/build-commons/pull/22) adds the BC-Q73 store and backend contract.
+- [#23](https://github.com/thepianistdirector/build-commons/pull/23) builds on #22 with an interactive two-role exercise. Its strict field check is independent of #21. It does not implement the full privacy suite or BC-Q84.
+
 ### What to verify next
 
 At the December 11 audit, main at `72b71c75` passed 39 tests. The four CLI actions are placeholders and MCP exposes descriptors. No end-to-end timing result exists.

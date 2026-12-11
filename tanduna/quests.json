@@ -93,7 +93,7 @@
         "Exclude redaction, SSH remotes and changes to the shared suite."
       ],
       "roadmapMilestone": "M1",
-      "laddersUpTo": "M1 local anonymizer v1: copyright/author headers are a v0.1 detector category and the most common way a snippet identifies its origin.",
+      "laddersUpTo": "M1 local checks. Flag email and ownership spans without exposing the text in a finding.",
       "acceptanceCriteria": [
         "packages/core/src/detectors/email.ts exports `emailDetector: Detector` with id \"email\" and category \"emailsRedacted\" (contract in packages/core/src/detectors/types.ts).",
         "Finds plain, plus-addressed, subdomain and quoted-in-code emails (e.g. inside a JS string or a YAML value).",
@@ -225,7 +225,7 @@
         "Exclude provider calls, real credentials and edits to other detectors."
       ],
       "roadmapMilestone": "M1",
-      "laddersUpTo": "M1 local anonymizer v1: high-entropy strings are the catch-all v0.1 category behind the 0% secret-leak target.",
+      "laddersUpTo": "M1 local checks. Detect prefix, assignment and entropy patterns while documenting gaps in the synthetic corpus.",
       "acceptanceCriteria": [
         "packages/core/src/detectors/secret-prefix.ts exports `secretPrefixDetector: Detector` with id \"secret-prefix\" and category \"secretsRedacted\".",
         "Covers at least: AWS access key ids, GitHub classic and fine-grained tokens, GitLab PATs, Slack bot/user tokens, Stripe live/test secret keys, Google API keys, OpenAI/Anthropic-style `sk-` keys, npm tokens, and PEM `-----BEGIN ... PRIVATE KEY-----` blocks (the whole block, BEGIN to END line, is exactly one finding; the test asserts that span).",
@@ -1137,7 +1137,7 @@
         "Also report paired wallSeconds and absolute seconds saved, with zero baselines and missing timings counted separately. Keep slower runs."
       ],
       "roadmapMilestone": "M1",
-      "laddersUpTo": "M1 observable outcome: the measured faster-start claim, later the 60% v1.0 target.",
+      "laddersUpTo": "M1 benchmark design. Prepare paired comparisons for the 40% and 60% targets without asserting savings.",
       "acceptanceCriteria": [
         "20 tasks x 2 conditions x 3 agents x 3 repeats yields 360 runs with unique runIds.",
         "The same seed gives the same order; a different seed gives a different order.",
@@ -1559,8 +1559,8 @@
         "Fail the test if the guide gains a command the test does not cover, so the page and the test move together.",
         "Exclude arbitrary shell evaluation, live accounts and real source files."
       ],
-      "roadmapMilestone": "M3",
-      "laddersUpTo": "M3 agent integration: a newcomer reaches a first shared and reused recipe in five minutes.",
+      "roadmapMilestone": "M1",
+      "laddersUpTo": "M1 local sharing loop. A newcomer can inspect and withdraw a synthetic contribution in five minutes.",
       "acceptanceCriteria": [
         "docs/quickstart.md covers install, setup, local registry, draft, preview, publish, search and delete, with expected output for each step.",
         "packages/cli/test/quickstart.e2e.test.ts runs every fenced command from the guide in order against a local in-process registry and passes in CI.",

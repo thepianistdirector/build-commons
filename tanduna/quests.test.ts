@@ -254,3 +254,7 @@ it('gives each unclaimed brief a starting check and a scope boundary', () => {
     expect(quest.instructions?.some(step => step.startsWith('Exclude ')), quest.id).toBe(true);
   }
 });
+
+it('assigns the first quarter demos to M1, including the five-minute guide', () => {
+  for (const quest of file.quests) expect(quest.roadmapMilestone, quest.id).toBe('M1');
+});
