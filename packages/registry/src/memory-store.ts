@@ -73,8 +73,8 @@ export function createMemoryRecipeStore(options: { now?: () => number } = {}): R
     async quarantine(id) {
       const row = rows.get(id);
       if (!row || row.recipe.status !== 'active') return false;
-      row.recipe.status = 'quarantined';
-      row.recipe.updatedAt = new Date(now()).toISOString();
+      const updatedAt = new Date(now()).toISOString();
+      row.recipe = { ...row.recipe, status: 'quarantined', updatedAt };
       return true;
     },
 
