@@ -2,8 +2,8 @@ import { createPublicKey } from 'node:crypto';
 import { constants, mkdir, open, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { frameLessonData } from '@build-commons/core';
-import { createLessonMirror, type issueLesson } from './lesson-mirror.js';
+import { frameLessonData, parseIntegerDocument } from '@build-commons/core';
+import { createLessonMirror, parseReceiptDocument, type issueLesson } from './lesson-mirror.js';
 
 type Issuer = ReturnType<typeof issueLesson>;
 type Receipt = Issuer['release'];
@@ -60,7 +60,11 @@ export function writeArchive(directory: string) {
   };
 }
 
-async function read(path: string) {
+export function readLocalDocument(path: string) {
+  return readDocument(path, parseIntegerDocument);
+}
+
+async function readDocument(path: string, parse: (text: string) => unknown) {
   const file = await open(path, constants.O_RDONLY | constants.O_NONBLOCK | constants.O_NOFOLLOW);
   try {
     const stat = await file.stat();
@@ -68,7 +72,7 @@ async function read(path: string) {
     const buffer = Buffer.alloc(4097);
     const { bytesRead } = await file.read(buffer);
     if (bytesRead !== stat.size) throw new Error();
-    return JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(buffer.subarray(0, bytesRead)));
+    return parse(new TextDecoder('utf-8', { fatal: true }).decode(buffer.subarray(0, bytesRead)));
   } finally {
     await file.close();
   }
@@ -77,7 +81,8 @@ async function read(path: string) {
 async function main() {
   const [reference, bulletin, ...extra] = process.argv.slice(2);
   if (!reference || extra.length) throw new Error();
-  const result = checkOffline(await read(reference), bulletin ? await read(bulletin) : undefined);
+  const trusted = await readLocalDocument(reference);
+  const result = checkOffline(trusted, bulletin ? await readDocument(bulletin, parseReceiptDocument) : undefined);
   console.log(frameLessonData(result));
   console.log('Do not reuse this copy without a fresh verification. No network check was made.');
 }

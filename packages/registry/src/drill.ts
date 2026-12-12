@@ -141,19 +141,28 @@ export async function runDrill(
         await verifyAbsent(server);
       }));
       const uncertain = results.some(result => result.status === 'rejected');
-      if (!uncertain && servers.length === 2) {
-        io.print('A and B returned 404 for both versions and empty searches. Other offline copies remain unknown.');
-      }
+      // A broken terminal must not prevent a retained copy from receiving evidence.
+      let bulletinFailed = false;
       if (kept && archive) {
         try {
           await archive.saveBulletin(challenge, notice);
         } catch {
-          throw new DeliveryError(uncertain
-            ? 'Withdrawal uncertain. Bulletin not saved.'
-            : 'Bulletin not saved. The retained copy has no withdrawal evidence.');
+          bulletinFailed = true;
         }
       }
-      if (uncertain) throw new DeliveryError('Withdrawal uncertain');
+      if (uncertain) {
+        const detail = bulletinFailed ? ' Bulletin not saved.' : '';
+        throw new DeliveryError('Withdrawal uncertain.' + detail + ' Treat unconfirmed replicas as unknown.');
+      }
+      if (servers.length === 2) {
+        try {
+          io.print('A and B returned 404 for both versions and empty searches. Other offline copies remain unknown.');
+        } catch (error) {
+          if (bulletinFailed) throw new DeliveryError('Withdrawal confirmed. Bulletin not saved. Terminal output failed.');
+          throw error;
+        }
+      }
+      if (bulletinFailed) throw new DeliveryError('Bulletin not saved. The retained copy has no withdrawal evidence.');
     } finally {
       await Promise.all(servers.map(server => server.close()));
     }
