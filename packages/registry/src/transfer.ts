@@ -67,7 +67,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     const known = ['Invalid local trace', 'Expected an ascending source', 'No supported failure',
       'Evaluator disagreement', 'Terminal required', 'Expected an absolute Python path'];
     console.error(error instanceof DeliveryError || known.includes(error?.message) ? error.message : 'Check the trace, Python with SQLite and output path.');
-    console.error('Transfer stopped. Treat any unconfirmed replicas as unknown.');
+    if (!(error instanceof DeliveryError)) {
+      console.error('Transfer stopped. Treat any unconfirmed replicas as unknown.');
+    }
     process.exitCode = 2;
   });
 }

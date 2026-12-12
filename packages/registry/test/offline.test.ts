@@ -30,6 +30,26 @@ it('a kept reference can learn about a counterexample without contacting anyone'
   expect(JSON.stringify(bulletin)).not.toContain('lesson');
 });
 
+it('checks each signed receipt independently when reading a bulletin from disk', async () => {
+  const { spawnSync } = await import('node:child_process');
+  const { writeFileSync } = await import('node:fs');
+  const { reference, bulletin } = session();
+  const dir = mkdtempSync(join(tmpdir(), 'receipts-'));
+  const ref = join(dir, 'reference.json');
+  const file = join(dir, 'bulletin.json');
+  writeFileSync(ref, JSON.stringify(reference));
+  function verify(sequence: number, replacement: string) {
+    writeFileSync(file, JSON.stringify(bulletin).replace('"sequence":' + sequence, '"sequence":' + replacement));
+    const result = spawnSync(process.execPath, ['packages/registry/dist/offline.js', ref, file],
+      { encoding: 'utf8', timeout: 5000 });
+    expect(result.status, result.stderr).toBe(0);
+    return JSON.parse(result.stdout.split('\n').slice(2, -3).join('\n'));
+  }
+  expect(verify(2, '2.5')).toEqual({ status: 'withdrawn' });
+  expect(verify(2, '2.0000000000000001')).toEqual({ status: 'withdrawn' });
+  expect(verify(4, '4.0000000000000001')).toMatchObject({ status: 'disputed' });
+});
+
 it('a challenge alone cannot claim freshness and a signed withdrawal takes priority', () => {
   const { reference, bulletin } = session();
   const other = session();
@@ -80,4 +100,15 @@ it('distinguishes a reference collision from a partial delivery', async () => {
   await expect(runDrill({ ask, print() {} }, startLessonMirror, writeArchive(dir)))
     .rejects.toThrow('Reference not saved');
   expect(readdirSync(dir)).toEqual([]);
+});
+
+it('reports both confirmed withdrawals when the local bulletin cannot be saved', async () => {
+  const output: string[] = [];
+  const ask = async (text: string) => text.includes('keep') ? 'keep' : text.match(/[a-f0-9]{8}/)?.[0] ?? '';
+  const attempt = runDrill({ ask, print: line => output.push(line) }, startLessonMirror, {
+    async saveReference() {},
+    async saveBulletin() { throw new Error('write failed'); }
+  });
+  await expect(attempt).rejects.toThrow('Bulletin not saved');
+  expect(output.join(' ')).toContain('A and B returned 404');
 });

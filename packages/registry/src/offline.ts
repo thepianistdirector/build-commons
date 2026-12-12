@@ -60,7 +60,22 @@ export function writeArchive(directory: string) {
   };
 }
 
-export async function readLocalDocument(path: string) {
+// A bad sequence invalidates only its own signed receipt. Do not round a
+// fractional token into a valid sequence before signature verification.
+function parseBulletin(text: string): unknown {
+  return JSON.parse(text, (_key, value: unknown, context?: { source?: string }) => {
+    if (typeof value === 'number' && (!Number.isSafeInteger(value) || context?.source !== String(value))) {
+      return null;
+    }
+    return value;
+  });
+}
+
+export function readLocalDocument(path: string) {
+  return readDocument(path, parseIntegerDocument);
+}
+
+async function readDocument(path: string, parse: (text: string) => unknown) {
   const file = await open(path, constants.O_RDONLY | constants.O_NONBLOCK | constants.O_NOFOLLOW);
   try {
     const stat = await file.stat();
@@ -68,7 +83,7 @@ export async function readLocalDocument(path: string) {
     const buffer = Buffer.alloc(4097);
     const { bytesRead } = await file.read(buffer);
     if (bytesRead !== stat.size) throw new Error();
-    return parseIntegerDocument(new TextDecoder('utf-8', { fatal: true }).decode(buffer.subarray(0, bytesRead)));
+    return parse(new TextDecoder('utf-8', { fatal: true }).decode(buffer.subarray(0, bytesRead)));
   } finally {
     await file.close();
   }
@@ -77,7 +92,8 @@ export async function readLocalDocument(path: string) {
 async function main() {
   const [reference, bulletin, ...extra] = process.argv.slice(2);
   if (!reference || extra.length) throw new Error();
-  const result = checkOffline(await readLocalDocument(reference), bulletin ? await readLocalDocument(bulletin) : undefined);
+  const trusted = await readLocalDocument(reference);
+  const result = checkOffline(trusted, bulletin ? await readDocument(bulletin, parseBulletin) : undefined);
   console.log(frameLessonData(result));
   console.log('Do not reuse this copy without a fresh verification. No network check was made.');
 }

@@ -37,7 +37,10 @@ async function readExact(server: LocalMirror, version: number, expected: ReturnT
 }
 
 async function verifyAbsent(server: LocalMirror) {
-  for (const version of [1, 2]) await request(server, '/lessons/' + version, undefined, 404);
+  for (const version of [1, 2]) {
+    const body = await request(server, '/lessons/' + version, undefined, 404);
+    if (body !== null) throw new Error('Expected null lookup');
+  }
   for (const order of ['ascending', 'mixed']) {
     const rows = await request(server, '/search/' + order);
     if (!Array.isArray(rows) || rows.length) throw new Error('Expected empty results');
@@ -141,6 +144,9 @@ export async function runDrill(
         await verifyAbsent(server);
       }));
       const uncertain = results.some(result => result.status === 'rejected');
+      if (!uncertain && servers.length === 2) {
+        io.print('A and B returned 404 for both versions and empty searches. Other offline copies remain unknown.');
+      }
       if (kept && archive) {
         try {
           await archive.saveBulletin(challenge, notice);
@@ -151,9 +157,6 @@ export async function runDrill(
         }
       }
       if (uncertain) throw new DeliveryError('Withdrawal uncertain');
-      if (servers.length === 2) {
-        io.print('A and B returned 404 for both versions and empty searches. Other offline copies remain unknown.');
-      }
     } finally {
       await Promise.all(servers.map(server => server.close()));
     }
@@ -176,7 +179,7 @@ async function main() {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   main().catch(error => {
     if (error instanceof DeliveryError) console.error(error.message);
-    console.error('Drill stopped. Treat unconfirmed replicas as unknown.');
+    else console.error('Drill stopped. Treat unconfirmed replicas as unknown.');
     process.exitCode = 2;
   });
 }
