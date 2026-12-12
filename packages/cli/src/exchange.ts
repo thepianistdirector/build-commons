@@ -28,6 +28,7 @@ const exclusive = { flag: 'wx', mode: 0o600 };
 
 export async function runExchange(args: string[], io: LocalIO) {
   const [command, file, third, fourth] = args;
+  if (command === 'review' && fourth === '--evidence') throw new Error('Invalid arguments');
   if (!file || !third || third === '--evidence' || args.length > 4) throw new Error('Invalid arguments');
   const source = await read(file);
   const lesson = JSON.parse(source);
