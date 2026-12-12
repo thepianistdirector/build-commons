@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import { createInterface } from 'node:readline/promises';
 import { pathToFileURL } from 'node:url';
-import { frameLessonData, inspectChange, lessonBundle, suggestChange } from '@build-commons/core';
+import { captureLesson, frameLessonData, inspectChange, lessonBundle, suggestChange } from '@build-commons/core';
 
 interface LocalIO {
   print(line: string): void;
@@ -30,7 +30,8 @@ export async function runExchange(args: string[], io: LocalIO) {
   const [command, file, third, fourth] = args;
   if (!file || !third || args.length > 4) throw new Error('Invalid arguments');
   const source = await read(file);
-  const lesson = JSON.parse(source);
+  const capture = command === 'capture';
+  const lesson = capture ? captureLesson(JSON.parse(source)) : JSON.parse(source);
   if (command === 'suggest' && args.length === 3) {
     const proposal = suggestChange(lesson);
     await writeFile(third, JSON.stringify(proposal, null, 2) + '\n', exclusive);
@@ -39,7 +40,7 @@ export async function runExchange(args: string[], io: LocalIO) {
   }
 
   const review = command === 'review' && !!fourth;
-  const exporting = command === 'export' && (!fourth || fourth === '--evidence');
+  const exporting = (command === 'export' || capture) && (args.length === 3 || fourth === '--evidence');
   if (!review && !exporting) throw new Error('Invalid arguments');
   const proposal = review ? await read(third) : undefined;
   const change = proposal === undefined ? undefined : inspectChange(lesson, JSON.parse(proposal));
@@ -79,7 +80,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     }
   }).catch(error => {
     const message = error instanceof Error ? error.message : '';
-    const known = ['Invalid lesson', 'Invalid proposal', 'Stale proposal', 'Stale preview', 'Incompatible proposal'];
+    const known = ['Invalid local trace', 'No supported failure', 'Invalid lesson', 'Invalid proposal', 'Stale proposal', 'Stale preview', 'Incompatible proposal'];
     console.error(known.includes(message) ? message : 'Check arguments and use a fresh output path.');
     process.exitCode = 2;
   });

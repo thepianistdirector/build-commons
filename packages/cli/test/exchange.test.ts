@@ -53,3 +53,24 @@ it('requires consent for export, rejects extra fields, and keeps optional eviden
   await runExchange(args, yes);
   expect(existsSync(join(out, 'evidence.csv'))).toBe(true);
 });
+
+it('rejects a personal field, then previews and saves only a synthetic reproducer', async () => {
+  const { file, out } = setup();
+  const args = ['capture', file, out];
+  const trace = { times: [81234, 81234], pageSize: 1, order: 'ascending', cursor: 'time',
+    uniqueIds: true, fixedSnapshot: true };
+  const output: string[] = [];
+  const io = { ...yes, print: (line: string) => output.push(line) };
+  writeFileSync(file, JSON.stringify({ ...trace, authorEmail: 'synthetic@example.org' }));
+  await expect(runExchange(args, io)).rejects.toThrow('Invalid local trace');
+  expect(output).toEqual([]);
+  expect(existsSync(out)).toBe(false);
+  writeFileSync(file, JSON.stringify(trace));
+  await runExchange(args, { ...io, confirm: async () => false });
+  expect(existsSync(out)).toBe(false);
+  await runExchange(args, io);
+  expect(output.join('')).not.toMatch(/81234|example.org/);
+  expect(JSON.parse(readFileSync(join(out, 'lesson.json'), 'utf8'))).toEqual({
+    format: 'commons.pagination/1', fixture: 'tie', order: 'ascending', cursor: 'time'
+  });
+});
