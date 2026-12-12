@@ -169,6 +169,11 @@ export function wrapUntrustedRecipe(recipe: PublicRecipe): FramedRecipe {
     2
   );
 
+  return framePayload(payload);
+}
+
+/** Common response boundary for public recipes and synthetic lesson evidence. */
+export function framePayload(payload: string): FramedRecipe {
   if (containsBoundaryMarker(payload)) {
     throw new Error('Refusing to frame recipe containing untrusted boundary marker');
   }
