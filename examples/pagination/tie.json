@@ -1,0 +1,6 @@
+{
+  "format": "commons.pagination/1",
+  "fixture": "tie",
+  "order": "ascending",
+  "cursor": "time"
+}

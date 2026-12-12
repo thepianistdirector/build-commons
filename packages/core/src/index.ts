@@ -22,3 +22,4 @@ export type {
   TemplateFile
 } from './schema.js';
 export type { Detector, DetectorFinding } from './detectors/types.js';
+export * from './lessons/replay.js';
