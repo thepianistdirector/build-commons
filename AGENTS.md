@@ -36,6 +36,7 @@ Repository rules and project context for coding agents and maintainers working o
 
 - **One task, one worktree, one branch, one PR.** Write a failing test or acceptance check before implementing the change.
 - **Cross-family review:** Every PR requires approval from two reviewers of distinct model families outside the author's family, bound to the PR head SHA via `<!-- review-bound v1 -->` comments and checked by `.github/workflows/review-bound.yml`.
+- **Astra 6.3 evidence:** Use exactly one `Built-by: gpt-6.3-astra` line and one `Built-by-effort: high` or `Built-by-effort: xhigh` line for actual Astra 6.3 authorship. For an Astra 6.3 review, set `reviewer_model` to `gpt-6.3-astra` and `effort` to `high` or `xhigh`. Keep historical model IDs intact.
 - **Protected files:** `.github/review-models.json`, `.github/workflows/review-bound.yml`, and privacy canary test suites (once added) must not be weakened to make checks pass.
 - **Heavy commands:** Run builds, test suites, and database containers in GitHub Actions (`runs-on: ubuntu-latest`, free for this public repo) or on a remote Linux box—never on a local Mac workstation.
 - **Language & attribution:** Write code, docs, and commits in English. Keep secrets out of diffs, PR bodies, and tests (use clearly synthetic canary fixtures only).

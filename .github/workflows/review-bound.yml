@@ -38,8 +38,10 @@ jobs:
               pull_number: prNumber,
             });
 
+            // Issue comments on historical PRs must not replace their recorded status.
+            if (pr.state !== 'open') return;
+
             const headSha = pr.head.sha;
-            const baseRef = pr.base.ref;
             const baseSha = pr.base.sha;
 
             async function report(state, description) {
@@ -75,23 +77,21 @@ jobs:
               return report('failure', `Failed to compute merge-base SHA: ${err.message}`);
             }
 
-            // Load model allowlist from the PR base branch so a PR cannot edit its own allowlist.
-            // Because this workflow triggers on pull_request_target/issue_comment without checking
-            // out PR code, both the gate logic and allowlist come strictly from the base branch.
+            // Use the same immutable target revision as the comparison above.
             let allowlist;
             try {
               const { data: file } = await github.rest.repos.getContent({
                 owner,
                 repo,
                 path: '.github/review-models.json',
-                ref: baseRef,
+                ref: baseSha,
               });
               const raw = Buffer.from(file.content, 'base64').toString('utf8');
               allowlist = JSON.parse(raw).models || {};
             } catch (err) {
               return report(
                 'failure',
-                `Missing or invalid .github/review-models.json on base branch ${baseRef}: ${err.message}`
+                `Missing or invalid .github/review-models.json at base revision ${baseSha}: ${err.message}`
               );
             }
 
@@ -194,15 +194,16 @@ jobs:
                 errors.push(`comment ${c.id}: reviewer_model "${rec.reviewer_model}" not in allowlist`);
                 continue;
               }
-              if (!meetsEffort(rec.reviewer_model, rec.effort)) {
-                errors.push(`comment ${c.id}: Astra 6.3 review requires high or xhigh effort`);
-                continue;
-              }
               if (reviewerFamily === authorFamily) {
                 errors.push(`comment ${c.id}: reviewer family "${reviewerFamily}" equals author family`);
                 continue;
               }
+              // A bound objection revokes this family's prior approval regardless of effort.
               if (rec.verdict === 'APPROVE') {
+                if (!meetsEffort(rec.reviewer_model, rec.effort)) {
+                  errors.push(`comment ${c.id}: Astra 6.3 review requires high or xhigh effort`);
+                  continue;
+                }
                 approvedByFamily.set(reviewerFamily, rec.reviewer_model);
               } else {
                 approvedByFamily.delete(reviewerFamily);

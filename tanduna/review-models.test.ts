@@ -16,16 +16,18 @@ const mergeBase = 'c'.repeat(40);
 const built = (model: string, effort = 'high') => `Built-by: ${model}\nBuilt-by-effort: ${effort}`;
 
 // Run the actual inline reader against synthetic events. All GitHub calls stay in memory.
-async function check(body: string, reviewers: string[], overrides = {}, basePolicy = policy) {
+async function check(body: string, reviewers: string[], overrides = {}, basePolicy = policy, options: {
+  state?: 'open' | 'closed'; merged?: boolean; branchPolicy?: string; records?: Record<number, object>;
+} = {}) {
   const user = { login: 'fixture' };
-  const pr = { user, body, head: { sha: head }, base: { ref: 'main', sha: base } };
+  const pr = { user, body, state: options.state ?? 'open', merged: options.merged ?? false, head: { sha: head }, base: { ref: 'main', sha: base } };
   const comments = reviewers.map((model, id) => {
     const record = {
       author_model: body.split('\n')[0]!.slice('Built-by: '.length),
       reviewer_model: model, effort: 'high', verdict: 'APPROVE', round: 1,
       head_sha: head, base_sha: mergeBase,
       pr_body_sha256: createHash('sha256').update(body.trim()).digest('hex'),
-      ...(id === 0 ? overrides : {})
+      ...(id === 0 ? overrides : {}), ...options.records?.[id]
     };
     return { id, user, body: '<!-- review-bound v1 -->\n```json\n' + JSON.stringify(record) + '\n```' };
   });
@@ -36,7 +38,12 @@ async function check(body: string, reviewers: string[], overrides = {}, basePoli
       return { data: { merge_base_commit: { sha: mergeBase } } };
     },
     getContent({ ref, path }: { ref: string; path: string }) {
-      if (ref !== 'main' || path !== '.github/review-models.json') throw new Error('Wrong policy source');
+      if (path !== '.github/review-models.json') throw new Error('Wrong policy path');
+      if (ref === 'main') {
+        const moving = options.branchPolicy ?? basePolicy;
+        return { data: { content: Buffer.from(moving).toString('base64') } };
+      }
+      if (ref !== base) throw new Error('Wrong policy source');
       return { data: { content: Buffer.from(basePolicy).toString('base64') } };
     },
     createCommitStatus(status: unknown) { statuses.push(status); }
@@ -48,10 +55,14 @@ async function check(body: string, reviewers: string[], overrides = {}, basePoli
       return { createHash };
     },
     core: { info() {}, setFailed() {} },
-    context: { repo: { owner: user.login, repo: 'fixture' }, eventName: 'pull_request_target',
-      payload: { pull_request: { number: 1 } } },
+    context: { repo: { owner: user.login, repo: 'fixture' }, eventName: options.state === 'closed' ? 'issue_comment' : 'pull_request_target',
+      payload: { pull_request: { number: 1 }, issue: { number: 1 } } },
     github: { rest: { repos, pulls: { get: () => ({ data: pr }) }, issues: {} }, paginate: () => comments }
   });
+  if (options.state === 'closed') {
+    expect(statuses).toHaveLength(0);
+    return;
+  }
   expect(statuses).toHaveLength(1);
   expect(statuses[0]).toMatchObject({ sha: head, context: 'review-bound' });
   return (statuses[0] as { state: string }).state;
@@ -97,4 +108,26 @@ it('rejects conflicting author declarations and ambiguous effort evidence', asyn
   expect(await check(author + '\nBuilt-by: ' + previous, [opus, neon])).toBe('failure');
   expect(await check(author + '\nBuilt-by-effort: low', [opus, neon])).toBe('failure');
   expect(await check(built(opus), [astra, neon], { effort: ['high'] })).toBe('failure');
+});
+
+it.each([true, false])('never posts a new status on a closed PR (merged=%s)', async merged => {
+  await check('Built-by: ' + previous, [opus, neon], {}, policy, { state: 'closed', merged });
+});
+
+it('uses the captured base SHA even when main has moved to the other policy', async () => {
+  const old = policy.replace(astra, previous);
+  expect(await check(built(astra), [opus, neon], {}, policy, { branchPolicy: old })).toBe('success');
+  expect(await check(built(astra), [opus, neon], {}, old, { branchPolicy: policy })).toBe('failure');
+});
+
+it('honors a later bound objection and requires a qualifying reapproval', async () => {
+  const objection = { verdict: 'CHANGES', effort: 'medium', round: 2 };
+  const assess = (later: object[], first: object = objection) => check(built(opus),
+    [astra, neon, astra, ...later.map(() => astra)], {}, policy, {
+      records: { 2: first, ...Object.fromEntries(later.map((value, i) => [i + 3, value])) }
+    });
+  expect(await assess([])).toBe('failure');
+  expect(await assess([{ effort: 'low', round: 3 }])).toBe('failure');
+  expect(await assess([{ effort: 'high', round: 3 }])).toBe('success');
+  expect(await assess([], { ...objection, head_sha: base })).toBe('success');
 });
