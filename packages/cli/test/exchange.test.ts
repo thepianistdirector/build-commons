@@ -101,3 +101,14 @@ it('requires an output path before the evidence flag', async () => {
   const confirm = async () => { throw new Error('Unexpected prompt'); };
   await expect(runExchange(['export', file, '--evidence'], { ...yes, confirm })).rejects.toThrow('Invalid arguments');
 });
+
+it('rejects the evidence flag as the review destination before preview or consent', async () => {
+  const { file, proposal } = setup();
+  await runExchange(['suggest', file, proposal], yes);
+  const io = {
+    print() { throw new Error('Unexpected preview'); },
+    async confirm() { throw new Error('Unexpected consent'); }
+  };
+  await expect(runExchange(['review', file, proposal, '--evidence'], io)).rejects.toThrow('Invalid arguments');
+  expect(existsSync('--evidence')).toBe(false);
+});
