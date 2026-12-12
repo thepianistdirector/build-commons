@@ -24,11 +24,11 @@ export const emailDetector: Detector = {
         while (start > 0 && /[\p{L}\p{N}.!#$%&'*+\/=?^_`{|}~-]/u.test(text[start - 1]!)) start--;
         const local = text.slice(start, at);
         if (local.startsWith('//') && /ssh:$/i.test(text.slice(Math.max(0, start - 4), start))) continue;
-        // Strip a single-quoted assignment or a known field label. An
-        // unquoted equals sign can be part of the address itself.
-        const assignment = text[end] === "'" ? /^[\w$]+='/.exec(local) : null;
-        const prefix = assignment ?? /^(?:(?:contact|email)=|\/\/)/i.exec(local);
-        if (prefix) start += prefix[0].length;
+        // The opening string delimiter may follow a property or an index.
+        // Keep punctuation inside the value, including apostrophes and equals.
+        const assignment = text[end] === "'" && !local.startsWith("'") ? local.indexOf("='") : -1;
+        if (assignment >= 0) start += assignment + 2;
+        else start += /^(?:(?:contact|email)=|\/\/)/i.exec(local)?.[0].length ?? 0;
         for (const marker of ['__', '**', '`']) {
           if (text.startsWith(marker, start) && text.startsWith(marker, end)) {
             start += marker.length;
@@ -44,13 +44,12 @@ export const emailDetector: Detector = {
       if (/^:[^\s/]+\/\S+/.test(suffix) &&
           (text.slice(start, at) === 'git' || /\.git\b/.test(suffix.split(/\s/, 1)[0]!))) continue;
 
-      // A shared label in a chain like a@b.example.org@example.com is
-      // sensitive on both sides. Cover the union rather than truncating it.
-      const previous = findings.at(-1);
-      if (previous && previous.end > start) {
-        previous.start = Math.min(previous.start, start);
-        previous.end = end;
-      } else findings.push({ category: 'emailsRedacted', start, end });
+      // A quoted local part can enclose several earlier matches. The
+      // domain ends advance monotonically, but the start can move back.
+      while (findings.length && findings.at(-1)!.end > start) {
+        start = Math.min(start, findings.pop()!.start);
+      }
+      findings.push({ category: 'emailsRedacted', start, end });
     }
     return findings;
   }

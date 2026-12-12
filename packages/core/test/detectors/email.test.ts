@@ -30,6 +30,11 @@ it('locates email spans without retaining names or swallowing quotes', () => {
 });
 
 it.each([
+  ['"a@example.org b@example.com"@example.com', '"a@example.org b@example.com"@example.com'],
+  ["settings.recipient='dev@example.com'", 'dev@example.com'],
+  ["settings['recipient']='dev@example.org'", 'dev@example.org'],
+  ["settings.to='o'canary=tag@example.org'", "o'canary=tag@example.org"],
+  ["'first='last@example.com'", "first='last@example.com"],
   ["const recipient='dev@example.com'", 'dev@example.com'],
   ["let dst='first=last@example.org'", 'first=last@example.org'],
   ['"first last"@example.org', '"first last"@example.org'],
