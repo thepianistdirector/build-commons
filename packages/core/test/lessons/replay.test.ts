@@ -61,8 +61,8 @@ it('frames evidence with fresh boundaries and refuses nested markers', () => {
 
 it('accepts one UTF-8 BOM on the same input bytes in both entry points', () => {
   const input = Buffer.from('\uFEFF' + JSON.stringify(original));
-  const python = spawnSync('python3', ['-I', 'examples/pagination/replay.py'], { input, encoding: 'utf8' });
-  const cli = spawnSync(process.execPath, ['packages/cli/dist/replay.js'], { input, encoding: 'utf8' });
+  const python = spawnSync('python3', ['-I', 'examples/pagination/replay.py'], { input, encoding: 'utf8', timeout: 5000 });
+  const cli = spawnSync(process.execPath, ['packages/cli/dist/replay.js'], { input, encoding: 'utf8', timeout: 5000 });
   expect(cli.status).toBe(0);
   expect(python.status).toBe(0);
   const [, opening, ...lines] = cli.stdout.trim().split('\n');
