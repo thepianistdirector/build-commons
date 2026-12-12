@@ -18,7 +18,8 @@
         "digest": "58a2accdfc58582c125a010d62cf802555e4bf0372ed54c1cb5e3b6ebf150bf5",
         "astra": "FINDINGS",
         "opus": "APPROVE",
-        "round": 3
+        "round": 3,
+        "candidate": "becb91962479b44f1046020205b531b68453806e"
       },
       "22": {
         "reviewed": "b7c6ee7b1636434a94ac95ce3225e5585f2acafc",
@@ -26,7 +27,8 @@
         "digest": "449d575b188ed07c5de72e87afec2b294e8903fbaa39a20aeff00ac6b18ae05b",
         "astra": "CLEAR",
         "opus": "APPROVE",
-        "round": 3
+        "round": 3,
+        "candidate": "b7c6ee7b1636434a94ac95ce3225e5585f2acafc"
       },
       "24": {
         "reviewed": "c6efc1a6079fdac13e8f2dcd2559002a01946d26",
@@ -34,7 +36,8 @@
         "digest": "fb2d1ae762d9a7d4302684fae595ca6d3a5e55d3bafa1c3e2e3c547a0d5c7c24",
         "astra": "CLEAR",
         "opus": "APPROVE",
-        "round": 3
+        "round": 3,
+        "candidate": "c6efc1a6079fdac13e8f2dcd2559002a01946d26"
       },
       "25": {
         "reviewed": "dda1bbb5f8e5d79c48fa213629569a06791e67b9",
@@ -42,7 +45,8 @@
         "digest": "c3feeadaa8fa0bde6957c2e39034023c3f7ecd12fcd2f01e1646ae0e2d989cd4",
         "astra": "CLEAR",
         "opus": "APPROVE",
-        "round": 3
+        "round": 3,
+        "candidate": "dda1bbb5f8e5d79c48fa213629569a06791e67b9"
       },
       "26": {
         "reviewed": "978d41c5525a23b20058ca1928617278e905aacf",
@@ -50,7 +54,8 @@
         "digest": "f49069861ae481269bc19b099b566321f73f1b2b95424c939f24764f7cb58de5",
         "astra": "CLEAR",
         "opus": "APPROVE",
-        "round": 3
+        "round": 3,
+        "candidate": "978d41c5525a23b20058ca1928617278e905aacf"
       },
       "27": {
         "reviewed": "a01fae5b379f77a9738878ede606d1bdece953a7",
@@ -58,7 +63,8 @@
         "digest": "903d66f1a569f4c999e774b532b472dce1ccd4287fd23ee5fa3fd14a3cedf47b",
         "astra": "CLEAR",
         "opus": "APPROVE",
-        "round": 3
+        "round": 3,
+        "candidate": "a01fae5b379f77a9738878ede606d1bdece953a7"
       },
       "28": {
         "reviewed": "07b7159fc548fa6685620d19999755254c10f13e",
@@ -66,7 +72,8 @@
         "digest": "a5877b27b39c75fccf549bd0b50098d238034ee97f90cf53aa6b74a1fe0c7137",
         "astra": "FINDINGS",
         "opus": "APPROVE",
-        "round": 3
+        "round": 3,
+        "candidate": "7acb4a39b9bb100340373de6c917710278de62b3"
       }
     },
     "sources": {

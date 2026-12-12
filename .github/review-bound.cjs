@@ -111,7 +111,7 @@ function outagePair(record, records, binding, id) {
   if (!Array.isArray(steps) || steps.length !== (fixed ? 3 : 1)) return false;
   const archive = binding.archive;
   const pinned = archive?.pulls?.[number];
-  if (archive?.repository !== project || !pinned || pinned.digest !== record.evidence_sha256 ||
+  if (archive?.repository !== project || !pinned || pinned.candidate !== head || pinned.digest !== record.evidence_sha256 ||
       archive.quotaEvidence !== record.quota_evidence_sha256 || pinned.round !== record.round ||
       pinned.reviewed !== steps.at(-1)?.head_sha || pinned.base !== steps.at(-1)?.base_sha) return false;
   const sources = new Set();
@@ -166,10 +166,14 @@ async function decision(records, binding, compare) {
   const approvals = new Map();
   let fixed;
   for (const rec of records.values()) {
-    if (rec.head_sha !== head) {
-      if (rec.verdict === 'BUILDER_FIXED' && !sha(rec.head_sha)) return [false, 'Invalid correction head'];
+    if (!sha(rec.head_sha)) {
+      if (rec.verdict === 'BUILDER_FIXED') return [false, 'Invalid correction head'];
+      // An unparseable owner record cannot be attributed to a reviewer.
+      // Only fresh, complete votes after this point may count.
+      approvals.clear();
       continue;
     }
+    if (rec.head_sha !== head) continue;
     const bound = rec.base_sha === base && rec.pr_body_sha256 === author.body &&
       rec.author_model === author.model &&
       Number.isInteger(rec.round) && rec.round >= 1 && rec.round <= 3;
@@ -178,7 +182,11 @@ async function decision(records, binding, compare) {
       continue;
     }
     const reviewer = family(models, rec.reviewer_model);
-    if (!bound || !reviewer || reviewer === author.family) continue;
+    if (!reviewer || reviewer === author.family) continue;
+    if (!bound) {
+      approvals.delete(reviewer);
+      continue;
+    }
     // A later objection revokes approval even if effort is missing or low.
     if (rec.verdict !== 'APPROVE' || !high(rec.effort) || rec.author_effort !== author.effort) {
       approvals.delete(reviewer);

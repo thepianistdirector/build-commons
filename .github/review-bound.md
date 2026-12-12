@@ -27,7 +27,7 @@ After exactly three rounds the owner may record a correction on the new head wit
 
 ## Recovering a reviewed revision from the historical Neon outage
 
-The trusted registry pins the repository, eligible PR numbers, final reviewed commits, merge bases, paired outcomes, evidence digests, provider receipt hashes and the digest of the contemporaneous quota observation. No review history in a PR description can add a pull request to this set. The policy PR itself is excluded. New work uses the ordinary path.
+The trusted registry pins the repository, eligible PR numbers, final reviewed commits, exact candidate commits, merge bases, paired outcomes, evidence digests, provider receipt hashes and the digest of the contemporaneous quota observation. No review history in a PR description can add a pull request to this set. The policy PR itself is excluded. New work uses the ordinary path.
 
 The owner must verify the original records before submitting unedited comments. The hashes identify private receipts. They do not prove authorship or grant permission by themselves. Keep the private reports, account details and session links out of GitHub.
 
