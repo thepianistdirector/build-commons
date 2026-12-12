@@ -3,7 +3,7 @@ import { constants, mkdir, open, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { frameLessonData, parseIntegerDocument } from '@build-commons/core';
-import { createLessonMirror, type issueLesson } from './lesson-mirror.js';
+import { createLessonMirror, parseReceiptDocument, type issueLesson } from './lesson-mirror.js';
 
 type Issuer = ReturnType<typeof issueLesson>;
 type Receipt = Issuer['release'];
@@ -60,17 +60,6 @@ export function writeArchive(directory: string) {
   };
 }
 
-// A bad sequence invalidates only its own signed receipt. Do not round a
-// fractional token into a valid sequence before signature verification.
-function parseBulletin(text: string): unknown {
-  return JSON.parse(text, (_key, value: unknown, context?: { source?: string }) => {
-    if (typeof value === 'number' && (!Number.isSafeInteger(value) || context?.source !== String(value))) {
-      return null;
-    }
-    return value;
-  });
-}
-
 export function readLocalDocument(path: string) {
   return readDocument(path, parseIntegerDocument);
 }
@@ -93,7 +82,7 @@ async function main() {
   const [reference, bulletin, ...extra] = process.argv.slice(2);
   if (!reference || extra.length) throw new Error();
   const trusted = await readLocalDocument(reference);
-  const result = checkOffline(trusted, bulletin ? await readDocument(bulletin, parseBulletin) : undefined);
+  const result = checkOffline(trusted, bulletin ? await readDocument(bulletin, parseReceiptDocument) : undefined);
   console.log(frameLessonData(result));
   console.log('Do not reuse this copy without a fresh verification. No network check was made.');
 }

@@ -15,7 +15,7 @@ function session() {
   const issuer = issueLesson(source, key);
   const reference = createReference(issuer);
   const bulletin = { challenge: issuer.challenge('mixed'), withdrawal: issuer.withdraw(key) };
-  return { key, reference, bulletin };
+  return { key, publicKey: issuer.publicKey, reference, bulletin };
 }
 
 it('a kept reference can learn about a counterexample without contacting anyone', () => {
@@ -30,24 +30,42 @@ it('a kept reference can learn about a counterexample without contacting anyone'
   expect(JSON.stringify(bulletin)).not.toContain('lesson');
 });
 
-it('checks each signed receipt independently when reading a bulletin from disk', async () => {
+it.each([
+  [2, '2.5'], [2, '2.0000000000000001'], [4, '4.0000000000000001']
+] as const)('checks receipt %i independently on disk and via HTTP (%s)', async (sequence, replacement) => {
   const { spawnSync } = await import('node:child_process');
   const { writeFileSync } = await import('node:fs');
-  const { reference, bulletin } = session();
+  const { publicKey, reference, bulletin } = session();
   const dir = mkdtempSync(join(tmpdir(), 'receipts-'));
   const ref = join(dir, 'reference.json');
   const file = join(dir, 'bulletin.json');
+  const original = JSON.stringify(sequence === 2 ? bulletin.challenge : bulletin.withdrawal);
+  const changed = original.replace('"sequence":' + sequence, '"sequence":' + replacement);
+  expect(changed).not.toBe(original);
+  const challenge = sequence === 2 ? changed : JSON.stringify(bulletin.challenge);
+  const withdrawal = sequence === 4 ? changed : JSON.stringify(bulletin.withdrawal);
   writeFileSync(ref, JSON.stringify(reference));
-  function verify(sequence: number, replacement: string) {
-    writeFileSync(file, JSON.stringify(bulletin).replace('"sequence":' + sequence, '"sequence":' + replacement));
-    const result = spawnSync(process.execPath, ['packages/registry/dist/offline.js', ref, file],
-      { encoding: 'utf8', timeout: 5000 });
-    expect(result.status, result.stderr).toBe(0);
-    return JSON.parse(result.stdout.split('\n').slice(2, -3).join('\n'));
+  writeFileSync(file, '{"challenge":' + challenge + ',"withdrawal":' + withdrawal + '}');
+  const result = spawnSync(process.execPath, ['packages/registry/dist/offline.js', ref, file],
+    { encoding: 'utf8', timeout: 5000 });
+  expect(result.status, result.stderr).toBe(0);
+  const verified = JSON.parse(result.stdout.split('\n').slice(2, -3).join('\n'));
+  if (sequence === 2) expect(verified).toEqual({ status: 'withdrawn' });
+  else expect(verified).toMatchObject({ status: 'disputed' });
+
+  const server = await startLessonMirror(publicKey);
+  const post = async (body: string) => (await fetch(server.url + '/notices', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body
+  })).status;
+  try {
+    expect(await post(JSON.stringify(reference.release))).toBe(200);
+    expect(await post(challenge)).toBe(sequence === 2 ? 422 : 200);
+    expect(await post(withdrawal)).toBe(sequence === 4 ? 422 : 200);
+    const status = await (await fetch(server.url + '/status')).json();
+    expect(status).toMatchObject({ state: sequence === 2 ? 'withdrawn' : 'quarantined' });
+  } finally {
+    await server.close();
   }
-  expect(verify(2, '2.5')).toEqual({ status: 'withdrawn' });
-  expect(verify(2, '2.0000000000000001')).toEqual({ status: 'withdrawn' });
-  expect(verify(4, '4.0000000000000001')).toMatchObject({ status: 'disputed' });
 });
 
 it('a challenge alone cannot claim freshness and a signed withdrawal takes priority', () => {
@@ -91,7 +109,7 @@ it('reports uncertain delivery even when saving the bulletin also fails', async 
     await server.close();
     return { url: server.url, async close() {} };
   }, archive);
-  await expect(run).rejects.toThrow('Withdrawal uncertain. Bulletin not saved');
+  await expect(run).rejects.toThrow('Withdrawal uncertain. Bulletin not saved. Treat unconfirmed replicas as unknown.');
 });
 
 it('distinguishes a reference collision from a partial delivery', async () => {
@@ -111,4 +129,26 @@ it('reports both confirmed withdrawals when the local bulletin cannot be saved',
   });
   await expect(attempt).rejects.toThrow('Bulletin not saved');
   expect(output.join(' ')).toContain('A and B returned 404');
+});
+
+it('saves a verifiable withdrawal even when the terminal fails at confirmation', async () => {
+  const dir = join(mkdtempSync(join(tmpdir(), 'output-')), 'kept');
+  const ask = async (text: string) => text.includes('keep') ? 'keep' : text.match(/[a-f0-9]{8}/)?.[0] ?? '';
+  const print = (line: string) => {
+    if (line.includes('A and B returned 404')) throw new Error('terminal unavailable');
+  };
+  await expect(runDrill({ ask, print }, startLessonMirror, writeArchive(dir))).rejects.toThrow('terminal unavailable');
+  const read = (name: string) => JSON.parse(readFileSync(join(dir, name), 'utf8'));
+  expect(checkOffline(read('reference.json'), read('bulletin.json'))).toMatchObject({ status: 'withdrawn' });
+});
+
+it('reports both failures if neither the bulletin nor the confirmation can be delivered', async () => {
+  const ask = async (text: string) => text.includes('keep') ? 'keep' : text.match(/[a-f0-9]{8}/)?.[0] ?? '';
+  const print = (line: string) => {
+    if (line.includes('A and B returned 404')) throw new Error('terminal unavailable');
+  };
+  await expect(runDrill({ ask, print }, startLessonMirror, {
+    async saveReference() {},
+    async saveBulletin() { throw new Error('write failed'); }
+  })).rejects.toThrow('Withdrawal confirmed. Bulletin not saved. Terminal output failed.');
 });

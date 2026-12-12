@@ -169,3 +169,23 @@ it.each(['quarantined', 'withdrawn'])('rejects a 404 containing a %s lesson', as
     fake.mockRestore();
   }
 });
+
+it('rejects rounded receipt sequences without changing replica state', async () => {
+  const key = generateDeletionToken();
+  const issuer = issueLesson(lesson, key);
+  const server = await startLessonMirror(issuer.publicKey);
+  const send = (body: string) => fetch(server.url + '/notices', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body
+  });
+  try {
+    expect((await send(JSON.stringify(issuer.release))).status).toBe(200);
+    const valid = JSON.stringify(issuer.withdraw(key));
+    const rounded = valid.replace('"sequence":4', '"sequence":4.0000000000000001');
+    expect(rounded).not.toBe(valid);
+    expect((await send(rounded)).status).toBe(422);
+    expect(await (await fetch(server.url + '/status')).json()).toMatchObject({ state: 'active', sequence: 1 });
+    expect((await send(valid)).status).toBe(200);
+  } finally {
+    await server.close();
+  }
+});
