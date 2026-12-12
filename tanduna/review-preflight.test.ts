@@ -55,3 +55,14 @@ it('blocks aliases, low effort, self-review, duplicate families and partial plan
     expect(() => preflight(plan, read())).toThrow();
   }
 });
+
+it('checks external contributors separately from registered model authors', () => {
+  const external = { ...pr, user: { id: 9 }, body: 'An external contribution' };
+  const plan = ['41', 'external', opus + '@high', neon + '@high'];
+  expect(preflight(plan, read({ 'pulls/41': external }))).toBe(head);
+  expect(() => preflight(plan, read())).toThrow();
+  expect(() => preflight(plan, read({ 'pulls/41': { ...external, user: { id: 7 } } }))).toThrow();
+  expect(() => preflight(['41','external',opus+'@high',opus+'@high'], read({ 'pulls/41': external }))).toThrow();
+  expect(() => preflight([...args.slice(0, 3), neon + '-medium@high'], read())).toThrow();
+  expect(() => preflight([...args.slice(0, 3), neon + '-medium@medium'], read())).toThrow();
+});

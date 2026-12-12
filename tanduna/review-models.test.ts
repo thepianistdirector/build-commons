@@ -129,7 +129,7 @@ it.each(['low', 'medium', 'unknown', undefined])('rejects insufficient or missin
 it('requires two different families outside the author family', async () => {
   expect(await check(built(astra), [astra, neon])).toBe('failure');
   expect(await check(built(astra), [neon, neon + '-high'])).toBe('failure');
-  expect(await check(built(opus), [astra, neon + '-medium'])).toBe('success');
+  expect(await check(built(opus), [astra, neon + '-high'])).toBe('success');
 });
 
 it('binds the author, head, merge base and body without reinterpreting old records', async () => {
@@ -365,4 +365,36 @@ it('revokes earlier votes when the latest owner record is malformed', async () =
   }
   expect(await check(built(astra), [opus, neon, opus], {}, policy,
     { records: { 2: { verdict: 'CHANGES', round: 0 } } })).toBe('failure');
+});
+
+it('refuses a withdrawn parent approval between final review records', async () => {
+  const records = correction();
+  for (let i = 0; i < 6; i++) records[i]!.review_id = String(i + 1).repeat(64);
+  Object.assign(records[4]!, { verdict: 'APPROVE', findings: [] });
+  records[7] = { ...records[6], kind: 'builder_correction', mode: 'neon-quota-outage',
+    quota_evidence_sha256: '7'.repeat(64), target_sha: trusted, pull_number: 1,
+    repo: 'fixture/fixture', reviewed_parent: history[2], checks: 'npm test', check_run_id: 123 };
+  (records[7].rounds as Array<{supplementary: number}>)[2]!.supplementary = 7;
+  records[6] = records[5]!;
+  records[5] = { ...records[4], verdict: 'CHANGES', findings: ['withdrawn'] };
+  const roles = [opus, astra, opus, astra, opus, opus, astra, astra];
+  expect(await check(built(astra), roles, {}, archived(true), { records, verifiedRun: true })).toBe('failure');
+  expect(await check(built(astra), roles, {}, archived(true), {
+    records, verifiedRun: true, raw: { 5: 'null' }
+  })).toBe('failure');
+});
+
+it('invalidates existing votes on a current objection with no recognized reviewer', async () => {
+  for (const reviewer_model of [undefined, 'other', previous]) {
+    expect(await check(built(astra), [opus, neon, opus], {}, policy, {
+      records: { 2: { verdict: 'CHANGES', reviewer_model } }
+    })).toBe('failure');
+  }
+});
+
+it('refuses high effort attributed to the literal medium Neon model', async () => {
+  expect(await check(built(opus), [astra, neon + '-medium'])).toBe('failure');
+  expect(await check(built(opus), [astra, neon + '-medium'], {}, policy, {
+    records: { 1: { effort: 'medium' } }
+  })).toBe('failure');
 });
