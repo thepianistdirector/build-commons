@@ -45,3 +45,20 @@ The drill calls each process with a pinned public key. Only a signed event can u
 | GET /status | Sequence and phase, plus recomputed evidence during quarantine. |
 
 Use a trusted machine. The API has no reader authentication or persistence. Never send personal data, code, arbitrary recipes, queries or secrets. Nothing here contacts an external host. Delayed delivery is simulated. This is not a test of production partitions or independent operators.
+
+## Learn about a withdrawal offline
+
+Start the drill with a fresh path under a private directory. After the share prompt, type `keep` only if you want to retain the original synthetic reference. Otherwise press Enter and no archive is created. The optional copy survives withdrawal.
+
+```bash
+out=$(mktemp -d)
+node packages/registry/dist/drill.js --offline "$out/copy"
+node packages/registry/dist/offline.js "$out/copy/reference.json"
+node packages/registry/dist/offline.js "$out/copy/reference.json" "$out/copy/bulletin.json"
+```
+
+Without a bulletin the result is **unknown**. With the matching signed challenge and withdrawal it is **withdrawn**, including the locally recomputed BC versus BAC counterexample. A challenge by itself yields **disputed**. A withdrawal takes precedence even if challenge evidence is missing or corrupt.
+
+Keep reference.json in trusted local storage. It pins the original public key and release. Never take a replacement reference from the same untrusted source as a bulletin. The second file carries the signed events, no deletion key, adopter ID or submitted recipe. A reader can check it after both replicas stop without a network call. This example writes both files locally, with no subscription or delivery service.
+
+The checker is stateless. Withholding a newer bulletin can hide an update. An unknown result never authorizes reuse. A crash, incomplete write or missing file requires independent verification. Retain a verified withdrawal with any copy you keep.

@@ -6,12 +6,16 @@ import { frameLessonData, lessonOperation, parseLesson, replayLesson, suggestCha
 import { generateDeletionToken } from './index.js';
 import { issueLesson } from './lesson-mirror.js';
 import type { LocalMirror } from './mirror-http.js';
+import { createReference, writeArchive } from './offline.js';
 import { forkMirror } from './mirror-process.js';
 
 interface Terminal {
   print(line: string): void;
   ask(prompt: string): Promise<string>;
 }
+
+// Only fixed, non-sensitive messages may cross the terminal boundary.
+export class DeliveryError extends Error {}
 
 async function request(server: LocalMirror, path: string, body?: object, expected = 200) {
   if (!/^http:\/\/127\.0\.0\.1:\d+$/.test(server.url)) throw new Error('Expected loopback');
@@ -43,7 +47,11 @@ async function verifyAbsent(server: LocalMirror) {
   }
 }
 
-export async function runDrill(io: Terminal, start: (key: KeyObject) => Promise<LocalMirror>) {
+export async function runDrill(
+  io: Terminal,
+  start: (key: KeyObject) => Promise<LocalMirror>,
+  archive?: ReturnType<typeof writeArchive>
+) {
   const source = { format: 'commons.pagination/1', fixture: 'distinct', order: 'ascending', cursor: 'pair' };
   let rejected = false;
   try {
@@ -64,6 +72,16 @@ export async function runDrill(io: Terminal, start: (key: KeyObject) => Promise<
 
   const key = generateDeletionToken();
   const issuer = issueLesson(lesson, key);
+  let kept = false;
+  let challenge: ReturnType<typeof issuer.challenge> | undefined;
+  if (archive && await io.ask('Type keep to retain this lesson, public verification key and signed notices after withdrawal. Enter skips: ') === 'keep') {
+    try {
+      await archive.saveReference(createReference(issuer));
+    } catch {
+      throw new DeliveryError('Reference not saved. Use a fresh output directory. No replicas started.');
+    }
+    kept = true;
+  }
   const servers: LocalMirror[] = [];
   try {
     const a = await start(issuer.publicKey);
@@ -87,7 +105,7 @@ export async function runDrill(io: Terminal, start: (key: KeyObject) => Promise<
       io.print(frameLessonData({ found, proof: result.proof }));
     }
     io.print('Reject the transfer · BC instead of BAC. B offline for this delivery (simulated).');
-    const challenge = issuer.challenge('mixed');
+    challenge = issuer.challenge('mixed');
     await request(a, '/notices', challenge);
     await verifyAbsent(a);
     // Hold B back deliberately. A stale replica cannot establish fresh status.
@@ -122,10 +140,29 @@ export async function runDrill(io: Terminal, start: (key: KeyObject) => Promise<
         }
         await verifyAbsent(server);
       }));
-      if (results.some(result => result.status === 'rejected')) throw new Error('Withdrawal uncertain');
-      if (servers.length === 2) {
-        io.print('A and B returned 404 for both versions and empty searches. Other offline copies remain unknown.');
+      const uncertain = results.some(result => result.status === 'rejected');
+      // A broken terminal must not prevent a retained copy from receiving evidence.
+      let bulletinFailed = false;
+      if (kept && archive) {
+        try {
+          await archive.saveBulletin(challenge, notice);
+        } catch {
+          bulletinFailed = true;
+        }
       }
+      if (uncertain) {
+        const detail = bulletinFailed ? ' Bulletin not saved.' : '';
+        throw new DeliveryError('Withdrawal uncertain.' + detail + ' Treat unconfirmed replicas as unknown.');
+      }
+      if (servers.length === 2) {
+        try {
+          io.print('A and B returned 404 for both versions and empty searches. Other offline copies remain unknown.');
+        } catch (error) {
+          if (bulletinFailed) throw new DeliveryError('Withdrawal confirmed. Bulletin not saved. Terminal output failed.');
+          throw error;
+        }
+      }
+      if (bulletinFailed) throw new DeliveryError('Bulletin not saved. The retained copy has no withdrawal evidence.');
     } finally {
       await Promise.all(servers.map(server => server.close()));
     }
@@ -134,17 +171,21 @@ export async function runDrill(io: Terminal, start: (key: KeyObject) => Promise<
 
 async function main() {
   if (!process.stdin.isTTY || !process.stdout.isTTY) throw new Error('Terminal required');
+  const args = process.argv.slice(2);
+  if (args.length && (args.length !== 2 || args[0] !== '--offline' || !args[1])) throw new Error();
+  const archive = args[1] ? writeArchive(args[1]) : undefined;
   const tty = createInterface({ input: process.stdin, output: process.stdout, historySize: 0 });
   try {
-    await runDrill({ print: line => console.log(line), ask: prompt => tty.question(prompt) }, forkMirror);
+    await runDrill({ print: line => console.log(line), ask: prompt => tty.question(prompt) }, forkMirror, archive);
   } finally {
     tty.close();
   }
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  main().catch(() => {
-    console.error('Drill stopped. Treat unconfirmed replicas as unknown.');
+  main().catch(error => {
+    if (error instanceof DeliveryError) console.error(error.message);
+    else console.error('Drill stopped. Treat unconfirmed replicas as unknown.');
     process.exitCode = 2;
   });
 }
