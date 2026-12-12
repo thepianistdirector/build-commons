@@ -39,12 +39,15 @@ function ownerRecords(comments, owner) {
         !text(comment.created_at) || comment.created_at !== comment.updated_at)
       throw new Error('Expected distinct, unedited owner records');
     const blocks = [...body.matchAll(/```json\s*([\s\S]*?)```/g)];
-    if (blocks.length !== 1) throw new Error('Ambiguous review evidence');
+    // Keep the position of invalid evidence so it cannot be the last
+    // attestation or silently leave an old grouped receipt in force.
+    result.set(comment.id, {});
+    if (blocks.length !== 1) continue;
     try {
       const entry = JSON.parse(blocks[0][1]);
-      if (!entry || typeof entry !== 'object' || Array.isArray(entry)) throw new Error();
+      if (!entry || typeof entry !== 'object' || Array.isArray(entry)) continue;
       result.set(comment.id, entry);
-    } catch { throw new Error('Invalid owner review record'); }
+    } catch { /* A malformed record cannot supply a vote. */ }
   }
   return result;
 }

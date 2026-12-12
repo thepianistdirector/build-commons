@@ -316,6 +316,9 @@ it('recognizes a verified outage record without counting an Astra self-approval'
     Object.assign(changed[i]!, patch);
     expect(await check(built(astra), groupRoles, {}, archived(), { records: changed })).toBe('failure');
   }
+  expect(await check(built(astra), [...groupRoles, opus], {}, archived(), {
+    records, raw: { 3: '{' }
+  })).toBe('failure');
   for (const untrusted of [0, 1, 2]) {
     expect(await check(built(astra), groupRoles, {}, archived(), { records, untrusted })).toBe('failure');
   }
