@@ -58,3 +58,26 @@ it('only writes the local reference after separate consent, preserving any earli
   await expect(writeArchive(dir).saveReference(reference)).rejects.toThrow();
   expect(read('reference.json')).toEqual(reference);
 });
+
+it('reports uncertain delivery even when saving the bulletin also fails', async () => {
+  const ask = async (text: string) => text.includes('keep') ? 'keep' : text.match(/[a-f0-9]{8}/)?.[0] ?? '';
+  const archive = {
+    async saveReference() {},
+    async saveBulletin() { throw new Error('write failed'); }
+  };
+  // A closed listener cannot acknowledge withdrawal.
+  const run = runDrill({ ask, print() {} }, async key => {
+    const server = await startLessonMirror(key);
+    await server.close();
+    return { url: server.url, async close() {} };
+  }, archive);
+  await expect(run).rejects.toThrow('Withdrawal uncertain. Bulletin not saved');
+});
+
+it('distinguishes a reference collision from a partial delivery', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'existing-'));
+  const ask = async (text: string) => text.includes('keep') ? 'keep' : text.match(/[a-f0-9]{8}/)?.[0] ?? '';
+  await expect(runDrill({ ask, print() {} }, startLessonMirror, writeArchive(dir)))
+    .rejects.toThrow('Reference not saved');
+  expect(readdirSync(dir)).toEqual([]);
+});

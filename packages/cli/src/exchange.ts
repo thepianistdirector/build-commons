@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import { createInterface } from 'node:readline/promises';
 import { pathToFileURL } from 'node:url';
-import { captureLesson, frameLessonData, inspectChange, lessonBundle, suggestChange } from '@build-commons/core';
+import { captureLesson, parseIntegerDocument, frameLessonData, inspectChange, lessonBundle, suggestChange } from '@build-commons/core';
 
 interface LocalIO {
   print(line: string): void;
@@ -28,10 +28,10 @@ const exclusive = { flag: 'wx', mode: 0o600 };
 
 export async function runExchange(args: string[], io: LocalIO) {
   const [command, file, third, fourth] = args;
-  if (!file || !third || args.length > 4) throw new Error('Invalid arguments');
+  if (!file || !third || third === '--evidence' || args.length > 4) throw new Error('Invalid arguments');
   const source = await read(file);
   const capture = command === 'capture';
-  const lesson = capture ? captureLesson(JSON.parse(source)) : JSON.parse(source);
+  const lesson = capture ? captureLesson(parseIntegerDocument(source)) : JSON.parse(source);
   if (command === 'suggest' && args.length === 3) {
     const proposal = suggestChange(lesson);
     await writeFile(third, JSON.stringify(proposal, null, 2) + '\n', exclusive);

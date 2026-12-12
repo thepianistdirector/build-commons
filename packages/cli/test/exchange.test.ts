@@ -69,8 +69,35 @@ it('rejects a personal field, then previews and saves only a synthetic reproduce
   await runExchange(args, { ...io, confirm: async () => false });
   expect(existsSync(out)).toBe(false);
   await runExchange(args, io);
-  expect(output.join('')).not.toMatch(/81234|example.org/);
+  for (const line of output) {
+    if (!line.startsWith('NOTICE:')) {
+      expect(line).not.toMatch(/81234|example\.org/);
+      continue;
+    }
+    const [notice, opening, ...payload] = line.split('\n');
+    const nonce = /^<<<UNTRUSTED_RECIPE_DATA:([0-9a-f]{32})>>>$/.exec(opening!)?.[1];
+    expect(nonce).toBeDefined();
+    expect(payload.pop()).toBe(`<<<END_UNTRUSTED_RECIPE_DATA:${nonce}>>>`);
+    expect(notice).not.toMatch(/81234|example\.org/);
+    expect(JSON.stringify(JSON.parse(payload.join('\n')))).not.toMatch(/81234|example\.org/);
+  }
   expect(JSON.parse(readFileSync(join(out, 'lesson.json'), 'utf8'))).toEqual({
     format: 'commons.pagination/1', fixture: 'tie', order: 'ascending', cursor: 'time'
   });
+});
+
+it('rejects a rounded tie before previewing or writing anything', async () => {
+  const { file, out } = setup();
+  const output: string[] = [];
+  writeFileSync(file, '{"times":[1,1.0000000000000001],"pageSize":1,"order":"ascending","cursor":"time","fixedSnapshot":true,"uniqueIds":true}');
+  await expect(runExchange(['capture', file, out], { ...yes, print: line => output.push(line) }))
+    .rejects.toThrow('Invalid local trace');
+  expect(output).toEqual([]);
+  expect(existsSync(out)).toBe(false);
+});
+
+it('requires an output path before the evidence flag', async () => {
+  const { file } = setup();
+  const confirm = async () => { throw new Error('Unexpected prompt'); };
+  await expect(runExchange(['export', file, '--evidence'], { ...yes, confirm })).rejects.toThrow('Invalid arguments');
 });

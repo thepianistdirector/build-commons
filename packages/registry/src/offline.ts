@@ -2,7 +2,7 @@ import { createPublicKey } from 'node:crypto';
 import { constants, mkdir, open, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { frameLessonData } from '@build-commons/core';
+import { frameLessonData, parseIntegerDocument } from '@build-commons/core';
 import { createLessonMirror, type issueLesson } from './lesson-mirror.js';
 
 type Issuer = ReturnType<typeof issueLesson>;
@@ -68,7 +68,7 @@ export async function readLocalDocument(path: string) {
     const buffer = Buffer.alloc(4097);
     const { bytesRead } = await file.read(buffer);
     if (bytesRead !== stat.size) throw new Error();
-    return JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(buffer.subarray(0, bytesRead)));
+    return parseIntegerDocument(new TextDecoder('utf-8', { fatal: true }).decode(buffer.subarray(0, bytesRead)));
   } finally {
     await file.close();
   }

@@ -1,11 +1,12 @@
 import { execFileSync } from 'node:child_process';
+import { isAbsolute } from 'node:path';
 import { createInterface } from 'node:readline/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
 import {
   captureLesson, inspectChange, type Lesson, parseLesson, replayLesson, suggestChange
 } from '@build-commons/core';
-import { runDrill, type Terminal } from './drill.js';
+import { DeliveryError, runDrill, type Terminal } from './drill.js';
 import { forkMirror } from './mirror-process.js';
 import { readLocalDocument, writeArchive } from './offline.js';
 
@@ -16,7 +17,9 @@ function verifyBoth(input: Lesson, io: Terminal) {
   const expected = replayLesson(lesson);
   // Only the repository's isolated evaluator is executable. Local observations,
   // arbitrary paths, commands, environment credentials and agent text stay out.
-  const result = execFileSync('python3', ['-I', evaluator], {
+  const python = process.env.BUILD_COMMONS_PYTHON;
+  if (python !== undefined && !isAbsolute(python)) throw new Error('Expected an absolute Python path');
+  const result = execFileSync(python ?? 'python3', ['-I', evaluator], {
     input: JSON.stringify(lesson), env: {}, timeout: 5000, maxBuffer: 4096, encoding: 'utf8',
     stdio: ['pipe', 'pipe', 'pipe']
   });
@@ -25,7 +28,7 @@ function verifyBoth(input: Lesson, io: Terminal) {
 }
 
 export async function transfer(
-  observation: unknown, io: Terminal, start: typeof forkMirror, archive?: ReturnType<typeof writeArchive>
+  observation: unknown, io: Terminal, start: Parameters<typeof runDrill>[1], archive?: ReturnType<typeof writeArchive>
 ) {
   const minimal = captureLesson(observation);
   if (minimal.order !== 'ascending') throw new Error('Expected an ascending source');
@@ -62,8 +65,8 @@ async function main() {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   main().catch(error => {
     const known = ['Invalid local trace', 'Expected an ascending source', 'No supported failure',
-      'Evaluator disagreement', 'Terminal required'];
-    console.error(known.includes(error?.message) ? error.message : 'Check the trace, Python with SQLite and output path.');
+      'Evaluator disagreement', 'Terminal required', 'Expected an absolute Python path'];
+    console.error(error instanceof DeliveryError || known.includes(error?.message) ? error.message : 'Check the trace, Python with SQLite and output path.');
     console.error('Transfer stopped. Treat any unconfirmed replicas as unknown.');
     process.exitCode = 2;
   });

@@ -2,7 +2,7 @@
 
 ## Take the full trip in one terminal
 
-On Linux with Node.js 22+ and Python 3.10+ including SQLite, run these commands from the repository root. The trusted system Python must be available as python3. Use synthetic inputs only.
+On Linux with Node.js 22+ and Python 3.10+ including SQLite, run these commands from the repository root. The lesson uses the system `python3` with an isolated environment. To use another trusted interpreter, set `BUILD_COMMONS_PYTHON` to its absolute path before running the lesson. The standalone tests also require `python3` on PATH. Use synthetic inputs only.
 
 ```bash
 npm ci
@@ -12,7 +12,7 @@ npm run lesson
 
 Watch **AC become ABC** in both engines. The proposed fix works for increasing IDs. Check that the local author field is rejected. Enter the code shown for the synthetic example or press Enter to cancel. The other developer tries decreasing IDs, sees **BC instead of BAC**, and checks the counterexample on two independent local processes. Type `mixed` to confirm the correction or press Enter to decline it. Both paths withdraw the lesson. Expect two 404 checks per host and empty searches.
 
-For a custom local rehearsal use `npm run lesson -- trace.json new-directory`. Use the exact observation format below with ascending order and a time-only cursor. The second argument is optional. Type `keep` only to retain an offline reference and signed notices. [Check them offline](mirrors.md#learn-about-a-withdrawal-offline) after the processes exit.
+For a custom local rehearsal, copy `examples/pagination/observed.json` to `trace.json` in the repository root. Change `"order": "mixed"` to `"order": "ascending"` and `"cursor": "pair"` to `"cursor": "time"`. Keep the original for the separate capture example. From the repository root run `npm run lesson -- trace.json new-directory`. npm resolves both paths relative to that root. The second argument is optional. Type `keep` only to retain an offline reference and signed notices. [Check them offline](mirrors.md#learn-about-a-withdrawal-offline) after the processes exit.
 
 The same person plays two roles. Delay is simulated. The system never executes submitted code. The Python evaluator is a fixed part of this checkout. An engine mismatch stops the transfer.
 
@@ -91,4 +91,4 @@ python3 -I examples/pagination/replay.py < "$out/example/lesson.json"
 
 Inspect the preview before typing the code. Expect BC instead of BAC. To recover, use the suggestion and review commands above with `"$out/example/lesson.json"` as input. A correct adaptation yields BAC.
 
-This optional local command accepts one regular UTF-8 JSON file up to 4096 bytes with two to 1024 ordered safe integer times and the exact fields shown in observed.json. The caller must already know that IDs are unique and the snapshot is stable. Never supply private files, code or names. Extra fields are refused. For a rejection, rebuild the permitted shape locally and retry. Only the built-in fixture and bounded strategy labels appear in the preview. The input remains under your control. No upload, logging or MCP access to the observation is provided.
+This optional local command accepts one regular UTF-8 JSON file up to 4096 bytes with 2–1,024 ordered safe integer times written without fractions or exponents and the exact fields shown in observed.json. Both limits apply. A file with five-digit times fits fewer than 820 entries, including the rest of the document. The caller must already know that IDs are unique and the snapshot is stable. Never supply private files, code or names. Extra fields are refused. For a rejection, rebuild the permitted shape locally and retry. Only the built-in fixture and bounded strategy labels appear in the preview. The input remains under your control. No upload, logging or MCP access to the observation is provided.
