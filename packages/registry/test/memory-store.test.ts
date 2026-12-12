@@ -45,3 +45,13 @@ it('refuses malformed searches and never promotes a missing row', async () => {
   expect(await store.quarantine('missing')).toBe(false);
   expect(await store.getActiveById('missing')).toBeNull();
 });
+
+it('keeps both reads intact if quarantine cannot construct its timestamp', async () => {
+  let time = 1000;
+  const store = createMemoryRecipeStore({ now: () => time });
+  const row = await store.create(fixture().input);
+  time = NaN;
+  await expect(store.quarantine(row.id)).rejects.toThrow();
+  expect(await store.getActiveById(row.id)).toEqual(row);
+  expect((await store.searchActive(query))[0]?.recipe).toEqual(row);
+});

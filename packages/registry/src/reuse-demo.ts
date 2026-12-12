@@ -82,6 +82,7 @@ export async function runDemo(io: Session, store: RecipeStore) {
   const key = generateDeletionToken();
   const { id } = await store.create({ ...draft, deletionTokenHash: hashDeletionToken(key) });
   const query = SearchQuerySchema.parse({ intentQuery: 'feed with tied timestamps', stackTags: ['postgres'] });
+  const failures: unknown[] = [];
   try {
     io.write('Developer 2 · Finding a recipe for a different feed with tied timestamps.');
     const start = io.now();
@@ -103,13 +104,20 @@ export async function runDemo(io: Session, store: RecipeStore) {
       io.write('Incomplete pair · both answers must pass to compare times.');
     }
     io.write('Ordering exercise only. Practice and reading time affect this pair.');
-  } finally {
+  } catch (error) {
+    failures.push(error);
+  }
+  try {
     const deleted = await store.deleteByToken(id, key);
     const visible = await store.getActiveById(id);
     const matches = await store.searchActive(query);
     if (!deleted || visible || matches.length) throw new Error('Withdrawal check failed');
     io.write('Deleted · lookup empty · 0 matches. Previously displayed text stays in your terminal.');
+  } catch (error) {
+    failures.push(error);
   }
+  if (failures.length === 2) throw new AggregateError(failures, 'Session and withdrawal failed');
+  if (failures.length) throw failures[0];
 }
 
 async function main() {

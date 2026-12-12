@@ -74,3 +74,16 @@ it('withdraws the recipe even when the second developer disconnects', async () =
   await expect(runDemo(io, store)).rejects.toThrow('Disconnected');
   expect(remove).toHaveBeenCalledOnce();
 });
+
+it('preserves both the session error and a withdrawal failure', async () => {
+  const { store, io, remove } = session();
+  const ask = io.ask;
+  io.ask = async prompt => {
+    if (prompt.startsWith('Second')) throw new Error('Disconnected');
+    return ask(prompt);
+  };
+  remove.mockResolvedValueOnce(false);
+  await expect(runDemo(io, store)).rejects.toMatchObject({
+    errors: [new Error('Disconnected'), new Error('Withdrawal check failed')]
+  });
+});

@@ -53,12 +53,7 @@ export function describeRecipeStoreContract(name: string, makeStore: () => Recip
 
     it('hides quarantined recipes on both paths', async () => checkQuarantine(await makeStore()));
 
-    it('preserves the row after an incorrect key', async () => {
-      const store = await makeStore();
-      const saved = await store.create(fixture().input);
-      expect(await store.deleteByToken(saved.id, generateDeletionToken())).toBe(false);
-      expect(await store.getActiveById(saved.id)).toEqual(saved);
-    });
+    it('preserves the row after an incorrect key', async () => checkWrongKey(await makeStore()));
 
     it('removes the live record immediately and cannot delete twice', async () => {
       const store = await makeStore();
@@ -70,12 +65,7 @@ export function describeRecipeStoreContract(name: string, makeStore: () => Recip
       expect(await store.deleteByToken(id, token)).toBe(false);
     });
 
-    it('limits the search result count', async () => {
-      const store = await makeStore();
-      await store.create(fixture().input);
-      await store.create(fixture('Use a stable cursor for events').input);
-      expect(await store.searchActive({ ...query, limit: 1 })).toHaveLength(1);
-    });
+    it('limits the search result count', async () => checkRanking(await makeStore()));
 
     it('allows a quarantined row to be deleted by its owner', async () => {
       const store = await makeStore();
@@ -85,4 +75,25 @@ export function describeRecipeStoreContract(name: string, makeStore: () => Recip
       expect(await store.deleteByToken(id, token)).toBe(true);
     });
   });
+}
+
+export async function checkWrongKey(store: RecipeStore) {
+  const { input, token } = fixture();
+  const saved = await store.create(input);
+  expect(await store.deleteByToken(saved.id, generateDeletionToken())).toBe(false);
+  expect(await store.getActiveById(saved.id)).toEqual(saved);
+  expect((await store.searchActive(query)).map(m => m.recipe), 'wrong-key search').toEqual([saved]);
+  expect(await store.deleteByToken(saved.id, token)).toBe(true);
+  expect(await store.getActiveById(saved.id)).toBeNull();
+  expect(await store.searchActive(query)).toEqual([]);
+}
+
+export async function checkRanking(store: RecipeStore) {
+  const weak = await store.create(fixture('Read a cursor for events').input);
+  const strong = await store.create(fixture().input);
+  const matches = await store.searchActive(query);
+  expect(matches).toHaveLength(2);
+  expect(matches[0]!.score, 'descending scores').toBeGreaterThan(matches[1]!.score);
+  expect(matches.map(m => m.recipe.id)).toEqual([strong.id, weak.id]);
+  expect(await store.searchActive({ ...query, limit: 1 })).toEqual(matches.slice(0, 1));
 }
