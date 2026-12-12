@@ -2,14 +2,14 @@ import { createHash, type KeyObject } from 'node:crypto';
 import { createInterface } from 'node:readline/promises';
 import { isDeepStrictEqual } from 'node:util';
 import { pathToFileURL } from 'node:url';
-import { frameLessonData, lessonOperation, parseLesson, replayLesson, suggestChange } from '@build-commons/core';
+import { frameLessonData, type Lesson, lessonOperation, parseLesson, replayLesson, suggestChange } from '@build-commons/core';
 import { generateDeletionToken } from './index.js';
 import { issueLesson } from './lesson-mirror.js';
 import type { LocalMirror } from './mirror-http.js';
 import { createReference, writeArchive } from './offline.js';
 import { forkMirror } from './mirror-process.js';
 
-interface Terminal {
+export interface Terminal {
   print(line: string): void;
   ask(prompt: string): Promise<string>;
 }
@@ -50,9 +50,10 @@ async function verifyAbsent(server: LocalMirror) {
 export async function runDrill(
   io: Terminal,
   start: (key: KeyObject) => Promise<LocalMirror>,
-  archive?: ReturnType<typeof writeArchive>
+  archive?: ReturnType<typeof writeArchive>,
+  transfer?: { source: Lesson; verify(lesson: Lesson): void }
 ) {
-  const source = { format: 'commons.pagination/1', fixture: 'distinct', order: 'ascending', cursor: 'pair' };
+  const source = transfer?.source ?? { format: 'commons.pagination/1', fixture: 'distinct', order: 'ascending', cursor: 'pair' };
   let rejected = false;
   try {
     parseLesson({ ...source, authorEmail: 'synthetic@example.org' });
@@ -104,6 +105,7 @@ export async function runDrill(
       }
       io.print(frameLessonData({ found, proof: result.proof }));
     }
+    transfer?.verify({ ...lesson, order: 'mixed', fixture: 'tie' });
     io.print('Reject the transfer · BC instead of BAC. B offline for this delivery (simulated).');
     challenge = issuer.challenge('mixed');
     await request(a, '/notices', challenge);
@@ -116,6 +118,7 @@ export async function runDrill(
     io.print('B caught up. Both replicas hide version 1. Review the suggested correction.');
     const local = parseLesson({ ...lesson, order: 'mixed' });
     const next = parseLesson({ ...local, cursor: suggestChange(local).cursor });
+    transfer?.verify({ ...next, fixture: 'tie' });
     io.print(frameLessonData({ next, proof: replayLesson({ ...next, fixture: 'tie' }) }));
     if (await io.ask('Type mixed to share this correction locally. Enter withdraws instead: ') !== 'mixed') return;
     const fix = issuer.correct(next);

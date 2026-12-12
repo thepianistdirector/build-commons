@@ -11,6 +11,7 @@
     "packages/*"
   ],
   "scripts": {
+    "lesson": "node packages/registry/dist/transfer.js",
     "build": "tsc -b --force && node -e \"import('node:fs').then(f=>f.chmodSync('packages/cli/dist/index.js',0o755))\"",
     "typecheck": "tsc -b --emitDeclarationOnly",
     "test": "vitest run",
