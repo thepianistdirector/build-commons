@@ -30,7 +30,7 @@ Keep time ascending and reverse **only** the ID order. The expected sequence is 
 | `adaptation.diff` | Inspect the proposed cursor only. Changing the target invalidates the old proposal. Review a fresh one and save to a new directory, keeping the original. |
 | `counterexample.trace` | Find a tied input that breaks the rule. A null result covers only the built-in cases. |
 
-The [draft guide](https://github.com/thepianistdirector/build-commons/blob/1aac9747b88abd33e12c288f8c3dba9be9c9d826/examples/pagination/README.md) shows the callable module, CLI and read-only MCP session. The [HTTP contract](https://github.com/thepianistdirector/build-commons/blob/1aac9747b88abd33e12c288f8c3dba9be9c9d826/examples/pagination/mirrors.md#local-http-contract) uses the same operations. A Python client checks the protocol. No live model or named editor was evaluated. The local analyzer uses explicit rules. It does not need inference.
+The [draft rehearsal](../PROGRESS.md#try-the-cross-language-draft) includes a callable module, CLI and read-only MCP session. Its loopback HTTP API uses the same operations. A Python client checks the protocol. No live model or named editor was evaluated. The local analyzer uses explicit rules. It does not need inference.
 
 ### Hand off the minimum
 

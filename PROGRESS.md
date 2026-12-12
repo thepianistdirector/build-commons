@@ -1,6 +1,6 @@
 # Progress
 
-## Current State (2026-12-11)
+## Current State (2026-12-12)
 
 - **Active milestone:** M1 (v0.1), the private sharing loop. M0 (launch foundation) is done.
 - **Plan:** the quarter to 2027-03-01 is planned in six two-week waves and 31 quests in [`tanduna/quests.json`](tanduna/quests.json): 30 in quarter plan v3 (Tanduna publication `tpub_535ca03edb2290d8f5d308203c70cdee`) and BC-Q11 in the wave 1 starter plan. The grouping with Tanduna task ids is in [`tanduna/quarter-plan.json`](tanduna/quarter-plan.json). The story is in [ROADMAP.md](ROADMAP.md) and the structured roadmap in [`tanduna/roadmap.json`](tanduna/roadmap.json).
@@ -27,10 +27,26 @@
 
 Each draft builds on the previous one, starting from main independently of #21–23. Recheck the base, current head, CI and independent approvals before integration. No draft changes a claim or proves completion. The original #23 uses one in-memory store. The later rehearsal uses two local processes and simulated delivery delay. No production deployment or cross-company measurement is implied.
 
+### Try the cross-language draft
+
+Inspect the [current changes in draft #31](https://github.com/thepianistdirector/build-commons/pull/31/files) before running them. Use a fresh directory with Git, Node.js 22+, npm and system Python 3.10+ with SQLite on Linux. This checks out the separate **draft branch** for the exercise. Main contains the foundation described in the [README](README.md).
+
+```bash
+git clone --single-branch --branch round4/transfer https://github.com/thepianistdirector/build-commons.git commons-lesson
+cd commons-lesson
+npm ci
+npm run build
+npm run lesson
+```
+
+Watch **AC become ABC**. Inspect the synthetic draft after an author field is refused. Press Enter to cancel or type the displayed code. The next developer sorts tied IDs in reverse. The same fix now gives **BC instead of BAC**. Inspect the counterexample and type `mixed` to verify the correction. Check that both replicas return 404 after withdrawal.
+
+One person plays both roles. Two separate local processes simulate delayed delivery. No public registry, paid model, production traffic or measured savings. Never submit private code. Only trusted local evaluators run.
+
 ### What to verify next
 
 At the December 11 audit, main at `72b71c75` passed 39 tests. The four CLI actions are placeholders and MCP exposes descriptors. No end-to-end timing result exists.
 
-Tanduna showed 0 of 31 complete and BC-Q11 claimed. Its starter wave explains the seventh visible group. The 30 other tasks belong to v3. Treat GitHub issues #4–#13 as historical briefs for work now grouped under BC-Q62–65 and BC-Q68. Keep #14 with BC-Q11. Do not start BC-Q78 until BC-Q11 supplies the benchmark tasks, even if the board offers it.
+The December 12 board check found BC-Q11, BC-Q62 and BC-Q73 claimed and 28 ready. The detector and store drafts predate their claims. The roadmap and story have been synchronized. The 28 unclaimed briefs moved to revision 3. The BC-Q11 starter wave explains the seventh visible group. The 30 other tasks belong to v3. Treat GitHub issues #4–#13 as historical briefs for work now grouped under BC-Q62–65 and BC-Q68. Keep #14 with BC-Q11. Do not start BC-Q78 until BC-Q11 supplies the benchmark tasks, even if the board offers it.
 
 Use the [six demos](ROADMAP.md), [proposed briefs](tanduna/quests.json) and [live claims](https://tanduna.com/projects/build-commons) together. Recheck the published scope and current main before work. Draft PRs and passing local tests do not establish completion.

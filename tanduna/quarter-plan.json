@@ -5,7 +5,7 @@
     "start": "2026-12-08",
     "end": "2027-03-01"
   },
-  "note": "Quarter plan v3 (quality review, 2026-12-09): 30 quests published in Tanduna publication tpub_535ca03edb2290d8f5d308203c70cdee, plus BC-Q11, which stays in the wave 1 starter plan (tpub_22dc3ce8cc3e1c38e0114bdb2857c3a7). The 60 earlier quests (BC-Q01..Q10, BC-Q12..Q61) were superseded on Tanduna and point to this plan. Source of truth for quest content: tanduna/quests.json.",
+  "note": "Quarter plan v3 (quality review, 2026-12-09): 30 quests published in Tanduna publication tpub_535ca03edb2290d8f5d308203c70cdee, plus BC-Q11, which stays in the wave 1 starter plan (tpub_22dc3ce8cc3e1c38e0114bdb2857c3a7). The 60 earlier quests (BC-Q01..Q10, BC-Q12..Q61) were superseded on Tanduna and point to this plan. Wave titles describe the planned demos. The live board retains its published wave names and controls assignments. See ROADMAP.md for differences between planning notes and recorded dependencies.",
   "publications": {
     "starter": "tpub_22dc3ce8cc3e1c38e0114bdb2857c3a7",
     "quarter": "tpub_535ca03edb2290d8f5d308203c70cdee"

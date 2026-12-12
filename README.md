@@ -2,26 +2,9 @@
 
 **Catch a bug someone else already found, even if you work in a different language.** Two rows share a timestamp. Your cursor silently skips one. A developer using Python can give a TypeScript team a way to reproduce the mistake without sending their application code.
 
-[Try the draft](https://github.com/thepianistdirector/build-commons/pull/31) · [Read the evidence](docs/reuse.md) · [Find a first contribution](#help-build-it) · [See the 2036 goal](ROADMAP.md)
+[Try the foundation](#try-the-foundation) · [Read the evidence](docs/reuse.md) · [Find a first contribution](#help-build-it) · [See the 2036 goal](ROADMAP.md)
 
-## Try the cross-language draft
-
-Use a fresh directory with Git, Node.js 22+, npm and system Python 3.10+ with SQLite on Linux. This checks out the separate **draft branch** for the exercise. Main still has the foundation described below.
-
-```bash
-git clone --single-branch --branch round4/transfer https://github.com/thepianistdirector/build-commons.git commons-lesson
-cd commons-lesson
-npm ci
-npm run build
-npm run lesson
-```
-
-Watch **AC become ABC**. Inspect the synthetic draft after an author field is refused. Press Enter to cancel or type the displayed code. The next developer sorts tied IDs in reverse. The same fix now gives **BC instead of BAC**. Inspect the counterexample and type `mixed` to verify the correction. Check that both replicas return 404 after withdrawal.
-
-One person plays both roles. Two separate local processes simulate delayed delivery. No public registry, paid model, production traffic or measured savings. Never submit private code. Only trusted local evaluators run.
-
-- [Replay, export and inspect an agent proposal](https://github.com/thepianistdirector/build-commons/blob/1aac9747b88abd33e12c288f8c3dba9be9c9d826/examples/pagination/README.md)
-- [Check a signed withdrawal offline](https://github.com/thepianistdirector/build-commons/blob/1aac9747b88abd33e12c288f8c3dba9be9c9d826/examples/pagination/mirrors.md)
+The [optional two-language rehearsal](PROGRESS.md#try-the-cross-language-draft) lives in a separate draft PR. It is still under review.
 
 ## Try the foundation
 

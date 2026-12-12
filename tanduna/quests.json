@@ -83,8 +83,8 @@
       "wave": "W1",
       "size": "M",
       "difficulty": "easy",
-      "title": "Flag email addresses and ownership headers",
-      "objective": "Mark exact spans in a draft so a reviewer can remove identifying details before sharing.",
+      "title": "Scan catches personal details: email addresses and author headers",
+      "objective": "Your shared recipe never carries anyone's email address or the name in a copyright or author header. It covers: email address detector for the local privacy scan; copyright and author header detector.",
       "instructions": [
         "Start by checking a plus address next to an emoji and a bare license line.",
         "Part 1 (Email address detector for the local privacy scan, was BC-Q01): Add a pure detector that finds email addresses in recipe text so they are redacted on the contributor's machine before anything is published or searched.",
@@ -93,7 +93,7 @@
         "Exclude redaction, SSH remotes and changes to the shared suite."
       ],
       "roadmapMilestone": "M1",
-      "laddersUpTo": "M1 local checks. Flag email and ownership spans without exposing the text in a finding.",
+      "laddersUpTo": "M1 local anonymizer v1: copyright/author headers are a v0.1 detector category and the most common way a snippet identifies its origin.",
       "acceptanceCriteria": [
         "packages/core/src/detectors/email.ts exports `emailDetector: Detector` with id \"email\" and category \"emailsRedacted\" (contract in packages/core/src/detectors/types.ts).",
         "Finds plain, plus-addressed, subdomain and quoted-in-code emails (e.g. inside a JS string or a YAML value).",
@@ -655,8 +655,8 @@
       "wave": "W2",
       "size": "L",
       "difficulty": "medium",
-      "title": "Retrieve an active recipe and prove it disappears",
-      "objective": "Store a checked fixture in memory, find it by intent and stack, then hide or delete it and check both read paths.",
+      "title": "A local recipe library with private IDs and one contract every store passes",
+      "objective": "Anyone can run a complete recipe library on their laptop with nothing to install; recipe IDs reveal nothing about the author, and hidden or deleted recipes are never served by any store. It covers: time-ordered recipe IDs that reveal nothing about the author; in-memory recipe store for local use and tests; one shared test suite every recipe store must pass.",
       "instructions": [
         "Start by writing a contract case for a wrong key followed by a valid deletion.",
         "Part 1 (Time-ordered recipe IDs that reveal nothing about the author, was BC-Q20): Create packages/registry/src/uuidv7.ts exporting `uuidv7(now = Date.now, random = randomBytes)` following RFC 9562 (48-bit millisecond timestamp, version 7, variant 10).",
@@ -1140,7 +1140,7 @@
         "Part 2 (Benchmark report: how much faster, with honest error bars, was BC-Q59): Write bench/runner/report.test.ts first with small fixtures whose answers are computed by hand.",
         "Deliver all parts in one PR. If it goes over the line budget, add a \"Size justification\" section to the PR description.",
         "Exclude agent invocation, paid services and changes to task specifications.",
-        "Also report paired wallSeconds and absolute seconds saved, with zero baselines and missing timings counted separately. Keep slower runs.",
+        "For the timing example, compare the recorded wallSeconds on successful pairs. Keep slower runs visible. The required reductions remain tokens and steps.",
         "Demo check · Use paired fixtures with a failed search, a near miss and an expensive review. Count failures and show negative time savings when verification costs more than starting fresh."
       ],
       "roadmapMilestone": "M1",
@@ -1492,8 +1492,7 @@
       "testCommand": "npx vitest run packages/cli/test/share-hook.test.ts",
       "expectedDeliverable": "One PR adding the share hook and its test.",
       "dependsOn": [
-        "BC-Q42",
-        "BC-Q81"
+        "BC-Q42"
       ],
       "labels": [
         "quest",
@@ -1520,7 +1519,7 @@
         "Part 2 (End-to-end leak test from draft to stored recipe to search, was BC-Q57): Assert no canary text appears in stored rows, log lines, or any HTTP response body.",
         "Deliver all parts in one PR. If it goes over the line budget, add a \"Size justification\" section to the PR description.",
         "Exclude production edits, execution and treating a delimiter as instruction protection.",
-        "Use at least 45 injection cases alongside the 55 leak cases to meet the 100-case milestone. List unresolved cases separately.",
+        "The published minimum is 30 injection cases. The wider roadmap targets at least 100 combined cases, including 55 leak canaries. Record unresolved cases separately.",
         "Demo check · Include an instruction-like verification field. Confirm it stays framed or is rejected, with zero execution and no retained canary."
       ],
       "roadmapMilestone": "M1",
@@ -1589,9 +1588,7 @@
         "BC-Q76",
         "BC-Q79",
         "BC-Q80",
-        "BC-Q82",
-        "BC-Q81",
-        "BC-Q83"
+        "BC-Q82"
       ],
       "labels": [
         "quest",

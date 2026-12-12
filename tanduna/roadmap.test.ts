@@ -130,8 +130,29 @@ describe('reader-facing plan', () => {
   const plan = QuarterPlanSchema.parse(readJson('tanduna/quarter-plan.json'));
   const page = readFileSync(path.join(repoRoot, 'ROADMAP.md'), 'utf8');
 
+  function matchesWaveSections(markdown: string) {
+    const sections = markdown.split(/(?=^#{2,3} )/m).filter(section => section.startsWith('### Wave '));
+    return sections.length === plan.waves.length && plan.waves.every((wave, i) => {
+      const section = sections[i]!;
+      const ids = wave.quests.map(q => q.questId);
+      const [heading, dates, outcome] = section.trim().split(/\n\n+/);
+      return heading === '### ' + wave.name &&
+        dates === `${wave.start} to ${wave.end} · ${ids.join(', ')}` &&
+        outcome === wave.outcome &&
+        (section.match(/BC-Q\d+/g) ?? []).join(', ') === ids.join(', ');
+    });
+  }
+
+  it('rejects swapped, duplicated or missing quest IDs in a wave', () => {
+    const swapped = page.replace(/BC-Q62|BC-Q73/g, id => id === 'BC-Q62' ? 'BC-Q73' : 'BC-Q62');
+    expect(matchesWaveSections(swapped)).toBe(false);
+    expect(matchesWaveSections(page.replace('BC-Q62, BC-Q63', 'BC-Q62, BC-Q62, BC-Q63'))).toBe(false);
+    expect(matchesWaveSections(page.replace('BC-Q62, BC-Q63', 'BC-Q63'))).toBe(false);
+  });
+
   it('shows the same demo, membership, dates and outcomes in both plans and the guide', () => {
     const { waves } = readJson('tanduna/quests.json') as { waves: Array<{ name: string; outcome: string }> };
+    expect(matchesWaveSections(page)).toBe(true);
     plan.waves.forEach((wave, i) => {
       expect(wave.name.endsWith(waves[i]!.name)).toBe(true);
       expect(wave.outcome).toEqual(waves[i]!.outcome);

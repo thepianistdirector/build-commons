@@ -10,7 +10,11 @@ These are proposed outcomes. The [progress record](PROGRESS.md) lists merged wor
 
 The [publication map](tanduna/quarter-plan.json) keeps 31 active task IDs. Tanduna counts seven groups because BC-Q11 remains in the original starter publication alongside six v3 waves. Count it once in W1. The 60 replaced records remain historical.
 
-The published scopes remain fixed. Each wave combines work from its named quests with a separate [cross-language rehearsal](docs/reuse.md). Run the rehearsal only on its draft branch. It does not add files to a quest or establish completion.
+The live board governs claims, allowed paths, commands and acceptance criteria. These demo titles describe milestones. The six published wave names have not changed. Local starting examples for the claimed BC-Q62 and BC-Q73 are suggestions only.
+
+BC-Q54 requires BC-Q42. Coordinate with BC-Q81 for the wider demo. BC-Q84 requires BC-Q76, BC-Q79, BC-Q80 and BC-Q82. Its M1 guide runs on one local registry. BC-Q81 and BC-Q83 complement the demo but are not additional requirements. BC-Q78 still requires a merged BC-Q11 according to its brief, even though the board cannot track that edge across publications.
+
+Each wave combines work from its named quests with a separate [cross-language rehearsal](docs/reuse.md). Run the rehearsal only on its draft branch. It does not add files to a quest or establish completion.
 
 ### Wave 1 · Dec 8–21 · Catch a missing row at a page boundary
 
