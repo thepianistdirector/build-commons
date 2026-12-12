@@ -168,6 +168,10 @@ jobs:
                 errors.push(`comment ${c.id}: invalid json`);
                 continue;
               }
+              if (rec === null || typeof rec !== 'object' || Array.isArray(rec)) {
+                errors.push(`comment ${c.id}: expected a verdict object`);
+                continue;
+              }
               if (rec.head_sha !== headSha) {
                 continue; // Stale verdict for an older commit
               }
@@ -185,13 +189,13 @@ jobs:
               }
               if (rec.author_model !== builtByModel) {
                 errors.push(
-                  `comment ${c.id}: author_model "${rec.author_model}" != Built-by "${builtByModel}"`
+                  `comment ${c.id}: author_model does not match Built-by`
                 );
                 continue;
               }
               const reviewerFamily = familyOf(rec.reviewer_model);
               if (!reviewerFamily) {
-                errors.push(`comment ${c.id}: reviewer_model "${rec.reviewer_model}" not in allowlist`);
+                errors.push(`comment ${c.id}: reviewer_model not in allowlist`);
                 continue;
               }
               if (reviewerFamily === authorFamily) {
@@ -207,7 +211,7 @@ jobs:
                 approvedByFamily.set(reviewerFamily, rec.reviewer_model);
               } else {
                 approvedByFamily.delete(reviewerFamily);
-                errors.push(`comment ${c.id}: verdict is "${rec.verdict}"`);
+                errors.push(`comment ${c.id}: verdict is not an approval`);
               }
             }
 

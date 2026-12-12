@@ -17,6 +17,7 @@ const built = (model: string, effort = 'high') => `Built-by: ${model}\nBuilt-by-
 
 // Run the actual inline reader against synthetic events. All GitHub calls stay in memory.
 async function check(body: string, reviewers: string[], overrides = {}, basePolicy = policy, options: {
+  raw?: Record<number, string>;
   state?: 'open' | 'closed'; merged?: boolean; branchPolicy?: string; records?: Record<number, object>;
 } = {}) {
   const user = { login: 'fixture' };
@@ -29,7 +30,7 @@ async function check(body: string, reviewers: string[], overrides = {}, basePoli
       pr_body_sha256: createHash('sha256').update(body.trim()).digest('hex'),
       ...(id === 0 ? overrides : {}), ...options.records?.[id]
     };
-    return { id, user, body: '<!-- review-bound v1 -->\n```json\n' + JSON.stringify(record) + '\n```' };
+    return { id, user, body: '<!-- review-bound v1 -->\n```json\n' + (options.raw?.[id] ?? JSON.stringify(record)) + '\n```' };
   });
   const statuses: unknown[] = [];
   const repos = {
@@ -130,4 +131,17 @@ it('honors a later bound objection and requires a qualifying reapproval', async 
   expect(await assess([{ effort: 'low', round: 3 }])).toBe('failure');
   expect(await assess([{ effort: 'high', round: 3 }])).toBe('success');
   expect(await assess([], { ...objection, head_sha: base })).toBe('success');
+});
+
+it.each(['null', 'true', '[]', '"text"', '0', '{'])(
+  'reports an explicit status when the record is malformed (%s)', async raw => {
+    expect(await check(built(astra), [opus, neon], {}, policy, { raw: { 0: raw } })).toBe('failure');
+    expect(await check(built(astra), [opus, neon, opus], {}, policy, { raw: { 0: raw } })).toBe('success');
+  }
+);
+
+it('reports a status without coercing malformed evidence fields to strings', async () => {
+  for (const field of ['author_model', 'reviewer_model', 'verdict']) {
+    expect(await check(built(astra), [opus, neon], { [field]: { toString: null } })).toBe('failure');
+  }
 });
