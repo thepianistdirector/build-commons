@@ -60,7 +60,7 @@ export function writeArchive(directory: string) {
   };
 }
 
-async function read(path: string) {
+export async function readLocalDocument(path: string) {
   const file = await open(path, constants.O_RDONLY | constants.O_NONBLOCK | constants.O_NOFOLLOW);
   try {
     const stat = await file.stat();
@@ -77,7 +77,7 @@ async function read(path: string) {
 async function main() {
   const [reference, bulletin, ...extra] = process.argv.slice(2);
   if (!reference || extra.length) throw new Error();
-  const result = checkOffline(await read(reference), bulletin ? await read(bulletin) : undefined);
+  const result = checkOffline(await readLocalDocument(reference), bulletin ? await readLocalDocument(bulletin) : undefined);
   console.log(frameLessonData(result));
   console.log('Do not reuse this copy without a fresh verification. No network check was made.');
 }

@@ -1,5 +1,23 @@
 # Reproduce a missing row in two languages
 
+## Take the full trip in one terminal
+
+On Linux with Node.js 22+ and Python 3.10+ including SQLite, run these commands from the repository root. The trusted system Python must be available as python3. Use synthetic inputs only.
+
+```bash
+npm ci
+npm run build
+npm run lesson
+```
+
+Watch **AC become ABC** in both engines. The proposed fix works for increasing IDs. Check that the local author field is rejected. Enter the code shown for the synthetic example or press Enter to cancel. The other developer tries decreasing IDs, sees **BC instead of BAC**, and checks the counterexample on two independent local processes. Type `mixed` to confirm the correction or press Enter to decline it. Both paths withdraw the lesson. Expect two 404 checks per host and empty searches.
+
+For a custom local rehearsal use `npm run lesson -- trace.json new-directory`. Use the exact observation format below with ascending order and a time-only cursor. The second argument is optional. Type `keep` only to retain an offline reference and signed notices. [Check them offline](mirrors.md#learn-about-a-withdrawal-offline) after the processes exit.
+
+The same person plays two roles. Delay is simulated. The system never executes submitted code. The Python evaluator is a fixed part of this checkout. An engine mismatch stops the transfer.
+
+## Inspect the two implementations separately
+
 Run from the repository root with Node.js 22+, npm and Python 3.10+ with SQLite. After installation both evaluators work offline.
 
 ```bash
