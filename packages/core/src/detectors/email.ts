@@ -12,21 +12,32 @@ export const emailDetector: Detector = {
       domain.lastIndex = at + 1;
       if (!domain.test(text)) continue;
       const end = domain.lastIndex;
+      // Quotes immediately before @ belong to a quoted local part. Limit
+      // lookback to the maximum local-part length and stay on this line.
+      const quoted = text[at - 1] === '"'
+        ? /"(?:[^"\\\r\n]|\\[^\r\n])*"$/.exec(text.slice(Math.max(0, at - 64), at))
+        : null;
       let start = at;
-      while (start > 0 && /[\p{L}\p{N}.!#$%&'*+\/=?^_`{|}~-]/u.test(text[start - 1]!)) start--;
-      // Separate known field labels and paired markup from legal local-part punctuation.
-      const local = text.slice(start, at);
-      if (local.startsWith('//') && /ssh:$/i.test(text.slice(Math.max(0, start - 4), start))) continue;
-      const label = /^contact=/i.exec(local);
-      if (label) start += label[0].length;
-      for (const marker of ['__', '**', '`']) {
-        if (text.startsWith(marker, start) && text.startsWith(marker, end)) {
-          start += marker.length;
-          break;
+      if (quoted) {
+        start -= quoted[0].length;
+      } else {
+        while (start > 0 && /[\p{L}\p{N}.!#$%&'*+\/=?^_`{|}~-]/u.test(text[start - 1]!)) start--;
+        const local = text.slice(start, at);
+        if (local.startsWith('//') && /ssh:$/i.test(text.slice(Math.max(0, start - 4), start))) continue;
+        // Strip a single-quoted assignment or a known field label. An
+        // unquoted equals sign can be part of the address itself.
+        const assignment = text[end] === "'" ? /^[\w$]+='/.exec(local) : null;
+        const prefix = assignment ?? /^(?:(?:contact|email)=|\/\/)/i.exec(local);
+        if (prefix) start += prefix[0].length;
+        for (const marker of ['__', '**', '`']) {
+          if (text.startsWith(marker, start) && text.startsWith(marker, end)) {
+            start += marker.length;
+            break;
+          }
         }
+        while (start < at && /[.']/.test(text[start]!)) start++;
+        if (start === at) continue;
       }
-      while (start < at && /[.']/.test(text[start]!)) start++;
-      if (start === at) continue;
 
       // Leave SSH URLs and scp-style Git remotes to the network detector.
       const suffix = text.slice(end, end + 256);
@@ -36,8 +47,10 @@ export const emailDetector: Detector = {
       // A shared label in a chain like a@b.example.org@example.com is
       // sensitive on both sides. Cover the union rather than truncating it.
       const previous = findings.at(-1);
-      if (previous && previous.end > start) previous.end = end;
-      else findings.push({ category: 'emailsRedacted', start, end });
+      if (previous && previous.end > start) {
+        previous.start = Math.min(previous.start, start);
+        previous.end = end;
+      } else findings.push({ category: 'emailsRedacted', start, end });
     }
     return findings;
   }

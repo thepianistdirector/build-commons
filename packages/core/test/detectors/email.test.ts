@@ -30,12 +30,19 @@ it('locates email spans without retaining names or swallowing quotes', () => {
 });
 
 it.each([
+  ["const recipient='dev@example.com'", 'dev@example.com'],
+  ["let dst='first=last@example.org'", 'first=last@example.org'],
+  ['"first last"@example.org', '"first last"@example.org'],
+  ['to: "first\\"last"@example.org', '"first\\"last"@example.org'],
+  ['EMAIL=dev@example.com', 'dev@example.com'],
+  ['//dev@example.com', 'dev@example.com'],
   ['first&last@example.org', 'first&last@example.org'],
   ['dev@example.com_', 'dev@example.com'],
   ['dev@example.com-old', 'dev@example.com'],
   ['__dev@example.org__', 'dev@example.org'],
   ['**first!two#three$four@example.com**', 'first!two#three$four@example.com'],
   ['dev@xn--p1ai.example.org', 'dev@xn--p1ai.example.org'],
+  ["first='last@example.org", "first='last@example.org"],
   ['first=last@example.org', 'first=last@example.org'],
   ['x*/?^{}|~`y@example.com', 'x*/?^{}|~`y@example.com']
 ])('covers the full address in %s', (text, address) => {
