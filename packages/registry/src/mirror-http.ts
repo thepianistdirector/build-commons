@@ -2,7 +2,7 @@ import { createServer, type IncomingMessage } from 'node:http';
 import { once } from 'node:events';
 import type { KeyObject } from 'node:crypto';
 import { lessonOperation } from '@build-commons/core';
-import { createLessonMirror } from './lesson-mirror.js';
+import { createLessonMirror, parseReceiptDocument } from './lesson-mirror.js';
 
 async function readJson(request: IncomingMessage) {
   const chunks: Buffer[] = [];
@@ -12,7 +12,8 @@ async function readJson(request: IncomingMessage) {
     if (length > 4096) return undefined;
     chunks.push(chunk);
   }
-  return JSON.parse(new TextDecoder('utf8', { fatal: true }).decode(Buffer.concat(chunks)));
+  const text = new TextDecoder('utf8', { fatal: true }).decode(Buffer.concat(chunks));
+  return request.url === '/notices' ? parseReceiptDocument(text) : JSON.parse(text);
 }
 
 export interface LocalMirror {

@@ -2,6 +2,17 @@ import { generateKeyPairSync, sign, verify, type KeyObject } from 'node:crypto';
 import { parseLesson, replayLesson, type Lesson } from '@build-commons/core';
 import { hashDeletionToken, verifyDeletionTokenHash } from './index.js';
 
+// A bad sequence invalidates only its own signed receipt. Do not round a
+// fractional token into a valid sequence before signature verification.
+export function parseReceiptDocument(text: string): unknown {
+  return JSON.parse(text, (_key, value: unknown, context?: { source?: string }) => {
+    if (typeof value === 'number' && (!Number.isSafeInteger(value) || context?.source !== String(value))) {
+      return null;
+    }
+    return value;
+  });
+}
+
 type Order = Lesson['order'];
 type Event =
   | { sequence: 1; kind: 'release'; lesson: Lesson }
