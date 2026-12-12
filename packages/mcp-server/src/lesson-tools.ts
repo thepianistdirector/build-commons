@@ -26,7 +26,7 @@ const tools = [
   },
   {
     name: 'adaptation.diff', inputSchema: object({ lesson, proposal }),
-    description: 'Inspect a cursor change bound to the current target and test a held-out tie. Human review required.'
+    description: 'Inspect a cursor change bound to the current target and replay a known counterexample. Human review required.'
   },
   {
     name: 'counterexample.trace', inputSchema: object({ lesson }),
