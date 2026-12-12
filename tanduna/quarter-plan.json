@@ -5,7 +5,7 @@
     "start": "2026-12-08",
     "end": "2027-03-01"
   },
-  "note": "Quarter plan v3 (quality review, 2026-12-09): 30 quests published in Tanduna publication tpub_535ca03edb2290d8f5d308203c70cdee, plus BC-Q11, which stays in the wave 1 starter plan (tpub_22dc3ce8cc3e1c38e0114bdb2857c3a7). The 60 earlier quests (BC-Q01..Q10, BC-Q12..Q61) were superseded on Tanduna and point to this plan. Source of truth for quest content: tanduna/quests.json.",
+  "note": "Quarter plan v3 (quality review, 2026-12-09): 30 quests published in Tanduna publication tpub_535ca03edb2290d8f5d308203c70cdee, plus BC-Q11, which stays in the wave 1 starter plan (tpub_22dc3ce8cc3e1c38e0114bdb2857c3a7). The 60 earlier quests (BC-Q01..Q10, BC-Q12..Q61) were superseded on Tanduna and point to this plan. Wave titles describe the planned demos. The live board retains its published wave names and controls assignments. See ROADMAP.md for differences between planning notes and recorded dependencies.",
   "publications": {
     "starter": "tpub_22dc3ce8cc3e1c38e0114bdb2857c3a7",
     "quarter": "tpub_535ca03edb2290d8f5d308203c70cdee"
@@ -13,10 +13,10 @@
   "waves": [
     {
       "id": "W1",
-      "name": "Wave 1 · Dec 8–21: Scanners and first building blocks",
+      "name": "Wave 1 · Dec 8–21 · Catch a missing row at a page boundary",
       "start": "2026-12-08",
       "end": "2026-12-21",
-      "outcome": "Every kind of sensitive detail has its own tested scanner, and the first independent pieces of cleaning, storage, search and the command line exist.",
+      "outcome": "Show AC instead of ABC with equal timestamps. Load a bounded synthetic draft, find an author field, check log privacy and rank a paging request. Freeze the 20 comparison tasks with their existing owner.",
       "quests": [
         {
           "questId": "BC-Q11",
@@ -58,10 +58,10 @@
     },
     {
       "id": "W2",
-      "name": "Wave 2 · Dec 22–Jan 4: One scan that stops every leak",
+      "name": "Wave 2 · Dec 22–Jan 4 · Preview only what another developer needs",
       "start": "2026-12-22",
       "end": "2027-01-04",
-      "outcome": "A recipe draft is scanned by every scanner at once, cleaned, shown to its author change by change, and refused on their own machine if anything sensitive is left.",
+      "outcome": "Run all eleven categories and block a secret-only search. Show the exact cleaned draft. A local store separately demonstrates hiding and deleting a fixture. No automatic sharing.",
       "quests": [
         {
           "questId": "BC-Q70",
@@ -83,10 +83,10 @@
     },
     {
       "id": "W3",
-      "name": "Wave 3 · Jan 5–18: A safe home for recipes",
+      "name": "Wave 3 · Jan 5–18 · Store one revocable lesson",
       "start": "2027-01-05",
       "end": "2027-01-18",
-      "outcome": "Recipes can be stored, fetched, hidden and deleted with a private key in memory or Postgres, unsafe input is refused without a trace, and ranking pieces are ready.",
+      "outcome": "Refuse a canary without a write. Store a checked example and verify active-only reads, quarantine and key-based deletion. Test the Postgres adapter with recorded SQL and the migration in CI.",
       "quests": [
         {
           "questId": "BC-Q17",
@@ -108,10 +108,10 @@
     },
     {
       "id": "W4",
-      "name": "Wave 4 · Jan 19–Feb 1: Finding the right recipe",
+      "name": "Wave 4 · Jan 19–Feb 1 · Reject a convincing wrong match",
       "start": "2027-01-19",
       "end": "2027-02-01",
-      "outcome": "A plain request plus a tech stack returns the best recipes with reasons, a test set measures it, and the registry speaks a small web API through one privacy-checking client.",
+      "outcome": "Inspect a framed match and reject it when equal timestamps sort by decreasing ID. Count misses across 40 requests. Check a stale preview and rehearse paired cost reporting without invoking an agent.",
       "quests": [
         {
           "questId": "BC-Q39",
@@ -141,10 +141,10 @@
     },
     {
       "id": "W5",
-      "name": "Wave 5 · Feb 2–15: Share and search from the terminal",
+      "name": "Wave 5 · Feb 2–15 · Replay the failure in another language",
       "start": "2027-02-02",
       "end": "2027-02-15",
-      "outcome": "A developer can preview, publish (after typing a confirmation code), search and delete recipes from the command line, and agents get safe tools to search and stage drafts.",
+      "outcome": "Confirm unchanged bytes in the CLI. Have an agent retrieve and stage only. Compare trusted Python and TypeScript results, inspect the BC versus BAC counterexample and recover without executing a recipe.",
       "quests": [
         {
           "questId": "BC-Q79",
@@ -166,10 +166,10 @@
     },
     {
       "id": "W6",
-      "name": "Wave 6 · Feb 16–Mar 1: Your coding agent uses the library, proven leak-free",
+      "name": "Wave 6 · Feb 16–Mar 1 · Withdraw the lesson and check the offline copy",
       "start": "2027-02-16",
       "end": "2027-03-01",
-      "outcome": "Claude Code, Codex and Cursor connect in one command, and end-to-end tests show no fake secret or trick recipe gets through.",
+      "outcome": "Set up a client from a clean checkout. Run the opt-in sharing guide, leak and injection tests. Verify empty search and lookup. In a separate exercise, compare an offline reference with and without a signed withdrawal.",
       "quests": [
         {
           "questId": "BC-Q82",

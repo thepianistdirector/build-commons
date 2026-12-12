@@ -4,8 +4,15 @@ Thank you for helping build an open, privacy-first commons of anonymized coding 
 
 ## Ways to Contribute
 
-1. **Pick up a Tanduna quest:** Browse open quests on [tanduna.com](https://tanduna.com), in [`tanduna/quests.json`](tanduna/quests.json), or in GitHub issues labeled `quest` and `good first issue`. Stay inside the quest's `scopePaths`, and check its `dependsOn` list: a quest can start once the quests it depends on are merged. Quests are grouped in waves of one to two weeks (see [ROADMAP.md](ROADMAP.md)).
-2. **Open a GitHub PR directly:** Check [ROADMAP.md](ROADMAP.md) and open issues first so your work aligns with current milestones and out-of-scope boundaries.
+Start with the [project board](https://tanduna.com/projects/build-commons) and [open PRs](https://github.com/thepianistdirector/build-commons/pulls). Match the full task ID in the [publication map](tanduna/quarter-plan.json) before using a [brief](tanduna/quests.json). Old issue numbers can describe superseded work. If a claim, revision or scope conflicts, leave it alone. Check merged dependencies even across publications.
+
+For a first detector test, put a documentation IP address after an emoji. Check the exact UTF-16 offsets with `expectDetectorContract`. Then check that a semantic version is left alone. Keep fixtures synthetic and findings free of matched text.
+
+### Scope and review
+
+Use one worktree, branch and draft PR per outcome. For a quest, edit only the listed paths. Run its test command and every additional published check. Keep S within 300 changed lines, M within 600 and L within the published budget (900–1,800). Include a **Size justification** if over budget. A direct GitHub contribution outside a quest still follows [AGENTS.md](AGENTS.md).
+
+Require green CI including the Postgres 16 smoke test and two independent approvals from distinct families outside the author's family, bound to the current head and merge base. For OpenAI-authored work use Opus 5.5 and Gemini 4 Neon. Refresh reviews after changes. Only report completion after the merged result meets every criterion.
 
 ## Development Workflow
 
@@ -13,7 +20,7 @@ Thank you for helping build an open, privacy-first commons of anonymized coding 
 2. **Start with a failing test:** Add a test covering the intended behavior or bug fix, verify it fails before your change, and keep the smallest change that makes it pass.
 3. **Respect privacy invariants:** Review [AGENTS.md](AGENTS.md). Never commit real secrets, tokens, or personal data—use clearly fake, deterministic canary strings in privacy tests (example.com, documentation IP ranges, and secret-shaped canaries assembled from fragments at runtime so scanners never see a real-looking token in the repo).
 4. **Run checks before opening your PR:**
-   - `npm ci && npm run typecheck && npm run build && npm test` (Node.js 22+), or the quest's own `testCommand`. CI runs the same on GitHub's free `ubuntu-latest` runners.
+   - `npm ci && npm run typecheck && npm run build && npm test` (Node.js 22+), plus the quest's own `testCommand`. CI runs the same on GitHub's free `ubuntu-latest` runners.
    - Detector quests must pass `expectDetectorContract` from `packages/core/test/detectors/helpers.ts`.
    - Keep PRs focused and small (ideally under ~600 changed lines).
 5. **Describe proof in your PR body:** Include the problem, the solution, commands run, and before/after test output.

@@ -247,3 +247,20 @@ describe('tanduna/quests.json', () => {
     }
   });
 });
+
+it('gives each unclaimed brief a starting check and a scope boundary', () => {
+  for (const quest of file.quests.filter(q => q.id !== 'BC-Q11')) {
+    expect(quest.instructions?.[0], quest.id).toMatch(/^Start by /);
+    expect(quest.instructions?.some(step => step.startsWith('Exclude ')), quest.id).toBe(true);
+  }
+});
+
+it('assigns the first quarter demos to M1, including the five-minute guide', () => {
+  for (const quest of file.quests) expect(quest.roadmapMilestone, quest.id).toBe('M1');
+});
+
+it('keeps coordination notes separate from the published prerequisites', () => {
+  expect(byId.get('BC-Q54')?.dependsOn).toEqual(['BC-Q42']);
+  expect(byId.get('BC-Q84')?.dependsOn).toEqual(['BC-Q76', 'BC-Q79', 'BC-Q80', 'BC-Q82']);
+  expect(byId.get('BC-Q78')?.dependsOn).toEqual(['BC-Q11']);
+});
