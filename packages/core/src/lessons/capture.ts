@@ -32,3 +32,16 @@ export function captureLesson(input: unknown): Lesson {
   }
   return candidate;
 }
+
+/** Validate numeric tokens while Node still exposes their original spelling.
+ * A decimal can round to an integer before a schema ever sees the value.
+ */
+export function parseIntegerDocument(text: string): unknown {
+  return JSON.parse(text, (_key, value: unknown, context?: { source?: string }) => {
+    if (typeof value === 'number' &&
+        (!Number.isSafeInteger(value) || !/^-?\d+$/.test(context?.source ?? ''))) {
+      throw new Error('Invalid local trace');
+    }
+    return value;
+  });
+}
