@@ -43,7 +43,8 @@ export async function startLessonMirror(publicKey: KeyObject): Promise<LocalMirr
         }
       }
       if (req.method !== 'POST' || (path !== '/analyze' && path !== '/notices')) return send(404);
-      if (req.headers['content-type'] !== 'application/json') return send(415);
+      const mediaType = req.headers['content-type'] ?? '';
+      if (!/^application\/json(?:\s*;\s*charset\s*=\s*(?:utf-8|"utf-8"))?$/i.test(mediaType)) return send(415);
       const body = await readJson(req);
       if (body === undefined) return send(413);
       if (path === '/notices') return send(mirror.accept(body) ? 200 : 422);

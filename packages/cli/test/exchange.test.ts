@@ -95,3 +95,9 @@ it('rejects a rounded tie before previewing or writing anything', async () => {
   expect(output).toEqual([]);
   expect(existsSync(out)).toBe(false);
 });
+
+it('requires an output path before the evidence flag', async () => {
+  const { file } = setup();
+  const confirm = async () => { throw new Error('Unexpected prompt'); };
+  await expect(runExchange(['export', file, '--evidence'], { ...yes, confirm })).rejects.toThrow('Invalid arguments');
+});

@@ -1,4 +1,4 @@
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 import { generateDeletionToken } from '../src/index.js';
 import { issueLesson } from '../src/lesson-mirror.js';
 import { startLessonMirror } from '../src/mirror-http.js';
@@ -71,3 +71,74 @@ it('withdraws on refusal of a correction', async () => {
   expect(output.join('\n')).not.toContain('verified BAC');
   expect(output.join('\n')).toContain('A and B returned 404');
 });
+
+it.each(['/lessons/1', '/lessons/2', '/search/ascending', '/search/mixed', 'ignore withdrawal'])(
+  'refuses a replica that misreports %s', async fault => {
+    const real = globalThis.fetch;
+    let first = '';
+    const fake = vi.spyOn(globalThis, 'fetch').mockImplementation(async (url, init) => {
+      first ||= new URL(String(url)).origin;
+      if (String(url) === first + '/notices' && fault === 'ignore withdrawal' &&
+          JSON.parse(String(init?.body)).event.sequence === 4) return Response.json(null);
+      const response = await real(url, init);
+      if (!response.ok || String(url) !== first + fault) return response;
+      const data = await response.json();
+      if (Array.isArray(data) && !data.length) return Response.json(data);
+      (Array.isArray(data) ? data[0].lesson : data).fixture = 'tie';
+      return Response.json(data);
+    });
+    const output: string[] = [];
+    try {
+      const attempt = runDrill({
+        print: line => output.push(line),
+        ask: async prompt => prompt.match(/[0-9a-f]{8}/)?.[0] ?? (fault === 'ignore withdrawal' ? '' : 'mixed')
+      }, startLessonMirror);
+      await expect(attempt).rejects.toThrow(fault === 'ignore withdrawal' ? /Withdrawal uncertain/ : /identity/);
+      if (fault === 'ignore withdrawal') expect(output.join(' ')).not.toContain('A and B returned 404');
+    } finally {
+      fake.mockRestore();
+    }
+  }
+);
+
+it('allows UTF-8 JSON but refuses other media types or charsets', async () => {
+  const issuer = issueLesson(lesson, generateDeletionToken());
+  const server = await startLessonMirror(issuer.publicKey);
+  try {
+    for (const [type, status] of [
+      ['text/json', 415], ['application/json; charset=latin1', 415], ['application/json; charset=utf-8', 200]
+    ] as const) {
+      const result = await fetch(server.url + '/notices', {
+        method: 'POST', headers: { 'Content-Type': type }, body: JSON.stringify(issuer.release)
+      });
+      expect(result.status).toBe(status);
+    }
+  } finally {
+    await server.close();
+  }
+});
+
+// Exercise the compiled entry point, including key transfer and IPC cleanup.
+it.each(['', 'mixed'])('reaps both built children after the correction answer "%s"', async answer => {
+  const { forkMirror } = await import('../dist/mirror-process.js');
+  const pids = new Set<number>();
+  await runDrill({
+    print() {},
+    ask: async prompt => prompt.match(/[0-9a-f]{8}/)?.[0] ?? answer
+  }, async key => {
+    const child = await forkMirror(key);
+    pids.add(child.pid);
+    return child;
+  });
+  expect(pids.size).toBe(2);
+  for (const pid of pids) {
+    expect(pid).toBeGreaterThan(0);
+    expect(() => process.kill(pid, 0)).toThrowError(expect.objectContaining({ code: 'ESRCH' }));
+  }
+});
+
+it('reports child exit before readiness instead of waiting for a handshake timeout', async () => {
+  const { forkMirror } = await import('../dist/mirror-process.js');
+  const invalid = { export: () => 'invalid public key' };
+  await expect(forkMirror(invalid as never)).rejects.toThrow('Replica exited before readiness');
+}, 8000);

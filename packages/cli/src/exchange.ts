@@ -28,7 +28,7 @@ const exclusive = { flag: 'wx', mode: 0o600 };
 
 export async function runExchange(args: string[], io: LocalIO) {
   const [command, file, third, fourth] = args;
-  if (!file || !third || args.length > 4) throw new Error('Invalid arguments');
+  if (!file || !third || third === '--evidence' || args.length > 4) throw new Error('Invalid arguments');
   const source = await read(file);
   const capture = command === 'capture';
   const lesson = capture ? captureLesson(parseIntegerDocument(source)) : JSON.parse(source);

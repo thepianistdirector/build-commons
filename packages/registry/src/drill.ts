@@ -1,5 +1,6 @@
 import { createHash, type KeyObject } from 'node:crypto';
 import { createInterface } from 'node:readline/promises';
+import { isDeepStrictEqual } from 'node:util';
 import { pathToFileURL } from 'node:url';
 import { frameLessonData, lessonOperation, parseLesson, replayLesson, suggestChange } from '@build-commons/core';
 import { generateDeletionToken } from './index.js';
@@ -20,6 +21,15 @@ async function request(server: LocalMirror, path: string, body?: object, expecte
   });
   if (response.status !== expected) throw new Error('Unexpected receipt');
   return response.json();
+}
+
+async function readExact(server: LocalMirror, version: number, expected: ReturnType<typeof parseLesson>) {
+  const rows = await request(server, '/search/' + expected.order);
+  const found = parseLesson(await request(server, '/lessons/' + version));
+  if (!isDeepStrictEqual(found, expected) || !isDeepStrictEqual(rows, [{ version, lesson: expected }])) {
+    throw new Error('Lesson identity mismatch');
+  }
+  return found;
 }
 
 async function verifyAbsent(server: LocalMirror) {
@@ -61,9 +71,7 @@ export async function runDrill(io: Terminal, start: (key: KeyObject) => Promise<
     io.print('Second developer · both feeds sort equal times by decreasing ID.');
     for (const server of servers) {
       await request(server, '/notices', issuer.release);
-      const rows = await request(server, '/search/ascending');
-      const found = parseLesson(await request(server, '/lessons/1'));
-      if (!Array.isArray(rows) || rows.length !== 1 || rows[0].version !== 1) throw new Error('No match');
+      const found = await readExact(server, 1, lesson);
       const target = { order: 'mixed', fixedSnapshot: true, uniqueIds: true, nullableTimes: false };
       const input = { lesson: found, target };
       const remote = await request(server, '/analyze', { name: 'recipe.match', input });
@@ -86,16 +94,15 @@ export async function runDrill(io: Terminal, start: (key: KeyObject) => Promise<
     await verifyAbsent(b);
     io.print('B caught up. Both replicas hide version 1. Review the suggested correction.');
     const local = parseLesson({ ...lesson, order: 'mixed' });
-    const next = { ...local, cursor: suggestChange(local).cursor };
+    const next = parseLesson({ ...local, cursor: suggestChange(local).cursor });
     io.print(frameLessonData({ next, proof: replayLesson({ ...next, fixture: 'tie' }) }));
     if (await io.ask('Type mixed to share this correction locally. Enter withdraws instead: ') !== 'mixed') return;
     const fix = issuer.correct(next);
     for (const server of servers) {
       await request(server, '/notices', fix);
-      const found = parseLesson(await request(server, '/lessons/2'));
-      const rows = await request(server, '/search/mixed');
+      const found = await readExact(server, 2, next);
       const check = replayLesson({ ...found, fixture: 'tie' });
-      if (check.actual !== 'BAC' || check.verdict !== 'pass' || !Array.isArray(rows) || rows.length !== 1 || rows[0].version !== 2) {
+      if (check.actual !== 'BAC' || check.verdict !== 'pass') {
         throw new Error('Failed correction');
       }
     }
@@ -105,6 +112,11 @@ export async function runDrill(io: Terminal, start: (key: KeyObject) => Promise<
     try {
       const results = await Promise.allSettled(servers.map(async server => {
         await request(server, '/notices', notice);
+        // Quarantine also hides both reads. Check the terminal transition itself.
+        const status = await request(server, '/status');
+        if (!isDeepStrictEqual(status, { sequence: 4, state: 'withdrawn' })) {
+          throw new Error('Missing withdrawal receipt');
+        }
         await verifyAbsent(server);
       }));
       if (results.some(result => result.status === 'rejected')) throw new Error('Withdrawal uncertain');
