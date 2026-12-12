@@ -29,11 +29,14 @@ Each draft builds on the previous one, starting from main independently of #21�
 
 ### Try the cross-language draft
 
-Inspect the [current changes in draft #31](https://github.com/thepianistdirector/build-commons/pull/31/files) before running them. Use a fresh directory with Git, Node.js 22+, npm and system Python 3.10+ with SQLite on Linux. This checks out the separate **draft branch** for the exercise. Main contains the foundation described in the [README](README.md).
+Inspect the [current changes in draft #31](https://github.com/thepianistdirector/build-commons/pull/31/files) before running them. Use a fresh directory with Git, Node.js 22+, npm and system Python 3.10+ with SQLite on Linux. Fetch the PR by number and compare the detached revision with the draft you inspected before installing dependencies. Once the lesson is on main, omit the fetch and switch steps.
 
 ```bash
-git clone --single-branch --branch round4/transfer https://github.com/thepianistdirector/build-commons.git commons-lesson
+git clone --single-branch https://github.com/thepianistdirector/build-commons.git commons-lesson
 cd commons-lesson
+git fetch origin refs/pull/31/head
+git switch --detach FETCH_HEAD
+git rev-parse HEAD
 npm ci
 npm run build
 npm run lesson
@@ -47,6 +50,10 @@ One person plays both roles. Two separate local processes simulate delayed deliv
 
 At the December 11 audit, main at `72b71c75` passed 39 tests. The four CLI actions are placeholders and MCP exposes descriptors. No end-to-end timing result exists.
 
-The December 12 board check found BC-Q11, BC-Q62 and BC-Q73 claimed and 28 ready. The detector and store drafts predate their claims. The roadmap and story have been synchronized. The 28 unclaimed briefs moved to revision 3. The BC-Q11 starter wave explains the seventh visible group. The 30 other tasks belong to v3. Treat GitHub issues #4–#13 as historical briefs for work now grouped under BC-Q62–65 and BC-Q68. Keep #14 with BC-Q11. Do not start BC-Q78 until BC-Q11 supplies the benchmark tasks, even if the board offers it.
+The December 12 [board check](https://tanduna.com/projects/build-commons) matched all 31 task IDs, titles, goals, paths and acceptance criteria against the [publication map](tanduna/quarter-plan.json) and [briefs](tanduna/quests.json). BC-Q11, BC-Q62 and BC-Q73 remain claimed at revision 2. The detector and store drafts predate their claims. The 28 unclaimed briefs are at revision 3. Their work steps match after accounting for the board label “Example for review” and the local label “Demo check”.
+
+Publication `tpub_535ca03edb2290d8f5d308203c70cdee` holds 30 tasks. BC-Q11 remains in the starter publication, accounting for the seventh visible group. The six local demo headings describe outcomes. Published wave names and claims still govern the board. The live roadmap also distinguishes the draft exercise from shipped work.
+
+Treat GitHub issues #4–#13 as historical briefs for work now grouped under BC-Q62–65 and BC-Q68. Keep #14 with BC-Q11. Do not start BC-Q78 until BC-Q11 supplies the benchmark tasks on main, even if the board offers it.
 
 Use the [six demos](ROADMAP.md), [proposed briefs](tanduna/quests.json) and [live claims](https://tanduna.com/projects/build-commons) together. Recheck the published scope and current main before work. Draft PRs and passing local tests do not establish completion.
