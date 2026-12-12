@@ -53,3 +53,9 @@ it('requires consent for export, rejects extra fields, and keeps optional eviden
   await runExchange(args, yes);
   expect(existsSync(join(out, 'evidence.csv'))).toBe(true);
 });
+
+it('requires an output path before the evidence flag', async () => {
+  const { file } = setup();
+  const confirm = async () => { throw new Error('Unexpected prompt'); };
+  await expect(runExchange(['export', file, '--evidence'], { ...yes, confirm })).rejects.toThrow('Invalid arguments');
+});
