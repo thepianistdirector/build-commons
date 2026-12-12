@@ -34,9 +34,14 @@ function preflight(args, read) {
   const { models } = JSON.parse(readFileSync(join(__dirname, 'review-models.json'), 'utf8'));
   const declared = declaration(pr, models, owner);
   const families = roles.map((role, index) => {
+    if (index === 0 && role === 'external') {
+      requireCheck(declared?.model === 'external' && pr.user.id !== owner,
+        'External author does not match the pull request');
+      return declared.family;
+    }
     const [model, effort, ...rest] = role.split('@');
     const id = family(models, model);
-    requireCheck(!rest.length && id && high(effort), 'Unsupported model or effort');
+    requireCheck(!rest.length && id && model !== 'gemini-4-neon-medium' && high(effort), 'Unsupported model or effort');
     if (index === 0) requireCheck(declared?.model === model && declared.effort === effort,
       'Author declaration does not match the plan');
     return id;

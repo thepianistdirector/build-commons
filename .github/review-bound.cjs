@@ -140,7 +140,7 @@ function outagePair(record, records, binding, id) {
       records.get(last.supplementary).verdict === 'UNVERIFIED') return false;
   // A later objection, revocation or replacement invalidates the receipt.
   for (const [key, row] of records) {
-    if ((key > previous && key !== id) ||
+    if ((key > last.technical && key !== last.supplementary && key !== id) ||
         (row.head_sha === head && key < id && key !== last.technical && key !== last.supplementary))
       return false;
   }
@@ -181,14 +181,22 @@ async function decision(records, binding, compare) {
       fixed = bound && rec.author_effort === author.effort && await correction(rec, records, binding, compare);
       continue;
     }
+    if (rec.kind === 'grouped_review' && rec.verdict === 'RECORDED' &&
+        rec.reviewer_model === undefined && bound) continue;
     const reviewer = family(models, rec.reviewer_model);
-    if (!reviewer || reviewer === author.family) continue;
+    if (!reviewer) {
+      // A current owner objection with no identifiable family invalidates
+      // the accumulated votes. It cannot silently preserve a prior pass.
+      approvals.clear();
+      continue;
+    }
+    if (reviewer === author.family) continue;
     if (!bound) {
       approvals.delete(reviewer);
       continue;
     }
     // A later objection revokes approval even if effort is missing or low.
-    if (rec.verdict !== 'APPROVE' || !high(rec.effort) || rec.author_effort !== author.effort) {
+    if (rec.verdict !== 'APPROVE' || rec.reviewer_model === 'gemini-4-neon-medium' || !high(rec.effort) || rec.author_effort !== author.effort) {
       approvals.delete(reviewer);
     } else approvals.set(reviewer, rec.reviewer_model);
   }
