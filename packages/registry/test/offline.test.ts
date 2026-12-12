@@ -81,3 +81,14 @@ it('distinguishes a reference collision from a partial delivery', async () => {
     .rejects.toThrow('Reference not saved');
   expect(readdirSync(dir)).toEqual([]);
 });
+
+it('reports both confirmed withdrawals when the local bulletin cannot be saved', async () => {
+  const output: string[] = [];
+  const ask = async (text: string) => text.includes('keep') ? 'keep' : text.match(/[a-f0-9]{8}/)?.[0] ?? '';
+  const attempt = runDrill({ ask, print: line => output.push(line) }, startLessonMirror, {
+    async saveReference() {},
+    async saveBulletin() { throw new Error('write failed'); }
+  });
+  await expect(attempt).rejects.toThrow('Bulletin not saved');
+  expect(output.join(' ')).toContain('A and B returned 404');
+});

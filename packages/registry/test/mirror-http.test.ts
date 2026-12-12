@@ -142,3 +142,30 @@ it('reports child exit before readiness instead of waiting for a handshake timeo
   const invalid = { export: () => 'invalid public key' };
   await expect(forkMirror(invalid as never)).rejects.toThrow('Replica exited before readiness');
 }, 8000);
+
+it.each(['quarantined', 'withdrawn'])('rejects a 404 containing a %s lesson', async phase => {
+  const real = globalThis.fetch;
+  const output: string[] = [];
+  let withdrawing = false;
+  const fake = vi.spyOn(globalThis, 'fetch').mockImplementation(async (url, init) => {
+    if (String(url).endsWith('/notices') && JSON.parse(String(init?.body)).event.sequence === 4) {
+      withdrawing = true;
+    }
+    const response = await real(url, init);
+    if (response.status === 404 && String(url).endsWith('/lessons/1') &&
+        withdrawing === (phase === 'withdrawn')) {
+      return Response.json(lesson, { status: 404 });
+    }
+    return response;
+  });
+  try {
+    const attempt = runDrill({
+      print: line => output.push(line),
+      ask: async prompt => prompt.match(/[0-9a-f]{8}/)?.[0] ?? ''
+    }, startLessonMirror);
+    await expect(attempt).rejects.toThrow(phase === 'withdrawn' ? 'Withdrawal uncertain' : 'Expected null lookup');
+    if (phase === 'withdrawn') expect(output.join(' ')).not.toContain('A and B returned 404');
+  } finally {
+    fake.mockRestore();
+  }
+});
