@@ -282,7 +282,7 @@ function archived(fixed = false) {
       '3': { opus: '5'.repeat(64), astra: '6'.repeat(64) }
     } : { '3': { opus: '2'.repeat(64), astra: '3'.repeat(64) } },
     pulls: {
-      '1': { round: 3, opus: 'APPROVE', astra: fixed ? 'FINDINGS' : 'CLEAR', reviewed: fixed ? history[2] : head, base: mergeBase, digest: (fixed ? 'e' : '1').repeat(64) }
+      '1': { candidate: head, round: 3, opus: 'APPROVE', astra: fixed ? 'FINDINGS' : 'CLEAR', reviewed: fixed ? history[2] : head, base: mergeBase, digest: (fixed ? 'e' : '1').repeat(64) }
     }
   } });
 }
@@ -342,6 +342,10 @@ it('binds a final correction to all rounds, the direct parent and independent ev
   expect(await check(built(astra), roles, {}, archived(true), { records })).toBe('failure');
   Object.assign(records[4]!, { verdict: 'APPROVE', findings: [] });
   expect(await check(built(astra), roles, {}, archived(true), { records, verifiedRun: true })).toBe('success');
+  const other = JSON.parse(archived(true));
+  other.groupedReviews.pulls['1'].candidate = base;
+  expect(await check(built(astra), roles, {}, JSON.stringify(other),
+    { records, verifiedRun: true })).toBe('failure');
   for (const options of [{ verifiedRun: false }, { verifiedRun: true, wrongParent: true },
     { verifiedRun: true, edited: 2 }]) {
     expect(await check(built(astra), roles, {}, archived(true), { records, ...options })).toBe('failure');
@@ -352,4 +356,13 @@ it('binds a final correction to all rounds, the direct parent and independent ev
     const bad = { ...records, [i]: { ...records[i], ...change } };
     expect(await check(built(astra), roles, {}, archived(true), { records: bad, verifiedRun: true })).toBe('failure');
   }
+});
+
+it('revokes earlier votes when the latest owner record is malformed', async () => {
+  for (const broken of ['null', '{', '{}']) {
+    expect(await check(built(astra), [opus, neon, opus], {}, policy,
+      { raw: { 2: broken } })).toBe('failure');
+  }
+  expect(await check(built(astra), [opus, neon, opus], {}, policy,
+    { records: { 2: { verdict: 'CHANGES', round: 0 } } })).toBe('failure');
 });
