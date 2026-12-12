@@ -23,7 +23,7 @@ const built = (model: string, effort = 'high') => `Built-by: ${model}\nBuilt-by-
 async function check(body: string, reviewers: string[], overrides = {}, basePolicy = policy, options: {
   raw?: Record<number, string>; untrusted?: number; run?: boolean; changed?: boolean;
   description?: RegExp; target?: string; unrelated?: boolean; staleHistory?: boolean;
-  closedAfter?: boolean; duplicate?: boolean;
+  verifiedRun?: boolean; wrongParent?: boolean; edited?: number; closedAfter?: boolean; duplicate?: boolean;
   state?: 'open' | 'closed'; merged?: boolean; branchPolicy?: string; records?: Record<number, object>;
 } = {}) {
   const user = { login: 'fixture', id: 42 };
@@ -36,10 +36,12 @@ async function check(body: string, reviewers: string[], overrides = {}, basePoli
       pr_body_sha256: createHash('sha256').update(body.trim()).digest('hex'),
       ...(id === 0 ? overrides : {}), ...options.records?.[id]
     };
-    return { id: id + 1, user: id === options.untrusted ? { ...user, id: 99 } : user, body: '<!-- review-bound v1 -->\n```json\n' + (options.raw?.[id] ?? JSON.stringify(record)) + '\n```' };
+    return { id: id + 1, created_at: '2026-12-11T11:00:00Z',
+      updated_at: options.edited === id ? '2026-12-11T12:00:00Z' : '2026-12-11T11:00:00Z', user: id === options.untrusted ? { ...user, id: 99 } : user, body: '<!-- review-bound v1 -->\n```json\n' + (options.raw?.[id] ?? JSON.stringify(record)) + '\n```' };
   });
   const statuses: unknown[] = [];
   const repos = {
+    getCommit() { return { data: { sha: head, parents: [{ sha: options.wrongParent ? base : history[2] }] } }; },
     getBranch({ branch }: { branch: string }) {
       return { data: { commit: { sha: branch === 'main' ? trusted : base } } };
     },
@@ -88,7 +90,11 @@ async function check(body: string, reviewers: string[], overrides = {}, basePoli
       payload: { repository: { default_branch: 'main', owner: user },
         workflow_run: { event: 'pull_request', head_sha: options.unrelated ? base : head },
         issue: { number: 1, pull_request: {} } } },
-    github: { rest: { repos, pulls, issues }, paginate: (endpoint: unknown) =>
+    github: { rest: { repos, pulls, issues, actions: {
+      getWorkflowRun: () => ({ data: { id: 123, path: '.github/workflows/ci.yml', head_sha: head,
+        event: 'pull_request', status: 'completed', conclusion: options.verifiedRun ? 'success' : 'failure',
+        head_repository: { full_name: 'fixture/fixture' }, pull_requests: [{ number: 1 }] } })
+    } }, paginate: (endpoint: unknown) =>
       endpoint === pulls.list ? (options.duplicate ? [pr, { ...pr, number: 2 }] : [pr]) : comments }
   });
   if (options.state === 'closed' || options.unrelated || options.closedAfter) {
@@ -262,5 +268,70 @@ it('requires a concrete regression and supporting observations for every correct
     delete fixes[0]![field];
     expect(await check(built(astra), [opus, astra, opus, astra, opus, astra, astra, opus, neon],
       {}, policy, { records })).toBe('failure');
+  }
+});
+
+// A prior grouped inspection is usable only with a separately bound, immutable
+// owner record. A summary in the description or one same-family vote never counts.
+const groupRoles = [opus, astra, astra];
+function outageRecords(): Record<number, Record<string, unknown>> {
+  const common = { findings: [], round: 3, evidence_sha256: '1'.repeat(64) };
+  return {
+    0: { ...common, verdict: 'APPROVE', review_id: '2'.repeat(64) },
+    1: { ...common, verdict: 'CLEAR', review_id: '3'.repeat(64) },
+    2: { kind: 'grouped_review', round: 3, reviewer_model: undefined, verdict: 'RECORDED',
+      evidence_sha256: common.evidence_sha256, technical: 1, supplementary: 2,
+      quota_evidence_sha256: '4'.repeat(64), mode: 'neon-quota-outage',
+      target_sha: trusted, pull_number: 1, repo: 'fixture/fixture' }
+  };
+}
+
+it('recognizes a verified outage record without counting an Astra self-approval', async () => {
+  const records = outageRecords();
+  expect(await check(built(astra), groupRoles, {}, policy, { records })).toBe('success');
+  for (const [i, patch] of [
+    [0, { verdict: 'CHANGES' }], [0, { reviewer_model: astra }], [0, { findings: ['missing'] }],
+    [0, { reviewer_model: previous }], [1, { effort: 'medium' }], [1, { verdict: 'APPROVE' }],
+    [1, { review_id: '2'.repeat(64) }], [1, { verdict: 'UNVERIFIED' }], [1, { base_sha: head }],
+    [1, { head_sha: base }], [2, { mode: 'ordinary' }], [2, { quota_evidence_sha256: undefined }],
+    [2, { pull_number: 2 }], [2, { repo: 'fixture/another' }], [2, { target_sha: base }],
+    [2, { evidence_sha256: '9'.repeat(64) }], [2, { supplementary: 1 }]
+  ] as const) {
+    const changed = outageRecords();
+    Object.assign(changed[i]!, patch);
+    expect(await check(built(astra), groupRoles, {}, policy, { records: changed })).toBe('failure');
+  }
+  for (const untrusted of [0, 1, 2]) {
+    expect(await check(built(astra), groupRoles, {}, policy, { records, untrusted })).toBe('failure');
+  }
+  for (const [role, verdict] of [[opus, 'CHANGES'], [astra, 'FINDINGS'], [neon, 'CHANGES']] as const) {
+    expect(await check(built(astra), [...groupRoles, role], {}, policy, {
+      records: { ...records, 3: { verdict } }
+    })).toBe('failure');
+  }
+});
+
+it('binds a final correction to all rounds, the direct parent and independent evidence', async () => {
+  const roles = [opus, astra, opus, astra, opus, astra, astra];
+  const records = correction();
+  for (let i = 0; i < 6; i++) records[i]!.review_id = String(i+1).repeat(64);
+  Object.assign(records[6]!, {
+    kind: 'builder_correction', mode: 'neon-quota-outage', quota_evidence_sha256: '7'.repeat(64),
+    target_sha: trusted, pull_number: 1, repo: 'fixture/fixture', reviewed_parent: history[2],
+    checks: 'npm test', check_run_id: 123
+  });
+  // The final independent review must actually authorize the reviewed revision.
+  expect(await check(built(astra), roles, {}, policy, { records })).toBe('failure');
+  Object.assign(records[4]!, { verdict: 'APPROVE', findings: [] });
+  expect(await check(built(astra), roles, {}, policy, { records, verifiedRun: true })).toBe('success');
+  for (const options of [{ verifiedRun: false }, { verifiedRun: true, wrongParent: true },
+    { verifiedRun: true, edited: 2 }]) {
+    expect(await check(built(astra), roles, {}, policy, { records, ...options })).toBe('failure');
+  }
+  for (const [i, change] of [[2,{ review_id: records[0]!.review_id }],
+    [3,{ reviewer_model: neon }], [4,{ verdict: 'NEEDS_EVIDENCE' }],
+    [6,{ reviewed_parent: base }], [6,{ quota_evidence_sha256: '' }]] as const) {
+    const bad = { ...records, [i]: { ...records[i], ...change } };
+    expect(await check(built(astra), roles, {}, policy, { records: bad, verifiedRun: true })).toBe('failure');
   }
 });
