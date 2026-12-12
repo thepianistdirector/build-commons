@@ -1,0 +1,14 @@
+{
+  "lesson": {
+    "format": "commons.pagination/1",
+    "fixture": "distinct",
+    "order": "ascending",
+    "cursor": "pair"
+  },
+  "target": {
+    "order": "mixed",
+    "fixedSnapshot": true,
+    "uniqueIds": true,
+    "nullableTimes": false
+  }
+}
