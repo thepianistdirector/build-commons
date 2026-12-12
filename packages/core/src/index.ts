@@ -24,3 +24,4 @@ export type {
 export type { Detector, DetectorFinding } from './detectors/types.js';
 export * from './lessons/replay.js';
 export * from './lessons/exchange.js';
+export * from './lessons/operations.js';

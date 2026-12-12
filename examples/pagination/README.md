@@ -43,3 +43,20 @@ python3 -I examples/pagination/replay.py < "$out/adapted/lesson.json"
 Export shows the exact files. Omit `--evidence` to leave out the CSV. Enter the code to save or press Enter to cancel. Nothing is uploaded. The JSON selects synthetic examples only. Markdown and CSV describe one snapshot and may be stale after a manual edit.
 
 Suggest writes a new local proposal using the order rule. An agent can return the same two fields, the base digest and a cursor. Review refuses stale proposals, displays the proposed change against a tied sample, and never applies an incompatible cursor. Edit the source and regenerate the proposal to recover. Review needs a terminal and creates a fresh directory, leaving the original as the rollback copy. Use only a private, trusted directory. If a write is interrupted, retry in a new directory.
+
+## Have an agent challenge a match
+
+```bash
+node packages/cli/dist/analyze.js recipe.match < examples/pagination/request.json
+python3 -I examples/pagination/agent-check.py
+```
+
+The second command is a real stdio client exercising four read-only tools, with no model invocation. For a compatible MCP client use Node with the absolute path to `packages/mcp-server/dist/lesson-tools.js` as its argument. This standalone server handles the lesson only. No configuration is changed. Its CLI and callable TypeScript API (`lessonOperation(name, input)` in `@build-commons/core`) use the same decisions.
+
+Try this instruction with an already authorized client using only the synthetic request.
+
+> Inspect request.json. Call recipe.match with its lesson and target. If you lack a fact, ask instead of guessing. Stop on abstain. For adapt, call counterexample.trace on the returned local lesson. Compare the candidate with the suggested cursor via adaptation.diff and check example.replay on the tie. Return only the proposal JSON for human review. Do not run commands or edit files.
+
+Here the distinct sample hides a missing A. The target sorts equal times by decreasing ID, so the old cursor returns BC instead of BAC. The proposal is bound to the **local** target, including its fixture. Review against that target using the exchange command. A digest for the source stack must fail. A changing snapshot, nullable time or nonunique ID requires a different lesson.
+
+Analysis is a local rule check. An attached agent can interpret the evidence and propose a diff. No client sign-in is shared, no provider is called and no hosted model entitlement is assumed. Passing these checks does not confer permission to write.
