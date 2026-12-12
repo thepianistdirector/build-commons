@@ -1,0 +1,60 @@
+import { mkdtempSync, readdirSync, readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { expect, it } from 'vitest';
+import { generateDeletionToken, hashDeletionToken } from '../src/index.js';
+import { issueLesson } from '../src/lesson-mirror.js';
+import { createReference, checkOffline, writeArchive } from '../src/offline.js';
+import { runDrill } from '../src/drill.js';
+import { startLessonMirror } from '../src/mirror-http.js';
+
+const source = { format: 'commons.pagination/1', order: 'ascending', cursor: 'pair', fixture: 'distinct' };
+
+function session() {
+  const key = generateDeletionToken();
+  const issuer = issueLesson(source, key);
+  const reference = createReference(issuer);
+  const bulletin = { challenge: issuer.challenge('mixed'), withdrawal: issuer.withdraw(key) };
+  return { key, reference, bulletin };
+}
+
+it('a kept reference can learn about a counterexample without contacting anyone', () => {
+  const { key, reference, bulletin } = session();
+  expect(checkOffline(reference)).toEqual({ status: 'unknown' });
+  expect(checkOffline(reference, bulletin)).toMatchObject({
+    status: 'withdrawn', proof: { actual: 'BC', expected: 'BAC' }
+  });
+  const bytes = JSON.stringify({ reference, bulletin });
+  expect(bytes).not.toContain(key);
+  expect(bytes).not.toContain(hashDeletionToken(key));
+  expect(JSON.stringify(bulletin)).not.toContain('lesson');
+});
+
+it('a challenge alone cannot claim freshness and a signed withdrawal takes priority', () => {
+  const { reference, bulletin } = session();
+  const other = session();
+  expect(checkOffline(reference, { challenge: bulletin.challenge })).toMatchObject({ status: 'disputed' });
+  expect(checkOffline(reference, { withdrawal: bulletin.withdrawal, challenge: other.bulletin.challenge }))
+    .toEqual({ status: 'withdrawn' });
+  expect(checkOffline(reference, other.bulletin)).toEqual({ status: 'unknown' });
+  expect(checkOffline(reference, { withdrawal: bulletin.challenge })).toEqual({ status: 'unknown' });
+  expect(() => checkOffline({ ...reference, release: other.reference.release }, bulletin)).toThrow();
+});
+
+it('only writes the local reference after separate consent, preserving any earlier export', async () => {
+  const root = mkdtempSync(join(tmpdir(), 'offline-'));
+  const dir = join(root, 'kept');
+  const ask = async (text: string) => text.match(/[a-f0-9]{8}/)?.[0] ?? '';
+  await runDrill({ ask, print() {} }, startLessonMirror, writeArchive(dir));
+  expect(readdirSync(root)).toEqual([]);
+  await runDrill({
+    ask: async prompt => prompt.includes('keep') ? 'keep' : ask(prompt),
+    print() {}
+  }, startLessonMirror, writeArchive(dir));
+  expect(readdirSync(dir).sort()).toEqual(['bulletin.json', 'reference.json']);
+  const read = (file: string) => JSON.parse(readFileSync(join(dir, file), 'utf8'));
+  const reference = read('reference.json');
+  expect(checkOffline(reference, read('bulletin.json'))).toMatchObject({ status: 'withdrawn' });
+  await expect(writeArchive(dir).saveReference(reference)).rejects.toThrow();
+  expect(read('reference.json')).toEqual(reference);
+});

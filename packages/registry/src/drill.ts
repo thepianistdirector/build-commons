@@ -5,6 +5,7 @@ import { frameLessonData, lessonOperation, parseLesson, replayLesson, suggestCha
 import { generateDeletionToken } from './index.js';
 import { issueLesson } from './lesson-mirror.js';
 import type { LocalMirror } from './mirror-http.js';
+import { createReference, writeArchive } from './offline.js';
 import { forkMirror } from './mirror-process.js';
 
 interface Terminal {
@@ -30,7 +31,11 @@ async function verifyAbsent(server: LocalMirror) {
   }
 }
 
-export async function runDrill(io: Terminal, start: (key: KeyObject) => Promise<LocalMirror>) {
+export async function runDrill(
+  io: Terminal,
+  start: (key: KeyObject) => Promise<LocalMirror>,
+  archive?: ReturnType<typeof writeArchive>
+) {
   const source = { format: 'commons.pagination/1', fixture: 'distinct', order: 'ascending', cursor: 'pair' };
   let rejected = false;
   try {
@@ -51,6 +56,12 @@ export async function runDrill(io: Terminal, start: (key: KeyObject) => Promise<
 
   const key = generateDeletionToken();
   const issuer = issueLesson(lesson, key);
+  let kept = false;
+  let challenge: ReturnType<typeof issuer.challenge> | undefined;
+  if (archive && await io.ask('Type keep to retain this lesson, public verification key and signed notices after withdrawal. Enter skips: ') === 'keep') {
+    await archive.saveReference(createReference(issuer));
+    kept = true;
+  }
   const servers: LocalMirror[] = [];
   try {
     const a = await start(issuer.publicKey);
@@ -76,7 +87,7 @@ export async function runDrill(io: Terminal, start: (key: KeyObject) => Promise<
       io.print(frameLessonData({ found, proof: result.proof }));
     }
     io.print('Reject the transfer · BC instead of BAC. B offline for this delivery (simulated).');
-    const challenge = issuer.challenge('mixed');
+    challenge = issuer.challenge('mixed');
     await request(a, '/notices', challenge);
     await verifyAbsent(a);
     // Hold B back deliberately. A stale replica cannot establish fresh status.
@@ -107,6 +118,7 @@ export async function runDrill(io: Terminal, start: (key: KeyObject) => Promise<
         await request(server, '/notices', notice);
         await verifyAbsent(server);
       }));
+      if (kept) await archive?.saveBulletin(challenge, notice);
       if (results.some(result => result.status === 'rejected')) throw new Error('Withdrawal uncertain');
       if (servers.length === 2) {
         io.print('A and B returned 404 for both versions and empty searches. Other offline copies remain unknown.');
@@ -119,9 +131,12 @@ export async function runDrill(io: Terminal, start: (key: KeyObject) => Promise<
 
 async function main() {
   if (!process.stdin.isTTY || !process.stdout.isTTY) throw new Error('Terminal required');
+  const args = process.argv.slice(2);
+  if (args.length && (args.length !== 2 || args[0] !== '--offline' || !args[1])) throw new Error();
+  const archive = args[1] ? writeArchive(args[1]) : undefined;
   const tty = createInterface({ input: process.stdin, output: process.stdout, historySize: 0 });
   try {
-    await runDrill({ print: line => console.log(line), ask: prompt => tty.question(prompt) }, forkMirror);
+    await runDrill({ print: line => console.log(line), ask: prompt => tty.question(prompt) }, forkMirror, archive);
   } finally {
     tty.close();
   }

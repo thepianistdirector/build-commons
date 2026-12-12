@@ -9,7 +9,7 @@ type Event =
   | { sequence: 3; kind: 'correct'; lesson: Lesson }
   | { sequence: 4; kind: 'withdraw' };
 
-interface Notice {
+export interface Notice {
   event: Event;
   signature: string;
 }
