@@ -8,6 +8,7 @@ on:
     types: [created, edited, deleted]
 
 permissions:
+  actions: read
   contents: read
   pull-requests: read
   statuses: write

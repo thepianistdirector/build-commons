@@ -5,5 +5,84 @@
     "gemini-4-neon": "google",
     "gemini-4-neon-high": "google",
     "gemini-4-neon-medium": "google"
+  },
+  "historicalModels": {
+    "gpt-6.2-astra": "openai"
+  },
+  "groupedReviews": {
+    "repository": "thepianistdirector/build-commons",
+    "pulls": {
+      "21": {
+        "reviewed": "1a42bc946cfdcb88df251bd406d49e8bd39042c0",
+        "base": "72b71c7562ff1ca777ac76b18be9bc5e70ef5b12",
+        "digest": "58a2accdfc58582c125a010d62cf802555e4bf0372ed54c1cb5e3b6ebf150bf5",
+        "astra": "FINDINGS",
+        "opus": "APPROVE",
+        "round": 3
+      },
+      "22": {
+        "reviewed": "b7c6ee7b1636434a94ac95ce3225e5585f2acafc",
+        "base": "72b71c7562ff1ca777ac76b18be9bc5e70ef5b12",
+        "digest": "449d575b188ed07c5de72e87afec2b294e8903fbaa39a20aeff00ac6b18ae05b",
+        "astra": "CLEAR",
+        "opus": "APPROVE",
+        "round": 3
+      },
+      "24": {
+        "reviewed": "c6efc1a6079fdac13e8f2dcd2559002a01946d26",
+        "base": "72b71c7562ff1ca777ac76b18be9bc5e70ef5b12",
+        "digest": "fb2d1ae762d9a7d4302684fae595ca6d3a5e55d3bafa1c3e2e3c547a0d5c7c24",
+        "astra": "CLEAR",
+        "opus": "APPROVE",
+        "round": 3
+      },
+      "25": {
+        "reviewed": "dda1bbb5f8e5d79c48fa213629569a06791e67b9",
+        "base": "c6efc1a6079fdac13e8f2dcd2559002a01946d26",
+        "digest": "c3feeadaa8fa0bde6957c2e39034023c3f7ecd12fcd2f01e1646ae0e2d989cd4",
+        "astra": "CLEAR",
+        "opus": "APPROVE",
+        "round": 3
+      },
+      "26": {
+        "reviewed": "978d41c5525a23b20058ca1928617278e905aacf",
+        "base": "dda1bbb5f8e5d79c48fa213629569a06791e67b9",
+        "digest": "f49069861ae481269bc19b099b566321f73f1b2b95424c939f24764f7cb58de5",
+        "astra": "CLEAR",
+        "opus": "APPROVE",
+        "round": 3
+      },
+      "27": {
+        "reviewed": "a01fae5b379f77a9738878ede606d1bdece953a7",
+        "base": "978d41c5525a23b20058ca1928617278e905aacf",
+        "digest": "903d66f1a569f4c999e774b532b472dce1ccd4287fd23ee5fa3fd14a3cedf47b",
+        "astra": "CLEAR",
+        "opus": "APPROVE",
+        "round": 3
+      },
+      "28": {
+        "reviewed": "07b7159fc548fa6685620d19999755254c10f13e",
+        "base": "a01fae5b379f77a9738878ede606d1bdece953a7",
+        "digest": "a5877b27b39c75fccf549bd0b50098d238034ee97f90cf53aa6b74a1fe0c7137",
+        "astra": "FINDINGS",
+        "opus": "APPROVE",
+        "round": 3
+      }
+    },
+    "sources": {
+      "1": {
+        "opus": "8cb349b896c3e353e0e9fce3f16e32ac418ac0629fcfa83da24656ad67a96954",
+        "astra": "9f21a39993cf92c02b4938a877bf266a33dcf968c7a7498e68ee2ff95ac5685d"
+      },
+      "2": {
+        "opus": "8aa3abc4a077d0521e322c7c60466d860f091104111ba003c141995a30a323ad",
+        "astra": "3002db5650e2ffa2e50cf0531608adb1f65c780eb15f63a93148b3ffe840f2a9"
+      },
+      "3": {
+        "opus": "ec12f0fd2c99b12751831ed15efddaf6fc6684615cbe44e3ff339ea3caa4070c",
+        "astra": "ea623571355044f47cb9c2284f0b33f0312b1ce14d1071b417014ccce77a299e"
+      }
+    },
+    "quotaEvidence": "318b494cddb735abd7b139f60b50ae4f143233beec88ee5442ec89c7924f4ab1"
   }
 }

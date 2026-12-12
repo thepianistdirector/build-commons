@@ -273,6 +273,19 @@ it('requires a concrete regression and supporting observations for every correct
 
 // A prior grouped inspection is usable only with a separately bound, immutable
 // owner record. A summary in the description or one same-family vote never counts.
+function archived(fixed = false) {
+  return JSON.stringify({ ...JSON.parse(policy), groupedReviews: {
+    repository: 'fixture/fixture', quotaEvidence: (fixed ? '7' : '4').repeat(64),
+    sources: fixed ? {
+      '1': { opus: '1'.repeat(64), astra: '2'.repeat(64) },
+      '2': { opus: '3'.repeat(64), astra: '4'.repeat(64) },
+      '3': { opus: '5'.repeat(64), astra: '6'.repeat(64) }
+    } : { '3': { opus: '2'.repeat(64), astra: '3'.repeat(64) } },
+    pulls: {
+      '1': { round: 3, opus: 'APPROVE', astra: fixed ? 'FINDINGS' : 'CLEAR', reviewed: fixed ? history[2] : head, base: mergeBase, digest: (fixed ? 'e' : '1').repeat(64) }
+    }
+  } });
+}
 const groupRoles = [opus, astra, astra];
 function outageRecords(): Record<number, Record<string, unknown>> {
   const common = { findings: [], round: 3, evidence_sha256: '1'.repeat(64) };
@@ -288,7 +301,9 @@ function outageRecords(): Record<number, Record<string, unknown>> {
 
 it('recognizes a verified outage record without counting an Astra self-approval', async () => {
   const records = outageRecords();
-  expect(await check(built(astra), groupRoles, {}, policy, { records })).toBe('success');
+  expect(await check(built(astra), groupRoles, {}, policy, { records })).toBe('failure');
+  expect(await check(built(astra), groupRoles, {}, archived(), { records, edited: 0 })).toBe('failure');
+  expect(await check(built(astra), groupRoles, {}, archived(), { records })).toBe('success');
   for (const [i, patch] of [
     [0, { verdict: 'CHANGES' }], [0, { reviewer_model: astra }], [0, { findings: ['missing'] }],
     [0, { reviewer_model: previous }], [1, { effort: 'medium' }], [1, { verdict: 'APPROVE' }],
@@ -299,13 +314,13 @@ it('recognizes a verified outage record without counting an Astra self-approval'
   ] as const) {
     const changed = outageRecords();
     Object.assign(changed[i]!, patch);
-    expect(await check(built(astra), groupRoles, {}, policy, { records: changed })).toBe('failure');
+    expect(await check(built(astra), groupRoles, {}, archived(), { records: changed })).toBe('failure');
   }
   for (const untrusted of [0, 1, 2]) {
-    expect(await check(built(astra), groupRoles, {}, policy, { records, untrusted })).toBe('failure');
+    expect(await check(built(astra), groupRoles, {}, archived(), { records, untrusted })).toBe('failure');
   }
   for (const [role, verdict] of [[opus, 'CHANGES'], [astra, 'FINDINGS'], [neon, 'CHANGES']] as const) {
-    expect(await check(built(astra), [...groupRoles, role], {}, policy, {
+    expect(await check(built(astra), [...groupRoles, role], {}, archived(), {
       records: { ...records, 3: { verdict } }
     })).toBe('failure');
   }
@@ -321,17 +336,17 @@ it('binds a final correction to all rounds, the direct parent and independent ev
     checks: 'npm test', check_run_id: 123
   });
   // The final independent review must actually authorize the reviewed revision.
-  expect(await check(built(astra), roles, {}, policy, { records })).toBe('failure');
+  expect(await check(built(astra), roles, {}, archived(true), { records })).toBe('failure');
   Object.assign(records[4]!, { verdict: 'APPROVE', findings: [] });
-  expect(await check(built(astra), roles, {}, policy, { records, verifiedRun: true })).toBe('success');
+  expect(await check(built(astra), roles, {}, archived(true), { records, verifiedRun: true })).toBe('success');
   for (const options of [{ verifiedRun: false }, { verifiedRun: true, wrongParent: true },
     { verifiedRun: true, edited: 2 }]) {
-    expect(await check(built(astra), roles, {}, policy, { records, ...options })).toBe('failure');
+    expect(await check(built(astra), roles, {}, archived(true), { records, ...options })).toBe('failure');
   }
   for (const [i, change] of [[2,{ review_id: records[0]!.review_id }],
     [3,{ reviewer_model: neon }], [4,{ verdict: 'NEEDS_EVIDENCE' }],
     [6,{ reviewed_parent: base }], [6,{ quota_evidence_sha256: '' }]] as const) {
     const bad = { ...records, [i]: { ...records[i], ...change } };
-    expect(await check(built(astra), roles, {}, policy, { records: bad, verifiedRun: true })).toBe('failure');
+    expect(await check(built(astra), roles, {}, archived(true), { records: bad, verifiedRun: true })).toBe('failure');
   }
 });

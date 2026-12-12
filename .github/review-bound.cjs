@@ -6,6 +6,8 @@ const digest = value => typeof value === 'string' && /^[0-9a-f]{64}$/.test(value
 const sha = value => typeof value === 'string' && /^[0-9a-f]{40}$/.test(value);
 const text = value => typeof value === 'string' && value.trim().length > 0;
 const high = effort => effort === 'high' || effort === 'xhigh';
+const astra = 'gpt-6.3-astra';
+const opus = 'claude-opus-5-5';
 const marker = '<!-- review-bound v1 -->';
 const family = (models, id) => typeof id === 'string' && Object.hasOwn(models, id) &&
   text(models[id]) ? models[id] : undefined;
@@ -33,12 +35,16 @@ function ownerRecords(comments, owner) {
     if (comment.user?.id !== owner.id || comment.user.login?.toLowerCase() !== owner.login.toLowerCase()) continue;
     const body = comment.body?.trimStart();
     if (!body?.startsWith(marker)) continue;
+    if (!Number.isSafeInteger(comment.id) || result.has(comment.id) ||
+        !text(comment.created_at) || comment.created_at !== comment.updated_at)
+      throw new Error('Expected distinct, unedited owner records');
     const blocks = [...body.matchAll(/```json\s*([\s\S]*?)```/g)];
-    if (blocks.length !== 1) continue;
+    if (blocks.length !== 1) throw new Error('Ambiguous review evidence');
     try {
       const entry = JSON.parse(blocks[0][1]);
-      if (entry && typeof entry === 'object' && !Array.isArray(entry)) result.set(comment.id, entry);
-    } catch { /* Invalid JSON grants no authority. */ }
+      if (!entry || typeof entry !== 'object' || Array.isArray(entry)) throw new Error();
+      result.set(comment.id, entry);
+    } catch { throw new Error('Invalid owner review record'); }
   }
   return result;
 }
@@ -82,6 +88,76 @@ async function correction(record, records, binding, compare) {
   return findings.size === 0;
 }
 
+// An outage is a positive owner attestation, never inferred from missing
+// reviews. The two referenced comments remain independent evidence objects.
+// This path covers Astra-authored work in the approved historical campaign.
+function outagePair(record, records, binding, id) {
+  const { author, head, target, base, number, project, models } = binding;
+  if (record.mode !== 'neon-quota-outage' || record.repo !== project ||
+      record.pull_number !== number || record.target_sha !== target ||
+      record.head_sha !== head || record.base_sha !== base ||
+      record.pr_body_sha256 !== author.body || record.author_model !== author.model ||
+      author.model !== astra || !high(author.effort) || record.author_effort !== author.effort ||
+      family(models, opus) !== 'anthropic' || family(models, astra) !== 'openai' ||
+      record.reviewer_model !== undefined || !digest(record.quota_evidence_sha256) ||
+      !digest(record.evidence_sha256) || record.quota_evidence_sha256 === record.evidence_sha256 ||
+      !Number.isInteger(record.round) || record.round < 1 || record.round > 3) return false;
+  const fixed = record.kind === 'builder_correction' && record.verdict === 'BUILDER_FIXED';
+  if (!fixed && (record.kind !== 'grouped_review' || record.verdict !== 'RECORDED')) return false;
+  const steps = fixed ? record.rounds : [record];
+  if (!Array.isArray(steps) || steps.length !== (fixed ? 3 : 1)) return false;
+  const archive = binding.archive;
+  const pinned = archive?.pulls?.[number];
+  if (archive?.repository !== project || !pinned || pinned.digest !== record.evidence_sha256 ||
+      archive.quotaEvidence !== record.quota_evidence_sha256 || pinned.round !== record.round ||
+      pinned.reviewed !== steps.at(-1)?.head_sha || pinned.base !== steps.at(-1)?.base_sha) return false;
+  const sources = new Set();
+  let previous = 0;
+  for (const step of steps) {
+    for (const [ref, model] of [[step.technical, opus], [step.supplementary, astra]]) {
+      const row = records.get(ref);
+      const expected = archive.sources?.[step.round]?.[model === opus ? 'opus' : 'astra'];
+      if (!Number.isSafeInteger(ref) || ref <= previous || ref >= id || !row ||
+          row.reviewer_model !== model || !high(row.effort) ||
+          !digest(row.review_id) || row.review_id !== expected || sources.has(row.review_id) ||
+          row.author_model !== author.model || row.author_effort !== author.effort ||
+          row.round !== step.round || row.base_sha !== step.base_sha ||
+          row.head_sha !== step.head_sha || !Array.isArray(row.findings)) return false;
+      if (!fixed && (row.pr_body_sha256 !== author.body || row.evidence_sha256 !== record.evidence_sha256 ||
+          row.findings.length || row.verdict !== (model === opus ? 'APPROVE' : 'CLEAR'))) return false;
+      sources.add(row.review_id);
+      previous = ref;
+    }
+  }
+  const last = steps.at(-1);
+  if (records.get(last.technical).verdict !== pinned.opus ||
+      records.get(last.supplementary).verdict !== pinned.astra ||
+      records.get(last.technical).verdict !== 'APPROVE' ||
+      records.get(last.technical).findings.length ||
+      records.get(last.supplementary).verdict === 'UNVERIFIED') return false;
+  // A later objection, revocation or replacement invalidates the receipt.
+  for (const [key, row] of records) {
+    if ((key > previous && key !== id) ||
+        (row.head_sha === head && key < id && key !== last.technical && key !== last.supplementary))
+      return false;
+  }
+  return true;
+}
+
+async function verifiedFix(record, binding) {
+  if (!text(record.checks) || !Number.isSafeInteger(record.check_run_id) || record.check_run_id <= 0 ||
+      record.reviewed_parent !== record.rounds[2].head_sha) return false;
+  const { repo, github, head, number, project } = binding;
+  const { data: commit } = await github.rest.repos.getCommit({ ...repo, ref: head });
+  if (commit.sha !== head || commit.parents.length !== 1 || commit.parents[0].sha !== record.reviewed_parent)
+    return false;
+  const { data: run } = await github.rest.actions.getWorkflowRun({ ...repo, run_id: record.check_run_id });
+  return run.id === record.check_run_id && run.event === 'pull_request' &&
+    run.path === '.github/workflows/ci.yml' && run.head_sha === head &&
+    run.head_repository?.full_name === project && run.status === 'completed' &&
+    run.conclusion === 'success' && run.pull_requests.some(p => p.number === number);
+}
+
 async function decision(records, binding, compare) {
   const { author, head, base, models } = binding;
   const approvals = new Map();
@@ -107,6 +183,15 @@ async function decision(records, binding, compare) {
   }
   if (fixed === false) return [false, 'Incomplete BUILDER_FIXED record'];
   const prefix = fixed ? 'BUILDER_FIXED recorded. ' : '';
+  if (approvals.size < 2) {
+    const [id, last] = [...records].at(-1) || [];
+    if (last && outagePair(last, records, binding, id)) {
+      if (fixed === undefined && last.kind === 'grouped_review' && approvals.get('anthropic') === opus)
+        return [true, 'Owner-attested outage: independent Opus approval and supplemental Astra audit'];
+      if (fixed && last.kind === 'builder_correction' && await verifiedFix(last, binding))
+        return [true, 'BUILDER_FIXED verified against reviewed parent and CI during documented outage'];
+    }
+  }
   if (approvals.size < 2) return [false, prefix + 'Need two independent cross-family approvals on this head'];
   return [true, prefix + 'Approved by ' + [...approvals.values()].join(' + ')];
 }
@@ -156,12 +241,14 @@ async function verify({ github, context, core }) {
     const base = (await compare(target, head)).merge_base_commit?.sha;
     if (!sha(base)) throw new Error('Missing merge base');
     const { data } = await repos.getContent({ ...repo, path: '.github/review-models.json', ref: trusted });
-    const models = JSON.parse(Buffer.from(data.content, 'base64').toString('utf8')).models;
+    const { models, groupedReviews: archive } = JSON.parse(Buffer.from(data.content, 'base64').toString('utf8'));
     const author = declaration(pr, models, owner.id);
     if (!author) message = 'Missing or unsupported author identity or effort';
     else {
       records = await readRecords();
-      [pass, message] = await decision(records, { author, head, base, target, models }, compare);
+      [pass, message] = await decision(records, {
+        author, head, base, target, models, archive, github, repo, number, project: repo.owner + '/' + repo.repo
+      }, compare);
     }
     if (pass) {
       const candidates = (await open()).filter(p => p.head.sha === head);
