@@ -8,43 +8,43 @@
   "waves": [
     {
       "id": "W1",
-      "name": "Find the detail that would identify the author",
-      "outcome": "Show exact spans for a synthetic email and author line. Compare them with a public import. Load a synthetic draft, check log privacy and score a pagination request against a tiny corpus. Freeze 20 tasks for later comparison.",
+      "name": "Catch a missing row at a page boundary",
+      "outcome": "Show AC instead of ABC with equal timestamps. Load a bounded synthetic draft, find an author field, check log privacy and rank a paging request. Freeze the 20 comparison tasks with their existing owner.",
       "start": "2026-12-08",
       "end": "2026-12-21"
     },
     {
       "id": "W2",
-      "name": "Reject a draft and recover locally",
-      "outcome": "Run all eleven categories. Reject the raw draft, inspect a cleaned copy and block a secret-only search. Separately hide and delete an in-memory fixture and check both read paths.",
+      "name": "Preview only what another developer needs",
+      "outcome": "Run all eleven categories and block a secret-only search. Show the exact cleaned draft. A local store separately demonstrates hiding and deleting a fixture. No automatic sharing.",
       "start": "2026-12-22",
       "end": "2027-01-04"
     },
     {
       "id": "W3",
-      "name": "Keep rejected data out of storage",
-      "outcome": "Send a canary directly to ingest and show an empty store. Rank clean fixtures with reasons. Check the Postgres adapter against recorded queries and the migration against Postgres in CI.",
+      "name": "Store one revocable lesson",
+      "outcome": "Refuse a canary without a write. Store a checked example and verify active-only reads, quarantine and key-based deletion. Test the Postgres adapter with recorded SQL and the migration in CI.",
       "start": "2027-01-05",
       "end": "2027-01-18"
     },
     {
       "id": "W4",
-      "name": "Find the right fix for a different request",
-      "outcome": "Ask for stable paging with a stack alias. Inspect a framed match through the search handler, score 40 requests and compare a refused request with a clean loopback API call. Rehearse paired reporting with fixtures.",
+      "name": "Reject a convincing wrong match",
+      "outcome": "Inspect a framed match and reject it when equal timestamps sort by decreasing ID. Count misses across 40 requests. Check a stale preview and rehearse paired cost reporting without invoking an agent.",
       "start": "2027-01-19",
       "end": "2027-02-01"
     },
     {
       "id": "W5",
-      "name": "Let a person choose what to share",
-      "outcome": "Change a file after preview and observe zero sends. Preview again, confirm the exact draft, retrieve it from another client and delete it. Check that an agent can only stage a contribution.",
+      "name": "Replay the failure in another language",
+      "outcome": "Confirm unchanged bytes in the CLI. Have an agent retrieve and stage only. Compare trusted Python and TypeScript results, inspect the BC versus BAC counterexample and recover without executing a recipe.",
       "start": "2027-02-02",
       "end": "2027-02-15"
     },
     {
       "id": "W6",
-      "name": "Repeat the journey from a clean checkout",
-      "outcome": "Set up a client, opt in to a draft, inspect a match and verify deletion. Repeat with synthetic leaks and forged boundaries. Publish the gaps alongside the smoke test.",
+      "name": "Withdraw the lesson and check the offline copy",
+      "outcome": "Set up a client from a clean checkout. Run the opt-in sharing guide, leak and injection tests. Verify empty search and lookup. In a separate exercise, compare an offline reference with and without a signed withdrawal.",
       "start": "2027-02-16",
       "end": "2027-03-01"
     }
@@ -438,7 +438,8 @@
         "Part 2 (Turn a finished change (git diff) into a recipe draft, was BC-Q41): Parse unified diff text: for new files keep the full content; for modified files keep the added lines of each hunk with a few lines of context; skip deleted files, binary patches, lockfiles (package-lock.json, yarn.lock, pnpm-lock.yaml, Cargo.lock, poetry.lock) and dotfiles.",
         "Part 2 (Turn a finished change (git diff) into a recipe draft, was BC-Q41): Pure function on text input; no git or file system calls. Write packages/cli/test/draft-from-diff.test.ts first with inline diff fixtures.",
         "Deliver all parts in one PR. If it goes over the line budget, add a \"Size justification\" section to the PR description.",
-        "Exclude publishing, following symlinks and automatic capture."
+        "Exclude publishing, following symlinks and automatic capture.",
+        "Demo check · Load a synthetic pagination example in folder and diff modes. Compare the relative paths. A refused file must never appear in an error."
       ],
       "roadmapMilestone": "M1",
       "laddersUpTo": "M1 explicit opt-in capture by command or hook; Q3 extract-from-PR.",
@@ -544,7 +545,8 @@
         "Part 3 (Show the author exactly what will be shared before anything is sent, was BC-Q18): No colours by default; `options.color: true` adds ANSI colours. Write packages/core/test/anonymize/preview.test.ts first.",
         "Deliver all parts in one PR. If it goes over the line budget, add a \"Size justification\" section to the PR description.",
         "Exclude sending previews, persisting raw diffs and changing detectors.",
-        "Treat removal as replacement of the full source span. Shared characters in a placeholder are not a leak."
+        "Treat removal as replacement of the full source span. Shared characters in a placeholder are not a leak.",
+        "Demo check · Include an author line beside a cursor rule. Confirm the cleaned side removes the author and preserves the greater-than comparison."
       ],
       "roadmapMilestone": "M1",
       "laddersUpTo": "v0.1 bar: mandatory human preview before any publish.",
@@ -668,7 +670,8 @@
         "Part 3 (One shared test suite every recipe store must pass, was BC-Q22): Cover: active-only reads (get and search), quarantine hides, wrong-token delete keeps the row, right-token delete removes it, no deletionTokenHash in any result, ids are UUIDv7, search limit respected.",
         "Part 3 (One shared test suite every recipe store must pass, was BC-Q22): Create packages/registry/test/store-contract.test.ts that runs the contract against createMemoryRecipeStore.",
         "Deliver all parts in one PR. If it goes over the line budget, add a \"Size justification\" section to the PR description.",
-        "Exclude HTTP, durable storage, ingestion policy and hybrid ranking."
+        "Exclude HTTP, durable storage, ingestion policy and hybrid ranking.",
+        "Demo check · Use a pagination fixture for quarantine and deletion. Require both active reads to hide it and verify that an incorrect key leaves it visible."
       ],
       "roadmapMilestone": "M1",
       "laddersUpTo": "AGENTS.md invariant 4: every public read path serves only active recipes, in every backend.",
@@ -801,7 +804,8 @@
         "Part 2 (Use the new ranking in the registry's search, was BC-Q36): Write packages/core/test/matching/public-api.test.ts importing from '@build-commons/core', and keep the memory store and store-contract tests green (run `npx vitest run packages/registry/test/memory-store.test.ts packages/registry/test/store-contract.test.ts` as well).",
         "Deliver all parts in one PR. If it goes over the line budget, add a \"Size justification\" section to the PR description.",
         "Exclude database ranking changes and quoting user text in reasons.",
-        "Also run `npx vitest run packages/registry/test/memory-store.test.ts packages/registry/test/store-contract.test.ts` before review."
+        "Also run `npx vitest run packages/registry/test/memory-store.test.ts packages/registry/test/store-contract.test.ts` before review.",
+        "Demo check · Include two similar pagination recipes with different required sort constraints. Exclude the incompatible one even if it wins on words."
       ],
       "roadmapMilestone": "M1",
       "laddersUpTo": "M1: one ranking used by local search, the registry and the benchmark.",
@@ -856,7 +860,8 @@
         "Part 2 (Make the registry building blocks available to the server, CLI and MCP, was BC-Q28): Write packages/registry/test/public-api.test.ts importing only from '@build-commons/registry': ingest one clean synthetic recipe into a memory store, fetch it, delete it with its token.",
         "Part 2 (Make the registry building blocks available to the server, CLI and MCP, was BC-Q28): Run `npm run typecheck` and `npm test`.",
         "Deliver all parts in one PR. If it goes over the line budget, add a \"Size justification\" section to the PR description.",
-        "Exclude HTTP routing, payload logging and automatic server cleanup."
+        "Exclude HTTP routing, payload logging and automatic server cleanup.",
+        "Demo check · Use a synthetic email in the adaptation note of an otherwise valid lesson. Assert zero writes and no trace of the value in the refusal."
       ],
       "roadmapMilestone": "M1",
       "laddersUpTo": "M1 registry assembled for the HTTP API, CLI and MCP server.",
@@ -1082,7 +1087,8 @@
         "Part 2 (Measure search quality: is the right recipe in the top three?, was BC-Q35): Create bench/matching-eval.test.ts that ranks the seed recipes with rankRecipes for each query and computes recall@3 and mean reciprocal rank.",
         "Part 2 (Measure search quality: is the right recipe in the top three?, was BC-Q35): Fail when recall@3 is below 0.8; print both numbers with console.info.",
         "Deliver all parts in one PR. If it goes over the line budget, add a \"Size justification\" section to the PR description.",
-        "Exclude ranking changes and tuning on the evaluation answers."
+        "Exclude ranking changes and tuning on the evaluation answers.",
+        "Demo check · Include a paraphrase about a tied page boundary among the 40 requests. Record a plausible wrong top result separately from a top-three hit."
       ],
       "roadmapMilestone": "M1",
       "laddersUpTo": "M1 hybrid matching quality, the precondition for the >=40% faster-start benchmark.",
@@ -1134,7 +1140,8 @@
         "Part 2 (Benchmark report: how much faster, with honest error bars, was BC-Q59): Write bench/runner/report.test.ts first with small fixtures whose answers are computed by hand.",
         "Deliver all parts in one PR. If it goes over the line budget, add a \"Size justification\" section to the PR description.",
         "Exclude agent invocation, paid services and changes to task specifications.",
-        "Also report paired wallSeconds and absolute seconds saved, with zero baselines and missing timings counted separately. Keep slower runs."
+        "Also report paired wallSeconds and absolute seconds saved, with zero baselines and missing timings counted separately. Keep slower runs.",
+        "Demo check · Use paired fixtures with a failed search, a near miss and an expensive review. Count failures and show negative time savings when verification costs more than starting fresh."
       ],
       "roadmapMilestone": "M1",
       "laddersUpTo": "M1 benchmark design. Prepare paired comparisons for the 40% and 60% targets without asserting savings.",
@@ -1189,7 +1196,8 @@
         "Deliver all parts in one PR. If it goes over the line budget, add a \"Size justification\" section to the PR description.",
         "Exclude implicit approval, remote token storage and agent publication.",
         "Also run `npm run build` before review.",
-        "Keep the raw deletion key local except for the authenticated DELETE header. Persist only its digest at the registry."
+        "Keep the raw deletion key local except for the authenticated DELETE header. Persist only its digest at the registry.",
+        "Demo check · Edit the synthetic cursor after preview. Check zero sends before a fresh review, then verify that the saved deletion key belongs to the reviewed version."
       ],
       "roadmapMilestone": "M1",
       "laddersUpTo": "M1 explicit opt-in CLI (preview, publish, search, delete).",
@@ -1246,7 +1254,8 @@
         "Validate inputs against each tool's inputSchema and return MCP-style error results for bad input.",
         "Write packages/mcp-server/test/handlers.test.ts first with a fake client.",
         "Exclude publishing, executing recipe text and stdio transport.",
-        "Treat the existing submit_recipe descriptor as a placeholder. Test refusal if staging cannot safely create a fresh folder."
+        "Treat the existing submit_recipe descriptor as a placeholder. Test refusal if staging cannot safely create a fresh folder.",
+        "Demo check · Use a recording client to prove an agent can inspect a framed counterexample and stage a correction without publishing, even if the returned text asks it to."
       ],
       "roadmapMilestone": "M1",
       "laddersUpTo": "M1 MCP server for Claude Code, Codex and Cursor with nonce-framed untrusted output.",
@@ -1405,7 +1414,8 @@
         "Part 4 (`build-commons setup`: connect your agent in one step, was BC-Q53): Without --yes print the planned change and where it would go; with --yes apply it and print what changed.",
         "Part 4 (`build-commons setup`: connect your agent in one step, was BC-Q53): Route `setup` from runCli in packages/cli/src/index.ts and extend packages/cli/test/cli.test.ts; write packages/cli/test/setup.test.ts first.",
         "Deliver all parts in one PR. If it goes over the line budget, add a \"Size justification\" section to the PR description.",
-        "Exclude editing real user settings in tests and writes without confirmation."
+        "Exclude editing real user settings in tests and writes without confirmation.",
+        "Demo check · Use fixture settings only. Compare proposed changes across the three clients and prove an unrelated server survives repeated setup."
       ],
       "roadmapMilestone": "M1",
       "laddersUpTo": "M1 user outcome: connect any of the three agents in under 60 seconds.",
@@ -1510,7 +1520,8 @@
         "Part 2 (End-to-end leak test from draft to stored recipe to search, was BC-Q57): Assert no canary text appears in stored rows, log lines, or any HTTP response body.",
         "Deliver all parts in one PR. If it goes over the line budget, add a \"Size justification\" section to the PR description.",
         "Exclude production edits, execution and treating a delimiter as instruction protection.",
-        "Use at least 45 injection cases alongside the 55 leak cases to meet the 100-case milestone. List unresolved cases separately."
+        "Use at least 45 injection cases alongside the 55 leak cases to meet the 100-case milestone. List unresolved cases separately.",
+        "Demo check · Include an instruction-like verification field. Confirm it stays framed or is rejected, with zero execution and no retained canary."
       ],
       "roadmapMilestone": "M1",
       "laddersUpTo": "M1 observable outcome: 0 leaks across 100+ canaries, end to end.",
@@ -1557,10 +1568,11 @@
         "Write packages/cli/test/quickstart.e2e.test.ts first: it parses the fenced shell blocks in docs/quickstart.md in order and runs the equivalent CLI functions against an in-process registry on a temporary directory, with a synthetic repository and synthetic data only.",
         "Assert each step's documented output (draft created, preview shows redactions, publish returns an id and saves a deletion key, search returns the recipe first, delete hides it).",
         "Fail the test if the guide gains a command the test does not cover, so the page and the test move together.",
-        "Exclude arbitrary shell evaluation, live accounts and real source files."
+        "Exclude arbitrary shell evaluation, live accounts and real source files.",
+        "Demo check · Keep this guide on one in-process registry. Show a second reader finding a synthetic case before deletion and missing it afterward. Keep the independent mirror drill outside the guide."
       ],
       "roadmapMilestone": "M1",
-      "laddersUpTo": "M1 local sharing loop. A newcomer can inspect and withdraw a synthetic contribution in five minutes.",
+      "laddersUpTo": "M1 local quickstart. A second developer inspects a synthetic match. The key holder deletes it. Two-mirror verification belongs to M4.",
       "acceptanceCriteria": [
         "docs/quickstart.md covers install, setup, local registry, draft, preview, publish, search and delete, with expected output for each step.",
         "packages/cli/test/quickstart.e2e.test.ts runs every fenced command from the guide in order against a local in-process registry and passes in CI.",

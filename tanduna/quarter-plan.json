@@ -13,10 +13,10 @@
   "waves": [
     {
       "id": "W1",
-      "name": "Wave 1 · Dec 8–21 · Find the detail that would identify the author",
+      "name": "Wave 1 · Dec 8–21 · Catch a missing row at a page boundary",
       "start": "2026-12-08",
       "end": "2026-12-21",
-      "outcome": "Show exact spans for a synthetic email and author line. Compare them with a public import. Load a synthetic draft, check log privacy and score a pagination request against a tiny corpus. Freeze 20 tasks for later comparison.",
+      "outcome": "Show AC instead of ABC with equal timestamps. Load a bounded synthetic draft, find an author field, check log privacy and rank a paging request. Freeze the 20 comparison tasks with their existing owner.",
       "quests": [
         {
           "questId": "BC-Q11",
@@ -58,10 +58,10 @@
     },
     {
       "id": "W2",
-      "name": "Wave 2 · Dec 22–Jan 4 · Reject a draft and recover locally",
+      "name": "Wave 2 · Dec 22–Jan 4 · Preview only what another developer needs",
       "start": "2026-12-22",
       "end": "2027-01-04",
-      "outcome": "Run all eleven categories. Reject the raw draft, inspect a cleaned copy and block a secret-only search. Separately hide and delete an in-memory fixture and check both read paths.",
+      "outcome": "Run all eleven categories and block a secret-only search. Show the exact cleaned draft. A local store separately demonstrates hiding and deleting a fixture. No automatic sharing.",
       "quests": [
         {
           "questId": "BC-Q70",
@@ -83,10 +83,10 @@
     },
     {
       "id": "W3",
-      "name": "Wave 3 · Jan 5–18 · Keep rejected data out of storage",
+      "name": "Wave 3 · Jan 5–18 · Store one revocable lesson",
       "start": "2027-01-05",
       "end": "2027-01-18",
-      "outcome": "Send a canary directly to ingest and show an empty store. Rank clean fixtures with reasons. Check the Postgres adapter against recorded queries and the migration against Postgres in CI.",
+      "outcome": "Refuse a canary without a write. Store a checked example and verify active-only reads, quarantine and key-based deletion. Test the Postgres adapter with recorded SQL and the migration in CI.",
       "quests": [
         {
           "questId": "BC-Q17",
@@ -108,10 +108,10 @@
     },
     {
       "id": "W4",
-      "name": "Wave 4 · Jan 19–Feb 1 · Find the right fix for a different request",
+      "name": "Wave 4 · Jan 19–Feb 1 · Reject a convincing wrong match",
       "start": "2027-01-19",
       "end": "2027-02-01",
-      "outcome": "Ask for stable paging with a stack alias. Inspect a framed match through the search handler, score 40 requests and compare a refused request with a clean loopback API call. Rehearse paired reporting with fixtures.",
+      "outcome": "Inspect a framed match and reject it when equal timestamps sort by decreasing ID. Count misses across 40 requests. Check a stale preview and rehearse paired cost reporting without invoking an agent.",
       "quests": [
         {
           "questId": "BC-Q39",
@@ -141,10 +141,10 @@
     },
     {
       "id": "W5",
-      "name": "Wave 5 · Feb 2–15 · Let a person choose what to share",
+      "name": "Wave 5 · Feb 2–15 · Replay the failure in another language",
       "start": "2027-02-02",
       "end": "2027-02-15",
-      "outcome": "Change a file after preview and observe zero sends. Preview again, confirm the exact draft, retrieve it from another client and delete it. Check that an agent can only stage a contribution.",
+      "outcome": "Confirm unchanged bytes in the CLI. Have an agent retrieve and stage only. Compare trusted Python and TypeScript results, inspect the BC versus BAC counterexample and recover without executing a recipe.",
       "quests": [
         {
           "questId": "BC-Q79",
@@ -166,10 +166,10 @@
     },
     {
       "id": "W6",
-      "name": "Wave 6 · Feb 16–Mar 1 · Repeat the journey from a clean checkout",
+      "name": "Wave 6 · Feb 16–Mar 1 · Withdraw the lesson and check the offline copy",
       "start": "2027-02-16",
       "end": "2027-03-01",
-      "outcome": "Set up a client, opt in to a draft, inspect a match and verify deletion. Repeat with synthetic leaks and forged boundaries. Publish the gaps alongside the smoke test.",
+      "outcome": "Set up a client from a clean checkout. Run the opt-in sharing guide, leak and injection tests. Verify empty search and lookup. In a separate exercise, compare an offline reference with and without a signed withdrawal.",
       "quests": [
         {
           "questId": "BC-Q82",

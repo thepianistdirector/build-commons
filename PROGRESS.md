@@ -21,6 +21,12 @@
 - [#22](https://github.com/thepianistdirector/build-commons/pull/22) adds the BC-Q73 store and backend contract.
 - [#23](https://github.com/thepianistdirector/build-commons/pull/23) builds on #22 with an interactive two-role exercise. Its strict field check is independent of #21. It does not implement the full privacy suite or BC-Q84.
 
+### Cross-language drafts
+
+[Replay](https://github.com/thepianistdirector/build-commons/pull/24) → [portable review](https://github.com/thepianistdirector/build-commons/pull/25) → [agent tools](https://github.com/thepianistdirector/build-commons/pull/26) → [signed events](https://github.com/thepianistdirector/build-commons/pull/27) → [two local replicas](https://github.com/thepianistdirector/build-commons/pull/28) → [local observation](https://github.com/thepianistdirector/build-commons/pull/29) → [offline verification](https://github.com/thepianistdirector/build-commons/pull/30) → [integrated rehearsal](https://github.com/thepianistdirector/build-commons/pull/31).
+
+Each draft builds on the previous one, starting from main independently of #21–23. Recheck the base, current head, CI and independent approvals before integration. No draft changes a claim or proves completion. The original #23 uses one in-memory store. The later rehearsal uses two local processes and simulated delivery delay. No production deployment or cross-company measurement is implied.
+
 ### What to verify next
 
 At the December 11 audit, main at `72b71c75` passed 39 tests. The four CLI actions are placeholders and MCP exposes descriptors. No end-to-end timing result exists.

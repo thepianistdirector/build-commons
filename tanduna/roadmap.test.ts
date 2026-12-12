@@ -150,3 +150,27 @@ describe('reader-facing plan', () => {
     }
   });
 });
+
+describe('cross-language evidence', () => {
+  const roadmap = RoadmapSchema.parse(readJson('tanduna/roadmap.json'));
+  const guide = readFileSync(path.join(repoRoot, 'docs/reuse.md'), 'utf8');
+
+  it('retains the long-term goal and a falsifiable two-mirror drill', () => {
+    expect(roadmap.vision).toContain('2036');
+    expect(roadmap.quarters[3]?.summary).toContain('two independent mirrors');
+    expect(roadmap.quarters[3]?.goals.some(g => g.includes('404'))).toBe(true);
+    for (const operation of ['recipe.match', 'example.replay', 'adaptation.diff', 'counterexample.trace']) {
+      expect(guide.includes(operation), operation).toBe(true);
+    }
+  });
+
+  it('keeps quarterly commitments and demo instructions connected to the six waves', () => {
+    const { quests } = readJson('tanduna/quests.json') as {
+      quests: { id: string; wave: string; instructions?: string[] }[];
+    };
+    const examples = quests.filter(q => q.instructions?.some(step => step.startsWith('Demo check')));
+    expect(new Set(examples.map(q => q.wave)).size).toBe(6);
+    expect(examples.map(q => q.id)).not.toContain('BC-Q11');
+    expect(quests.find(q => q.id === 'BC-Q84')?.instructions?.join(' ')).toContain('in-process');
+  });
+});

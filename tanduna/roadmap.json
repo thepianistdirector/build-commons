@@ -1,17 +1,18 @@
 {
-  "vision": "A developer fixing pagination should inherit the edge case the last developer caught. Share the rule, the assumptions and a check for missing rows. Keep the original diff local. Let the next developer inspect the match and decide whether it fits.",
+  "vision": "By 2036, a mistake discovered today in one stack should prevent the same failure in another tomorrow. Every developer and coding assistant should be able to replay a lesson offline, challenge it and check a correction without disclosing private code or registering as an adopter.",
   "horizons": [
     {
       "label": "5 years",
-      "summary": "Make a useful reference library available even to a student working offline.",
+      "summary": "By 2031, teams without paid models can use independent mirrors and offline editions. A retained reference can verify a counterexample without revealing who kept it.",
       "goals": [
         "Reach billions of annual starts from shared recipes and test offline quality against the same tasks.",
-        "Sustain independent governance, multiple hosts and annual public privacy audits. Target zero confirmed disclosures and report any incidents."
+        "Sustain independent governance, multiple hosts and annual public privacy audits. Target zero confirmed disclosures and report any incidents.",
+        "Test revocable distribution on independent hosts. Label disconnected copies as uncertain until fresh evidence arrives. Never promise remote erasure of downloaded files."
       ]
     },
     {
       "label": "3 years",
-      "summary": "Keep recipes useful when stacks change.",
+      "summary": "By 2029, millions of lessons and independently checked translations should keep working as stacks change. Reward the contributor who disproves a fix as visibly as its author.",
       "goals": [
         "Cover over 100 languages and frameworks with millions of recipes. Offer one-step setup in major agents and support thousands of private libraries.",
         "Flag affected recipes and distribute corrections within 24 hours of an advisory. Test for 70% median reductions in time and tokens."
@@ -19,7 +20,7 @@
     },
     {
       "label": "12 months",
-      "summary": "By November 2027, a developer should be able to find a checked recipe, inspect its limits and measure the difference on their own task.",
+      "summary": "By November 2027, a developer can carry a checked example between stacks, compare a proposal against local evidence and learn that a previously good answer has gone stale.",
       "goals": [
         "Target 100,000 verified recipes across 25 stacks and 60% median reductions in both elapsed time and tokens.",
         "Keep setup under a minute and p95 search under 200 ms without paid AI services. Require privacy and correctness evidence before expansion."
@@ -31,11 +32,13 @@
       "label": "Q1 · Dec 2026–Feb 2027",
       "status": "now",
       "theme": "M1 · Share one fix locally and take it back",
-      "summary": "Two developers use the CLI and MCP against a local registry. One rejects a dirty draft, previews the cleaned version and confirms. The other finds the rule and checks every row. Deletion hides both reads.",
+      "summary": "One developer turns a missing row into a reviewed synthetic lesson. A second tests it in a different language, rejects the wrong cursor, confirms a correction and checks withdrawal. Keep the general registry local until all privacy checks pass.",
       "goals": [
         "Connect Claude Code, Codex and Cursor in one command each. Agents can stage only. Run the five-minute guide in CI.",
         "Cover eleven categories and 100+ synthetic leak and injection cases. Report unresolved cases separately. Require zero canary disclosures.",
-        "Find the intended recipe in the top three for at least 32 of 40 paraphrases across 30 fixtures. Prepare 20 paired benchmark tasks."
+        "Find the intended recipe in the top three for at least 32 of 40 paraphrases across 30 fixtures. Prepare 20 paired benchmark tasks.",
+        "Reproduce AC instead of ABC in Python with SQLite and TypeScript. Reject BC instead of BAC on the second stack. Count an unsupported target as an abstention.",
+        "Reject an edited or stale proposal, preserve manual changes and recover from a portable copy without an MCP client."
       ]
     },
     {
@@ -46,7 +49,8 @@
       "goals": [
         "Exceed 1,000 checked recipes across TypeScript, Python, Go, Rust, SQL and DevOps. Measure p95 below 200 ms with corpus size and load disclosed.",
         "Demonstrate version replacement, report and quarantine, and signed checks without source or identity. Close serious audit findings before launch.",
-        "Publish the first paired study with success rates. Target 40% fewer tokens and steps. Report wall time even if it increases."
+        "Publish the first paired study with success rates. Target 40% fewer tokens and steps. Report wall time even if it increases.",
+        "Measure wrong transfers, failed searches and abstentions in all six ecosystems. Exercise the same proposal through Codex, Claude Code, Cursor, Antigravity and T3 Code where supported. Record unsupported paths."
       ]
     },
     {
@@ -56,18 +60,20 @@
       "summary": "A team extracts a multi-file blueprint from a finished PR, previews renamed terms and shares only selected material from a private Postgres library.",
       "goals": [
         "Prove a private-only fixture stays local during federated search. Check code, migration and tests together on an independent example.",
-        "Reach 15,000 recipes and 50 regular outside contributors. Target 55% lower median time and token use for multi-file tasks."
+        "Reach 15,000 recipes and 50 regular outside contributors. Target 55% lower median time and token use for multi-file tasks.",
+        "Switch agents midway through an adaptation, keep manual edits and check a signed correction while disconnected. Show a private library receiving a public correction without disclosing its adopters."
       ]
     },
     {
       "label": "Q4 · Sep–Nov 2027",
       "status": "later",
       "theme": "M4 · Check the same recipe across hosts",
-      "summary": "A developer can move between independent mirrors, recognize stale dependencies and compare a corrected version with the original evidence.",
+      "summary": "A second developer retrieves the same version from two independent mirrors, checks a dependency advisory and rejects the stale fix without executing it. As the synthetic fixture’s key holder, they withdraw it once.",
       "goals": [
-        "Publish v1.0 with compatibility fixtures. Show an advisory flag and propagate a withdrawal across two mirrors. Document copies beyond recall.",
+        "Publish v1.0 compatibility fixtures. After withdrawal and sync, verify zero search hits for that version and a 404 by ID on both mirrors. Previously served copies remain beyond recall.",
         "Reach 100,000 verified recipes across the top 25 stacks. Rerun the open benchmark for 60% median reductions in both time and tokens.",
-        "Continue automated privacy testing with zero observed disclosures as the target. Publish failures and coverage limits."
+        "Continue automated privacy testing with zero observed disclosures as the target. Publish failures and coverage limits.",
+        "Ask an independent contributor to add a stack adapter and a counterexample. Repeat the correction drill on separately operated hosts, including a delayed mirror and a fresh restart."
       ]
     }
   ]

@@ -1,6 +1,6 @@
 # Build Commons roadmap
 
-A developer fixing pagination should inherit the edge case the last developer caught. Share the rule, the assumptions and a check for missing rows. Keep the original diff local. Let the next developer inspect the match and decide whether it fits.
+By 2036, a mistake discovered today in one stack should prevent the same failure in another tomorrow. Every developer and coding assistant should be able to replay a lesson offline, challenge it and check a correction without disclosing private code or registering as an adopter.
 
 [Try the current checks](README.md) · [Inspect the example](docs/reuse.md) · [Find a quest](https://tanduna.com/projects/build-commons)
 
@@ -10,41 +10,43 @@ These are proposed outcomes. The [progress record](PROGRESS.md) lists merged wor
 
 The [publication map](tanduna/quarter-plan.json) keeps 31 active task IDs. Tanduna counts seven groups because BC-Q11 remains in the original starter publication alongside six v3 waves. Count it once in W1. The 60 replaced records remain historical.
 
-### Wave 1 · Dec 8–21 · Find the detail that would identify the author
+The published scopes remain fixed. Each wave combines work from its named quests with a separate [cross-language rehearsal](docs/reuse.md). Run the rehearsal only on its draft branch. It does not add files to a quest or establish completion.
+
+### Wave 1 · Dec 8–21 · Catch a missing row at a page boundary
 
 2026-12-08 to 2026-12-21 · BC-Q11, BC-Q62, BC-Q63, BC-Q64, BC-Q65, BC-Q66, BC-Q67, BC-Q68, BC-Q69
 
-Show exact spans for a synthetic email and author line. Compare them with a public import. Load a synthetic draft, check log privacy and score a pagination request against a tiny corpus. Freeze 20 tasks for later comparison.
+Show AC instead of ABC with equal timestamps. Load a bounded synthetic draft, find an author field, check log privacy and rank a paging request. Freeze the 20 comparison tasks with their existing owner.
 
-### Wave 2 · Dec 22–Jan 4 · Reject a draft and recover locally
+### Wave 2 · Dec 22–Jan 4 · Preview only what another developer needs
 
 2026-12-22 to 2027-01-04 · BC-Q70, BC-Q71, BC-Q72, BC-Q73
 
-Run all eleven categories. Reject the raw draft, inspect a cleaned copy and block a secret-only search. Separately hide and delete an in-memory fixture and check both read paths.
+Run all eleven categories and block a secret-only search. Show the exact cleaned draft. A local store separately demonstrates hiding and deleting a fixture. No automatic sharing.
 
-### Wave 3 · Jan 5–18 · Keep rejected data out of storage
+### Wave 3 · Jan 5–18 · Store one revocable lesson
 
 2027-01-05 to 2027-01-18 · BC-Q17, BC-Q23, BC-Q74, BC-Q75
 
-Send a canary directly to ingest and show an empty store. Rank clean fixtures with reasons. Check the Postgres adapter against recorded queries and the migration against Postgres in CI.
+Refuse a canary without a write. Store a checked example and verify active-only reads, quarantine and key-based deletion. Test the Postgres adapter with recorded SQL and the migration in CI.
 
-### Wave 4 · Jan 19–Feb 1 · Find the right fix for a different request
+### Wave 4 · Jan 19–Feb 1 · Reject a convincing wrong match
 
 2027-01-19 to 2027-02-01 · BC-Q39, BC-Q76, BC-Q42, BC-Q44, BC-Q77, BC-Q78
 
-Ask for stable paging with a stack alias. Inspect a framed match through the search handler, score 40 requests and compare a refused request with a clean loopback API call. Rehearse paired reporting with fixtures.
+Inspect a framed match and reject it when equal timestamps sort by decreasing ID. Count misses across 40 requests. Check a stale preview and rehearse paired cost reporting without invoking an agent.
 
-### Wave 5 · Feb 2–15 · Let a person choose what to share
+### Wave 5 · Feb 2–15 · Replay the failure in another language
 
 2027-02-02 to 2027-02-15 · BC-Q79, BC-Q47, BC-Q80, BC-Q81
 
-Change a file after preview and observe zero sends. Preview again, confirm the exact draft, retrieve it from another client and delete it. Check that an agent can only stage a contribution.
+Confirm unchanged bytes in the CLI. Have an agent retrieve and stage only. Compare trusted Python and TypeScript results, inspect the BC versus BAC counterexample and recover without executing a recipe.
 
-### Wave 6 · Feb 16–Mar 1 · Repeat the journey from a clean checkout
+### Wave 6 · Feb 16–Mar 1 · Withdraw the lesson and check the offline copy
 
 2027-02-16 to 2027-03-01 · BC-Q82, BC-Q54, BC-Q83, BC-Q84
 
-Set up a client, opt in to a draft, inspect a match and verify deletion. Repeat with synthetic leaks and forged boundaries. Publish the gaps alongside the smoke test.
+Set up a client from a clean checkout. Run the opt-in sharing guide, leak and injection tests. Verify empty search and lookup. In a separate exercise, compare an offline reference with and without a signed withdrawal.
 
 ## Twelve months of targets
 
@@ -52,11 +54,13 @@ These are release criteria and ambitions. No savings have been measured here. A 
 
 ### Q1 · Dec 2026–Feb 2027 · M1 · Share one fix locally and take it back
 
-Two developers use the CLI and MCP against a local registry. One rejects a dirty draft, previews the cleaned version and confirms. The other finds the rule and checks every row. Deletion hides both reads.
+One developer turns a missing row into a reviewed synthetic lesson. A second tests it in a different language, rejects the wrong cursor, confirms a correction and checks withdrawal. Keep the general registry local until all privacy checks pass.
 
 - Connect Claude Code, Codex and Cursor in one command each. Agents can stage only. Run the five-minute guide in CI.
 - Cover eleven categories and 100+ synthetic leak and injection cases. Report unresolved cases separately. Require zero canary disclosures.
 - Find the intended recipe in the top three for at least 32 of 40 paraphrases across 30 fixtures. Prepare 20 paired benchmark tasks.
+- Reproduce AC instead of ABC in Python with SQLite and TypeScript. Reject BC instead of BAC on the second stack. Count an unsupported target as an abstention.
+- Reject an edited or stale proposal, preserve manual changes and recover from a portable copy without an MCP client.
 
 ### Q2 · Mar–May 2027 · M2 · Choose a maintained version
 
@@ -65,6 +69,7 @@ A developer can inspect evidence, report a broken recipe and find its replacemen
 - Exceed 1,000 checked recipes across TypeScript, Python, Go, Rust, SQL and DevOps. Measure p95 below 200 ms with corpus size and load disclosed.
 - Demonstrate version replacement, report and quarantine, and signed checks without source or identity. Close serious audit findings before launch.
 - Publish the first paired study with success rates. Target 40% fewer tokens and steps. Report wall time even if it increases.
+- Measure wrong transfers, failed searches and abstentions in all six ecosystems. Exercise the same proposal through Codex, Claude Code, Cursor, Antigravity and T3 Code where supported. Record unsupported paths.
 
 ### Q3 · Jun–Aug 2027 · M3 · Reuse a feature across a private boundary
 
@@ -72,37 +77,40 @@ A team extracts a multi-file blueprint from a finished PR, previews renamed term
 
 - Prove a private-only fixture stays local during federated search. Check code, migration and tests together on an independent example.
 - Reach 15,000 recipes and 50 regular outside contributors. Target 55% lower median time and token use for multi-file tasks.
+- Switch agents midway through an adaptation, keep manual edits and check a signed correction while disconnected. Show a private library receiving a public correction without disclosing its adopters.
 
 ### Q4 · Sep–Nov 2027 · M4 · Check the same recipe across hosts
 
-A developer can move between independent mirrors, recognize stale dependencies and compare a corrected version with the original evidence.
+A second developer retrieves the same version from two independent mirrors, checks a dependency advisory and rejects the stale fix without executing it. As the synthetic fixture’s key holder, they withdraw it once.
 
-- Publish v1.0 with compatibility fixtures. Show an advisory flag and propagate a withdrawal across two mirrors. Document copies beyond recall.
+- Publish v1.0 compatibility fixtures. After withdrawal and sync, verify zero search hits for that version and a 404 by ID on both mirrors. Previously served copies remain beyond recall.
 - Reach 100,000 verified recipes across the top 25 stacks. Rerun the open benchmark for 60% median reductions in both time and tokens.
 - Continue automated privacy testing with zero observed disclosures as the target. Publish failures and coverage limits.
+- Ask an independent contributor to add a stack adapter and a counterexample. Repeat the correction drill on separately operated hosts, including a delayed mirror and a fresh restart.
 
 ## Longer view and annual checkpoint
 
 ### 12 months
 
-By November 2027, a developer should be able to find a checked recipe, inspect its limits and measure the difference on their own task.
+By November 2027, a developer can carry a checked example between stacks, compare a proposal against local evidence and learn that a previously good answer has gone stale.
 
 - Target 100,000 verified recipes across 25 stacks and 60% median reductions in both elapsed time and tokens.
 - Keep setup under a minute and p95 search under 200 ms without paid AI services. Require privacy and correctness evidence before expansion.
 
 ### 3 years
 
-Keep recipes useful when stacks change.
+By 2029, millions of lessons and independently checked translations should keep working as stacks change. Reward the contributor who disproves a fix as visibly as its author.
 
 - Cover over 100 languages and frameworks with millions of recipes. Offer one-step setup in major agents and support thousands of private libraries.
 - Flag affected recipes and distribute corrections within 24 hours of an advisory. Test for 70% median reductions in time and tokens.
 
 ### 5 years
 
-Make a useful reference library available even to a student working offline.
+By 2031, teams without paid models can use independent mirrors and offline editions. A retained reference can verify a counterexample without revealing who kept it.
 
 - Reach billions of annual starts from shared recipes and test offline quality against the same tasks.
 - Sustain independent governance, multiple hosts and annual public privacy audits. Target zero confirmed disclosures and report any incidents.
+- Test revocable distribution on independent hosts. Label disconnected copies as uncertain until fresh evidence arrives. Never promise remote erasure of downloaded files.
 
 ## Settled product decisions
 
