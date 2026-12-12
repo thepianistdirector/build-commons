@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { runInNewContext } from 'node:vm';
 import { expect, it } from 'vitest';
 
@@ -13,29 +14,44 @@ const neon = 'gemini-4-neon';
 const head = 'a'.repeat(40);
 const base = 'b'.repeat(40);
 const mergeBase = 'c'.repeat(40);
+const trusted = 'd'.repeat(40);
+const history = ['1', '2', '3'].map(value => value.repeat(40));
+const fixture = createRequire(import.meta.url);
 const built = (model: string, effort = 'high') => `Built-by: ${model}\nBuilt-by-effort: ${effort}`;
 
 // Run the actual inline reader against synthetic events. All GitHub calls stay in memory.
 async function check(body: string, reviewers: string[], overrides = {}, basePolicy = policy, options: {
-  raw?: Record<number, string>;
+  raw?: Record<number, string>; untrusted?: number; run?: boolean; changed?: boolean;
+  description?: RegExp; target?: string; unrelated?: boolean; staleHistory?: boolean;
+  closedAfter?: boolean; duplicate?: boolean;
   state?: 'open' | 'closed'; merged?: boolean; branchPolicy?: string; records?: Record<number, object>;
 } = {}) {
-  const user = { login: 'fixture' };
-  const pr = { user, body, state: options.state ?? 'open', merged: options.merged ?? false, head: { sha: head }, base: { ref: 'main', sha: base } };
+  const user = { login: 'fixture', id: 42 };
+  const pr = { number: 1, user, body, state: options.state ?? 'open', merged: options.merged ?? false, head: { sha: head }, base: { ref: options.target ?? 'main', sha: options.target ? base : trusted, repo: { full_name: 'fixture/fixture' } } };
   const comments = reviewers.map((model, id) => {
     const record = {
       author_model: body.split('\n')[0]!.slice('Built-by: '.length),
-      reviewer_model: model, effort: 'high', verdict: 'APPROVE', round: 1,
+      author_effort: body.match(/^Built-by-effort: (.+)$/m)?.[1], reviewer_model: model, effort: 'high', verdict: 'APPROVE', round: 1,
       head_sha: head, base_sha: mergeBase,
       pr_body_sha256: createHash('sha256').update(body.trim()).digest('hex'),
       ...(id === 0 ? overrides : {}), ...options.records?.[id]
     };
-    return { id, user, body: '<!-- review-bound v1 -->\n```json\n' + (options.raw?.[id] ?? JSON.stringify(record)) + '\n```' };
+    return { id: id + 1, user: id === options.untrusted ? { ...user, id: 99 } : user, body: '<!-- review-bound v1 -->\n```json\n' + (options.raw?.[id] ?? JSON.stringify(record)) + '\n```' };
   });
   const statuses: unknown[] = [];
   const repos = {
+    getBranch({ branch }: { branch: string }) {
+      return { data: { commit: { sha: branch === 'main' ? trusted : base } } };
+    },
     compareCommitsWithBasehead({ basehead }: { basehead: string }) {
-      if (basehead !== base + '...' + head) throw new Error('Unexpected comparison');
+      const [left, right] = basehead.split('...');
+      if (history.includes(left!)) {
+        const valid = !options.staleHistory && history.indexOf(left!) < [...history, head].indexOf(right!);
+        return { data: { status: valid ? 'ahead' : 'diverged', merge_base_commit: { sha: valid ? left : base } } };
+      }
+      if (left !== (options.target ? base : trusted) || ![head, ...history].includes(right!)) {
+        throw new Error('Unexpected comparison');
+      }
       return { data: { merge_base_commit: { sha: mergeBase } } };
     },
     getContent({ ref, path }: { ref: string; path: string }) {
@@ -44,26 +60,42 @@ async function check(body: string, reviewers: string[], overrides = {}, basePoli
         const moving = options.branchPolicy ?? basePolicy;
         return { data: { content: Buffer.from(moving).toString('base64') } };
       }
-      if (ref !== base) throw new Error('Wrong policy source');
+      if (ref !== trusted) throw new Error('Wrong policy source');
       return { data: { content: Buffer.from(basePolicy).toString('base64') } };
     },
     createCommitStatus(status: unknown) { statuses.push(status); }
   };
+  let reads = 0;
+  const pulls = {
+    list() {},
+    get() {
+      const again = reads++ > 0;
+      return { data: { ...pr, ...(again && options.changed ? { body: 'changed' } : {}),
+        ...(again && options.closedAfter ? { state: 'closed' } : {}) } };
+    }
+  };
+  const issues = { listComments() {} };
   await runInNewContext('(async () => {\n' + script + '\n})()', {
     Buffer,
     require(name: string) {
-      if (name !== 'crypto') throw new Error('Unexpected import');
-      return { createHash };
+      if (name === 'crypto') return { createHash };
+      if (name === './.github/review-bound.cjs') return fixture('../.github/review-bound.cjs');
+      throw new Error('Unexpected import');
     },
     core: { info() {}, setFailed() {} },
-    context: { repo: { owner: user.login, repo: 'fixture' }, eventName: options.state === 'closed' ? 'issue_comment' : 'pull_request_target',
-      payload: { pull_request: { number: 1 }, issue: { number: 1 } } },
-    github: { rest: { repos, pulls: { get: () => ({ data: pr }) }, issues: {} }, paginate: () => comments }
+    context: { sha: trusted, runId: 100, repo: { owner: user.login, repo: 'fixture' },
+      eventName: options.run ? 'workflow_run' : 'issue_comment',
+      payload: { repository: { default_branch: 'main', owner: user },
+        workflow_run: { event: 'pull_request', head_sha: options.unrelated ? base : head },
+        issue: { number: 1, pull_request: {} } } },
+    github: { rest: { repos, pulls, issues }, paginate: (endpoint: unknown) =>
+      endpoint === pulls.list ? (options.duplicate ? [pr, { ...pr, number: 2 }] : [pr]) : comments }
   });
-  if (options.state === 'closed') {
+  if (options.state === 'closed' || options.unrelated || options.closedAfter) {
     expect(statuses).toHaveLength(0);
     return;
   }
+  if (options.description) expect((statuses[0] as { description: string }).description).toMatch(options.description);
   expect(statuses).toHaveLength(1);
   expect(statuses[0]).toMatchObject({ sha: head, context: 'review-bound' });
   return (statuses[0] as { state: string }).state;
@@ -115,10 +147,10 @@ it.each([true, false])('never posts a new status on a closed PR (merged=%s)', as
   await check('Built-by: ' + previous, [opus, neon], {}, policy, { state: 'closed', merged });
 });
 
-it('uses the captured base SHA even when main has moved to the other policy', async () => {
+it('loads policy from the immutable default revision, never a candidate branch', async () => {
   const old = policy.replace(astra, previous);
-  expect(await check(built(astra), [opus, neon], {}, policy, { branchPolicy: old })).toBe('success');
-  expect(await check(built(astra), [opus, neon], {}, old, { branchPolicy: policy })).toBe('failure');
+  expect(await check(built(astra), [opus, neon], {}, policy, { target: 'topic', branchPolicy: old })).toBe('success');
+  expect(await check(built(astra), [opus, neon], {}, old, { target: 'topic', branchPolicy: policy })).toBe('failure');
 });
 
 it('honors a later bound objection and requires a qualifying reapproval', async () => {
@@ -143,5 +175,92 @@ it.each(['null', 'true', '[]', '"text"', '0', '{'])(
 it('reports a status without coercing malformed evidence fields to strings', async () => {
   for (const field of ['author_model', 'reviewer_model', 'verdict']) {
     expect(await check(built(astra), [opus, neon], { [field]: { toString: null } })).toBe('failure');
+  }
+});
+
+it('uses a default-branch consumer and an unprivileged edit notification', () => {
+  expect(workflow).not.toContain('pull_request_target');
+  expect(workflow).toContain('workflow_run:');
+  expect(workflow).toContain('issue_comment:');
+  expect(workflow).toContain('ref: ${{ github.sha }}');
+  expect(workflow).not.toMatch(/download-artifact|head_ref|head_sha|npm (ci|test)/);
+  const edits = readFileSync('.github/workflows/review-metadata.yml', 'utf8');
+  expect(edits).toContain('types: [edited]');
+  expect(edits).toContain('permissions: {}');
+  expect(edits).not.toMatch(/checkout|script:|write/);
+});
+
+it('binds notifications to live open PRs and refuses ambiguous heads or changed metadata', async () => {
+  expect(await check(built(astra), [opus, neon], {}, policy, { run: true })).toBe('success');
+  await check(built(astra), [opus, neon], {}, policy, { run: true, unrelated: true });
+  await check(built(astra), [opus, neon], {}, policy, { closedAfter: true });
+  for (const options of [{ changed: true }, { duplicate: true }, { untrusted: 1 }]) {
+    expect(await check(built(astra), [opus, neon], {}, policy, options)).toBe('failure');
+  }
+});
+
+it('never treats a body, a self-review or ambiguous evidence as authorization', async () => {
+  expect(await check(built(astra) + '\nGrouped review evidence\nAPPROVE', [])).toBe('failure');
+  expect(await check('Built-by: codex', [opus, neon])).toBe('failure');
+  for (const record of [{ round: 4 }, { round: 1.5 }, { author_effort: 'low' },
+    { effort: 'low' }, { reviewer_model: astra }, { author_model: undefined }]) {
+    expect(await check(built(astra), [opus, neon], record)).toBe('failure');
+  }
+});
+
+function correction() {
+  const records: Record<number, Record<string, unknown>> = {};
+  for (const [i, sha] of history.entries()) {
+    records[2*i] = { round: i+1, head_sha: sha, verdict: i === 0 ? 'CHANGES' : 'NEEDS_EVIDENCE', findings: ['F1'] };
+    records[2*i+1] = { round: i+1, head_sha: sha, verdict: 'FINDINGS', findings: ['F2'] };
+  }
+  records[6] = {
+    verdict: 'BUILDER_FIXED', reviewer_model: undefined, round: 3, evidence_sha256: 'e'.repeat(64),
+    rounds: history.map((head_sha, i) => ({ round: i+1, head_sha, base_sha: mergeBase,
+      technical: 2*i+1, supplementary: 2*i+2 })),
+    fixes: ['F1', 'F2'].map(id => ({ id, finding: 'Rounded input accepted', test: 'npm test', correction: 'Preserve receipt bytes',
+      before: 'Fractional input was accepted', after: 'The same regression is rejected' }))
+  };
+  return records;
+}
+
+it('records three real rounds separately from final head approvals', async () => {
+  const roles = [opus, astra, opus, astra, opus, astra, astra];
+  const records = correction();
+  expect(await check(built(astra), roles, {}, policy, { records, description: /BUILDER_FIXED/ })).toBe('failure');
+  expect(await check(built(astra), [...roles, neon], {}, policy, { records })).toBe('failure');
+  expect(await check(built(astra), [...roles, opus, neon], {}, policy, { records, description: /BUILDER_FIXED/ })).toBe('success');
+});
+
+it('blocks partial or unbound corrections even alongside two otherwise valid reviews', async () => {
+  const roles = [opus, astra, opus, astra, opus, astra, astra, opus, neon];
+  for (const [i, patch] of [
+    [6, { fixes: [] }], [6, { fixes: [{ id: 'F1', correction: 'fix', before: '', after: 'pass' }] }],
+    [6, { rounds: [] }], [6, { evidence_sha256: 'short' }], [6, { head_sha: undefined }],
+    [4, { verdict: 'UNKNOWN' }], [4, { base_sha: head }], [5, { effort: 'low' }],
+    [0, { reviewer_model: astra }], [0, { findings: ['unresolved'] }], [2, { round: 3 }]
+  ] as const) {
+    const records = correction();
+    Object.assign(records[i]!, patch);
+    expect(await check(built(astra), roles, {}, policy, { records })).toBe('failure');
+  }
+  for (const options of [{ staleHistory: true }, { untrusted: 0 }]) {
+    expect(await check(built(astra), roles, {}, policy, { records: correction(), ...options })).toBe('failure');
+  }
+});
+
+it('keeps prior objections effective even if their optional effort evidence is absent', async () => {
+  expect(await check(built(astra), [opus, neon, opus], {}, policy, {
+    records: { 2: { verdict: 'CHANGES', author_effort: undefined, effort: undefined, round: 2 } }
+  })).toBe('failure');
+});
+
+it('requires a concrete regression and supporting observations for every corrected finding', async () => {
+  for (const field of ['finding', 'test', 'before', 'after', 'correction']) {
+    const records = correction();
+    const fixes = records[6]!.fixes as Record<string, string>[];
+    delete fixes[0]![field];
+    expect(await check(built(astra), [opus, astra, opus, astra, opus, astra, astra, opus, neon],
+      {}, policy, { records })).toBe('failure');
   }
 });

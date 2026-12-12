@@ -35,6 +35,7 @@ Repository rules and project context for coding agents and maintainers working o
 ## Workflow Rules
 
 - **One task, one worktree, one branch, one PR.** Write a failing test or acceptance check before implementing the change.
+- **Before any audit** run `node .github/review-preflight.cjs <PR> <author@effort> <reviewer@effort> <reviewer@effort>` from a trusted checkout of the default branch. Stop on failure or a changed head. Check the [receipt contract](.github/review-bound.md) before requesting evidence. A builder correction never counts as an independent approval.
 - **Cross-family review:** Every PR requires approval from two reviewers of distinct model families outside the author's family, bound to the PR head SHA via `<!-- review-bound v1 -->` comments and checked by `.github/workflows/review-bound.yml`.
 - **Astra 6.3 evidence:** Use exactly one `Built-by: gpt-6.3-astra` line and one `Built-by-effort: high` or `Built-by-effort: xhigh` line for actual Astra 6.3 authorship. For an Astra 6.3 review, set `reviewer_model` to `gpt-6.3-astra` and `effort` to `high` or `xhigh`. Keep historical model IDs intact.
 - **Protected files:** `.github/review-models.json`, `.github/workflows/review-bound.yml`, and privacy canary test suites (once added) must not be weakened to make checks pass.
