@@ -7,18 +7,28 @@ export const emailDetector: Detector = {
   category: 'emailsRedacted',
   detect(text) {
     const findings: DetectorFinding[] = [];
-    const domain = /(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}(?![a-z0-9_-])/iy;
+    const domain = /(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+(?:xn--[a-z0-9-]{1,58}[a-z0-9]|[a-z]{2,63})(?![a-z0-9])/iy;
     for (const { index: at } of text.matchAll(/@/g)) {
       domain.lastIndex = at + 1;
       if (!domain.test(text)) continue;
       const end = domain.lastIndex;
       let start = at;
-      while (start > 0 && /[\p{L}\p{N}._%+'-]/u.test(text[start - 1]!)) start--;
+      while (start > 0 && /[\p{L}\p{N}.!#$%&'*+\/=?^_`{|}~-]/u.test(text[start - 1]!)) start--;
+      // Separate known field labels and paired markup from legal local-part punctuation.
+      const local = text.slice(start, at);
+      if (local.startsWith('//') && /ssh:$/i.test(text.slice(Math.max(0, start - 4), start))) continue;
+      const label = /^contact=/i.exec(local);
+      if (label) start += label[0].length;
+      for (const marker of ['__', '**', '`']) {
+        if (text.startsWith(marker, start) && text.startsWith(marker, end)) {
+          start += marker.length;
+          break;
+        }
+      }
       while (start < at && /[.']/.test(text[start]!)) start++;
       if (start === at) continue;
 
       // Leave SSH URLs and scp-style Git remotes to the network detector.
-      if (/ssh:\/\/$/i.test(text.slice(Math.max(0, start - 6), start))) continue;
       const suffix = text.slice(end, end + 256);
       if (/^:[^\s/]+\/\S+/.test(suffix) &&
           (text.slice(start, at) === 'git' || /\.git\b/.test(suffix.split(/\s/, 1)[0]!))) continue;

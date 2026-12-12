@@ -7,6 +7,9 @@ it('marks complete ownership lines without consuming line separators', () => {
     id: 'copyright-header', category: 'copyrightHeadersRedacted'
   });
   const lines = [
+    '# Authors: Example Canary',
+    '// (c) 2024 Example Canary Corp',
+    '__author__ = "Example Canary"',
     '// Copyright (c) 2024 Example Canary Corp',
     '  # © 2023 Example Canary Corp',
     ' * @author Example Canary',

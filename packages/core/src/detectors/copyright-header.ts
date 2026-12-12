@@ -1,7 +1,7 @@
 import type { Detector, DetectorFinding } from './types.js';
 
 const commentPrefix = /^\s*(?:(?:\/[/*]+|\*+|#+|--|<!--)\s*)?/;
-const ownership = /^(?:copyright\s*(?:\(c\)|©|\d{4}\b)|©|@author\b|(?:author|maintainer|spdx-filecopyrighttext)\s*:)/i;
+const ownership = /^(?:copyright\s*(?:\(c\)|©|\d{4}\b)|©|@author\b|\(c\)\s*\d{4}\b|__author__\s*=|(?:authors?|maintainer|spdx-filecopyrighttext)\s*:)/i;
 
 export const copyrightHeaderDetector: Detector = {
   id: 'copyright-header',
