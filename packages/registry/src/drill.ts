@@ -33,7 +33,10 @@ async function readExact(server: LocalMirror, version: number, expected: ReturnT
 }
 
 async function verifyAbsent(server: LocalMirror) {
-  for (const version of [1, 2]) await request(server, '/lessons/' + version, undefined, 404);
+  for (const version of [1, 2]) {
+    const body = await request(server, '/lessons/' + version, undefined, 404);
+    if (body !== null) throw new Error('Expected null lookup');
+  }
   for (const order of ['ascending', 'mixed']) {
     const rows = await request(server, '/search/' + order);
     if (!Array.isArray(rows) || rows.length) throw new Error('Expected empty results');
