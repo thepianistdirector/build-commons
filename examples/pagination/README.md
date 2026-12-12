@@ -60,3 +60,17 @@ Try this instruction with an already authorized client using only the synthetic 
 Here the distinct sample hides a missing A. The target sorts equal times by decreasing ID, so the old cursor returns BC instead of BAC. The proposal is bound to the **local** target, including its fixture. Review against that target using the exchange command. A digest for the source stack must fail. A changing snapshot, nullable time or nonunique ID requires a different lesson.
 
 Analysis is a local rule check. An attached agent can interpret the evidence and propose a diff. No client sign-in is shared, no provider is called and no hosted model entitlement is assumed. Passing these checks does not confer permission to write.
+
+## Reduce a local observation to an example
+
+Start with a synthetic snapshot in result order **before** pagination. The page of two ends on time 10008 and the next row has the same time. The local check finds a split tie, discards the original times and page size from the output and tries a three-row example. It declines when a tie never crosses a page, the cursor is already compatible or the assumptions do not hold.
+
+```bash
+out=$(mktemp -d)
+node packages/cli/dist/exchange.js capture examples/pagination/observed.json "$out/example"
+python3 -I examples/pagination/replay.py < "$out/example/lesson.json"
+```
+
+Inspect the preview before typing the code. Expect BC instead of BAC. To recover, use the suggestion and review commands above with `"$out/example/lesson.json"` as input. A correct adaptation yields BAC.
+
+This optional local command accepts one regular UTF-8 JSON file up to 4096 bytes with 2–1,024 ordered safe integer times written without fractions or exponents and the exact fields shown in observed.json. Both limits apply. A file with five-digit times fits fewer than 820 entries, including the rest of the document. The caller must already know that IDs are unique and the snapshot is stable. Never supply private files, code or names. Extra fields are refused. For a rejection, rebuild the permitted shape locally and retry. Only the built-in fixture and bounded strategy labels appear in the preview. The input remains under your control. No upload, logging or MCP access to the observation is provided.
