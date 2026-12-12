@@ -61,7 +61,7 @@ if __name__ == "__main__":
         raw = sys.stdin.buffer.read(4097)
         if len(raw) > 4096:
             raise ValueError
-        print(json.dumps(replay(json.loads(raw.decode("utf8")))))
+        print(json.dumps(replay(json.loads(raw.decode("utf-8-sig")))))
     except (ValueError, KeyError, TypeError, RecursionError):
         print("Invalid lesson", file=sys.stderr)
         sys.exit(2)
