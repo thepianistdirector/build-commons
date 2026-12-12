@@ -95,9 +95,19 @@ jobs:
               );
             }
 
+            const familyOf = model =>
+              typeof model === 'string' && Object.hasOwn(allowlist, model) ? allowlist[model] : undefined;
+            const meetsEffort = (model, effort) =>
+              model !== 'gpt-6.3-astra' || effort === 'high' || effort === 'xhigh';
+
             const body = pr.body || '';
             const bodyDigest = crypto.createHash('sha256').update(body.trim(), 'utf8').digest('hex');
-            const builtByMatch = body.match(/^Built-by:\s*(\S+)\s*$/m);
+            const lines = body.split(/\r?\n/);
+            const authors = lines.filter(line => line.startsWith('Built-by:'));
+            const builtByMatch = authors[0]?.match(/^Built-by:\s*(\S+)\s*$/);
+            if (authors.length > 1 || (authors.length && !builtByMatch)) {
+              return report('failure', 'Expected one unambiguous Built-by model');
+            }
             const prAuthorIsOwner =
               pr.user && pr.user.login.toLowerCase() === owner.toLowerCase();
 
@@ -105,9 +115,15 @@ jobs:
             let authorFamily;
             if (builtByMatch) {
               builtByModel = builtByMatch[1];
-              authorFamily = allowlist[builtByModel];
+              authorFamily = familyOf(builtByModel);
               if (!authorFamily) {
                 return report('failure', `Built-by model "${builtByModel}" is not in allowlist`);
+              }
+              // The body digest binds the declared author effort to each verdict.
+              const efforts = lines.filter(line => line.startsWith('Built-by-effort:'));
+              const effort = efforts.length === 1 ? efforts[0].slice('Built-by-effort:'.length).trim() : undefined;
+              if (!meetsEffort(builtByModel, effort)) {
+                return report('failure', 'Astra 6.3 requires one Built-by-effort line with high or xhigh');
               }
             } else if (!prAuthorIsOwner) {
               builtByModel = 'external';
@@ -173,9 +189,13 @@ jobs:
                 );
                 continue;
               }
-              const reviewerFamily = allowlist[rec.reviewer_model];
+              const reviewerFamily = familyOf(rec.reviewer_model);
               if (!reviewerFamily) {
                 errors.push(`comment ${c.id}: reviewer_model "${rec.reviewer_model}" not in allowlist`);
+                continue;
+              }
+              if (!meetsEffort(rec.reviewer_model, rec.effort)) {
+                errors.push(`comment ${c.id}: Astra 6.3 review requires high or xhigh effort`);
                 continue;
               }
               if (reviewerFamily === authorFamily) {
