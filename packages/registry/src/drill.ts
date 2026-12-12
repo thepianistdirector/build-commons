@@ -1,5 +1,6 @@
 import { createHash, type KeyObject } from 'node:crypto';
 import { createInterface } from 'node:readline/promises';
+import { isDeepStrictEqual } from 'node:util';
 import { pathToFileURL } from 'node:url';
 import { frameLessonData, lessonOperation, parseLesson, replayLesson, suggestChange } from '@build-commons/core';
 import { generateDeletionToken } from './index.js';
@@ -13,6 +14,9 @@ interface Terminal {
   ask(prompt: string): Promise<string>;
 }
 
+// Only fixed, non-sensitive messages may cross the terminal boundary.
+export class DeliveryError extends Error {}
+
 async function request(server: LocalMirror, path: string, body?: object, expected = 200) {
   if (!/^http:\/\/127\.0\.0\.1:\d+$/.test(server.url)) throw new Error('Expected loopback');
   const response = await fetch(server.url + path, {
@@ -21,6 +25,15 @@ async function request(server: LocalMirror, path: string, body?: object, expecte
   });
   if (response.status !== expected) throw new Error('Unexpected receipt');
   return response.json();
+}
+
+async function readExact(server: LocalMirror, version: number, expected: ReturnType<typeof parseLesson>) {
+  const rows = await request(server, '/search/' + expected.order);
+  const found = parseLesson(await request(server, '/lessons/' + version));
+  if (!isDeepStrictEqual(found, expected) || !isDeepStrictEqual(rows, [{ version, lesson: expected }])) {
+    throw new Error('Lesson identity mismatch');
+  }
+  return found;
 }
 
 async function verifyAbsent(server: LocalMirror) {
@@ -59,7 +72,11 @@ export async function runDrill(
   let kept = false;
   let challenge: ReturnType<typeof issuer.challenge> | undefined;
   if (archive && await io.ask('Type keep to retain this lesson, public verification key and signed notices after withdrawal. Enter skips: ') === 'keep') {
-    await archive.saveReference(createReference(issuer));
+    try {
+      await archive.saveReference(createReference(issuer));
+    } catch {
+      throw new DeliveryError('Reference not saved. Use a fresh output directory. No replicas started.');
+    }
     kept = true;
   }
   const servers: LocalMirror[] = [];
@@ -72,9 +89,7 @@ export async function runDrill(
     io.print('Second developer · both feeds sort equal times by decreasing ID.');
     for (const server of servers) {
       await request(server, '/notices', issuer.release);
-      const rows = await request(server, '/search/ascending');
-      const found = parseLesson(await request(server, '/lessons/1'));
-      if (!Array.isArray(rows) || rows.length !== 1 || rows[0].version !== 1) throw new Error('No match');
+      const found = await readExact(server, 1, lesson);
       const target = { order: 'mixed', fixedSnapshot: true, uniqueIds: true, nullableTimes: false };
       const input = { lesson: found, target };
       const remote = await request(server, '/analyze', { name: 'recipe.match', input });
@@ -97,16 +112,15 @@ export async function runDrill(
     await verifyAbsent(b);
     io.print('B caught up. Both replicas hide version 1. Review the suggested correction.');
     const local = parseLesson({ ...lesson, order: 'mixed' });
-    const next = { ...local, cursor: suggestChange(local).cursor };
+    const next = parseLesson({ ...local, cursor: suggestChange(local).cursor });
     io.print(frameLessonData({ next, proof: replayLesson({ ...next, fixture: 'tie' }) }));
     if (await io.ask('Type mixed to share this correction locally. Enter withdraws instead: ') !== 'mixed') return;
     const fix = issuer.correct(next);
     for (const server of servers) {
       await request(server, '/notices', fix);
-      const found = parseLesson(await request(server, '/lessons/2'));
-      const rows = await request(server, '/search/mixed');
+      const found = await readExact(server, 2, next);
       const check = replayLesson({ ...found, fixture: 'tie' });
-      if (check.actual !== 'BAC' || check.verdict !== 'pass' || !Array.isArray(rows) || rows.length !== 1 || rows[0].version !== 2) {
+      if (check.actual !== 'BAC' || check.verdict !== 'pass') {
         throw new Error('Failed correction');
       }
     }
@@ -116,10 +130,24 @@ export async function runDrill(
     try {
       const results = await Promise.allSettled(servers.map(async server => {
         await request(server, '/notices', notice);
+        // Quarantine also hides both reads. Check the terminal transition itself.
+        const status = await request(server, '/status');
+        if (!isDeepStrictEqual(status, { sequence: 4, state: 'withdrawn' })) {
+          throw new Error('Missing withdrawal receipt');
+        }
         await verifyAbsent(server);
       }));
-      if (kept) await archive?.saveBulletin(challenge, notice);
-      if (results.some(result => result.status === 'rejected')) throw new Error('Withdrawal uncertain');
+      const uncertain = results.some(result => result.status === 'rejected');
+      if (kept && archive) {
+        try {
+          await archive.saveBulletin(challenge, notice);
+        } catch {
+          throw new DeliveryError(uncertain
+            ? 'Withdrawal uncertain. Bulletin not saved.'
+            : 'Bulletin not saved. The retained copy has no withdrawal evidence.');
+        }
+      }
+      if (uncertain) throw new DeliveryError('Withdrawal uncertain');
       if (servers.length === 2) {
         io.print('A and B returned 404 for both versions and empty searches. Other offline copies remain unknown.');
       }
@@ -143,7 +171,8 @@ async function main() {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  main().catch(() => {
+  main().catch(error => {
+    if (error instanceof DeliveryError) console.error(error.message);
     console.error('Drill stopped. Treat unconfirmed replicas as unknown.');
     process.exitCode = 2;
   });

@@ -1,3 +1,4 @@
+import { spawnSync } from 'node:child_process';
 import { expect, it } from 'vitest';
 import { lessonRpc } from '../src/lesson-tools.js';
 
@@ -17,6 +18,7 @@ it('negotiates stdio and lists only the four read-only capabilities', () => {
     expect(list).toContain(name);
   }
   expect(list).not.toMatch(/publish|delete|submit_recipe/);
+  expect(list).toContain('known counterexample');
 });
 
 it('frames each response, refuses writes and suppresses sensitive input on failure', () => {
@@ -35,4 +37,12 @@ it('frames each response, refuses writes and suppresses sensitive input on failu
   }
   expect(session('{')).toMatchObject({ error: { code: -32700 } });
   expect(session('{"jsonrpc":"2.0","method":"tools/call"}')).toBeUndefined();
+});
+
+it('exchanges framed evidence with the built stdio server', () => {
+  const result = spawnSync('python3', ['-I', 'examples/pagination/agent-check.py'], {
+    encoding: 'utf8', timeout: 5000
+  });
+  expect(result.status, result.stderr).toBe(0);
+  expect(result.stdout).toContain('Adapted cursor recovered BAC');
 });

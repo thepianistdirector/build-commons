@@ -9,6 +9,8 @@ Thank you for helping build an open, privacy-first commons of anonymized coding 
 
 ## Development Workflow
 
+The cross-language tests require Python 3.10+ with SQLite and a trusted `python3` on PATH. Run `python3 -I -c "import sqlite3"` to check the interpreter. Build the workspace before running tests that exercise the compiled CLI.
+
 1. Fork or branch from `main` using a descriptive branch name (e.g., `feat/entropy-scanner` or `fix/path-redaction`).
 2. **Start with a failing test:** Add a test covering the intended behavior or bug fix, verify it fails before your change, and keep the smallest change that makes it pass.
 3. **Respect privacy invariants:** Review [AGENTS.md](AGENTS.md). Never commit real secrets, tokens, or personal data—use clearly fake, deterministic canary strings in privacy tests (example.com, documentation IP ranges, and secret-shaped canaries assembled from fragments at runtime so scanners never see a real-looking token in the repo).
